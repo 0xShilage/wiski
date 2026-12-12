@@ -105,10 +105,10 @@ function CategoryCard({ c, nominationsDay }: { c: OscarCategory; nominationsDay:
   return (
     <li className="wf-oscars__card" aria-labelledby={id}>
       <Img
-        src="/oscars/estatueta.webp"
+        src="/oscars/estatueta-dourada.webp"
         alt=""
-        width={162}
-        height={440}
+        width={205}
+        height={480}
         sizes="96px"
         className="wf-oscars__statue"
       />

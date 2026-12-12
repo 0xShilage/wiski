@@ -12,7 +12,7 @@ import {
   type AgendaEntry,
   type AgendaSession,
 } from '@/lib/admin/types';
-import { sortQueue, type QueueSort } from '@/lib/admin/agenda-sort';
+import { searchQueue, sortQueue, type QueueSort } from '@/lib/admin/agenda-sort';
 import { formatRuntime } from '@/lib/catalog/pricing';
 import { episodesLabel, minutesPerEpisode } from '@/lib/live/segments';
 import type { StaffRole } from '@/lib/roles';
@@ -130,6 +130,7 @@ export function AgendaBoard({ initial }: { initial: Data; role: StaffRole }) {
   const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
   const [pick, setPick] = useState<Record<string, string>>({});
   const [sort, setSort] = useState<QueueSort>('fila');
+  const [find, setFind] = useState('');
   const [form, setForm] = useState(() => ({ startsAt: tomorrowAt20(), capacity: '240', note: '' }));
   const [part, setPart] = useState<{ entry: AgendaEntry; form: PartForm } | null>(null);
   const [event, setEvent] = useState<{ sessionId: string; form: EventForm } | null>(null);
@@ -306,6 +307,7 @@ export function AgendaBoard({ initial }: { initial: Data; role: StaffRole }) {
     );
   }
   const titleOf = (e: AgendaEntry) => e.item?.title ?? e.segment?.label ?? '';
+  const found = searchQueue(sortQueue(data.queue, sort), find);
 
   function sessionPicker(e: AgendaEntry) {
     return (
@@ -581,7 +583,7 @@ export function AgendaBoard({ initial }: { initial: Data; role: StaffRole }) {
             </span>
           ) : null}
         </div>
-        <div className="wf-ops-actions">
+        <div className="wf-ops-actions wf-ops-actions--queue">
           {sessionPicker(e)}
           <button
             type="button"
@@ -1029,7 +1031,7 @@ export function AgendaBoard({ initial }: { initial: Data; role: StaffRole }) {
           </span>
           {e.message ? <span className="text-xs">“{e.message}”</span> : null}
         </div>
-        <div className="wf-ops-actions">
+        <div className={s ? 'wf-ops-actions' : 'wf-ops-actions wf-ops-actions--queue'}>
           {e.tier ? <span className="wf-pill wf-pill--warn">{TIER_PT[e.tier]}</span> : null}
           {done ? <span className="wf-pill wf-pill--ok">Assistido</span> : null}
           {isNow ? <span className="wf-pill wf-pill--ok">No ar</span> : null}
@@ -1181,6 +1183,20 @@ export function AgendaBoard({ initial }: { initial: Data; role: StaffRole }) {
           </p>
           {data.queue.length ? (
             <div className="wf-ops-sort">
+              <label className="wf-field wf-ops-search" htmlFor={`${id}-find`}>
+                <span className="sr-only">Buscar na fila</span>
+                <input
+                  id={`${id}-find`}
+                  type="search"
+                  className="wf-input"
+                  placeholder="Buscar por título, nome ou código…"
+                  autoComplete="off"
+                  spellCheck={false}
+                  maxLength={60}
+                  value={find}
+                  onChange={(e) => setFind(e.target.value)}
+                />
+              </label>
               <label className="wf-field wf-field--inline" htmlFor={`${id}-sort`}>
                 <span>Ordenar</span>
                 <select
@@ -1197,9 +1213,13 @@ export function AgendaBoard({ initial }: { initial: Data; role: StaffRole }) {
             </div>
           ) : null}
           {data.queue.length ? (
-            <ul className="wf-ops-list">
-              {sortQueue(data.queue, sort).map((e) => entryRow(e, null))}
-            </ul>
+            found.length ? (
+              <ul className="wf-ops-list">{found.map((e) => entryRow(e, null))}</ul>
+            ) : (
+              <p className="wf-muted text-sm" role="status">
+                Nada na fila com “{find.trim()}”.
+              </p>
+            )
           ) : (
             <p className="wf-muted">Nada na fila.</p>
           )}

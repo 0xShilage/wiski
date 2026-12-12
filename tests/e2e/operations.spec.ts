@@ -353,6 +353,50 @@ test('agenda: the Fila can be sorted A→Z and Z→A by title', async ({ browser
   await ctx.close();
 });
 
+test('agenda: the Fila search box filters, and every row lines up its session picker and button', async ({
+  browser,
+}) => {
+  const mod = await seedUser({ role: 'MODERATOR', passkeyVerified: true });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  await signIn(ctx, mod.token);
+  const admin = await ctx.newPage();
+  await admin.goto('/admin/agenda');
+
+  const fila = admin.getByRole('region', { name: /Fila/ });
+  const titles = fila.locator('.wf-ops-row__title');
+  const all = await titles.allTextContents();
+  test.skip(all.length < 2, 'the dev seed queue needs two entries');
+
+  // 2026-12-12: the picker and the button sit in the same columns on every row
+  const cols = await fila.locator('.wf-ops-actions--queue').evaluateAll((els) =>
+    els.map((el) => {
+      const sel = el.querySelector('select')!.getBoundingClientRect();
+      const btn = el.querySelector('button')!.getBoundingClientRect();
+      return [sel.left, sel.right, btn.left, btn.right].map(Math.round);
+    }),
+  );
+  expect(cols.length).toBe(all.length);
+  for (const c of cols) expect(c).toEqual(cols[0]);
+  await fila.screenshot({ path: 'test-results/agenda-fila-aligned.png' });
+
+  // the search box: accents and case do not matter, every word must match
+  const word = all[0]!.split(/[^\p{L}\p{N}]+/u).find((w) => w.length >= 4) ?? all[0]!;
+  const box = fila.getByRole('searchbox', { name: 'Buscar na fila' });
+  await box.fill(word.toUpperCase());
+  await expect(titles.first()).toBeVisible();
+  const hits = await titles.allTextContents();
+  expect(hits.length).toBeGreaterThan(0);
+  expect(hits.length).toBeLessThanOrEqual(all.length);
+  expect(hits).toContain(all[0]);
+  await box.fill('zzqq nada disso');
+  await expect(fila.getByRole('status')).toHaveText('Nada na fila com “zzqq nada disso”.');
+  await expect(titles).toHaveCount(0);
+  await box.fill('');
+  await expect(titles).toHaveCount(all.length);
+
+  await ctx.close();
+});
+
 test('pedidos: the streamer registers a movie as "Já pago" (it enters the queue) and undoes it', async ({
   browser,
 }) => {

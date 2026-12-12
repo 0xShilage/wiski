@@ -505,3 +505,11 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 - e2e, Admin › Oscar: a moderator fills "Melhor atriz" with two contenders, a winner and a note. The page shows them, with "Vencedor".
 - The hero and board screenshots on both sizes and the filled card were checked by eye.
   - The phone hero asks for a wider image (`sizes` 300vw), because the 16:9 picture is cropped to a tall box.
+
+## Addendum — Fila search and alignment, the new statuette (2026-12-12)
+
+- Unit (`agenda-sort.test.ts`): `searchQueue` returns the same list for a blank query, ignores case and accents, needs every word, and finds by sponsor, code and message.
+- e2e (`operations.spec.ts`):
+  - On every Fila row, the picker and the button have the same left and right edges.
+  - The search finds a title typed in capitals. A query with no match shows the empty line and no rows; clearing it brings every row back.
+- e2e: `oscars.spec.ts` passes again with the new statuette. The hero, board, agenda-move, publishing, appearance and viewports suites pass. The screenshots were checked by eye.

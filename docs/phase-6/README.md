@@ -898,7 +898,7 @@ Iara asked for an Oscar countdown tab using her statuette picture, with a board 
   - After the start time, the countdown is replaced by "A cerimônia já começou. Confira os vencedores abaixo."
 - **Board:**
   - "Categorias" with a gold gradient line, a short lead text, and a grid of 24 category cards (5 / 4 / 3 / 2 columns).
-  - Each card shows the statuette cut from her picture (`public/oscars/estatueta.webp`, with alpha), the category name, an optional note, and the contenders ("Name" and "Work").
+  - Each card shows the golden statuette (`public/oscars/estatueta-dourada.webp`, from the PNG Iara sent on 2026-12-12, with alpha), the category name, an optional note, and the contenders ("Name" and "Work").
   - The winner is in gold with a "Vencedor" tag.
   - A card with no contenders says "Indicados em 21 de janeiro".
 - **Data** (`src/lib/oscars.ts`, `src/server/site/oscars.ts`):
@@ -912,3 +912,13 @@ Iara asked for an Oscar countdown tab using her statuette picture, with a board 
 - **Tab:**
   - "Oscar" (trophy icon) sits in the header bar after Cronograma until 15 March 2027 15:00 UTC (`OSCARS_BAR_UNTIL`), then moves into "Mais".
   - On phones it is in "Mais".
+
+## 67. Fila search, aligned rows, the new statuette (2026-12-12)
+
+- **Agenda da Live › Fila:**
+  - Rows now put the session picker and the button in two fixed columns (`.wf-ops-actions--queue`), so they line up from row to row whatever the button says ("Agendar", "Agendar episódios", "Agendar filme"). A "Topo da fila" / "Prioridade" pill sits on its own line above them.
+  - A search box beside "Ordenar" filters the Fila. Every word must appear, ignoring case and accents, in the title, the sponsor's name, the order code or the message (`searchQueue`, `src/lib/admin/agenda-sort.ts`).
+  - When nothing matches, the Fila says "Nada na fila com “…”".
+- **Oscar:**
+  - The category cards use the golden statuette PNG Iara sent (`public/oscars/estatueta-dourada.webp`; a new name, so caches pick it up).
+  - The hero is taller (`clamp(520px, 80vh, 880px)`) and its bottom fade starts later, so the whole statuette and its base show.

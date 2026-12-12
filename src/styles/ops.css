@@ -92,8 +92,38 @@
   /* "Ordenar" on the Fila (2026-11-10): a label beside the select, right-aligned. */
   .wf-ops-sort {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
+    align-items: center;
+    gap: 8px 12px;
     margin-bottom: 12px;
+  }
+  /* The search box beside "Ordenar" (2026-12-12): it takes the free width of the row. */
+  .wf-ops-search {
+    flex: 1 1 240px;
+  }
+  .wf-ops-search .wf-input {
+    min-height: 40px;
+    font-size: 14px;
+  }
+  /* Fila rows (2026-12-12): the session picker and the button sit in two fixed columns, so they
+     line up from row to row whatever the button says ("Agendar" or "Agendar episódios") and
+     however long the title or the message is. A "Topo da fila" / "Prioridade" pill takes its own
+     line above them. */
+  .wf-ops-actions--queue {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 11.5rem;
+    width: min(100%, 28rem);
+    flex: 0 0 auto;
+  }
+  .wf-ops-actions--queue > select,
+  .wf-ops-actions--queue > .wf-btn {
+    width: 100%;
+    min-height: 40px;
+  }
+  .wf-ops-actions--queue > .wf-pill {
+    grid-column: 1 / -1;
+    justify-self: end;
   }
   .wf-field--inline {
     grid-auto-flow: column;

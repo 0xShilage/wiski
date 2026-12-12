@@ -1,6 +1,6 @@
 /** The Fila sort control (2026-11-10): alphabetical A→Z / Z→A, ignoring case and accents. */
 import { describe, expect, it } from 'vitest';
-import { sortQueue } from '@/lib/admin/agenda-sort';
+import { searchQueue, sortQueue } from '@/lib/admin/agenda-sort';
 import type { AgendaEntry } from '@/lib/admin/types';
 
 /** A minimal queue entry: only the fields the sort reads matter. */
@@ -56,5 +56,26 @@ describe('sortQueue', () => {
 
   it('returns an empty array unchanged', () => {
     expect(sortQueue([], 'az')).toEqual([]);
+  });
+});
+
+describe('searchQueue (2026-12-12)', () => {
+  const q = [
+    { ...entry('A Maldição da Residência Hill', 'CAMPAIGN') },
+    { ...entry('Aftersun'), sponsor: 'Leafar007_', publicCode: 'WF-QQR7KJ' },
+    { ...entry('A Noite Devorou o Mundo'), message: 'big beijo pra tu' },
+  ];
+  it('returns the same list for an empty or blank query', () => {
+    expect(searchQueue(q, '')).toBe(q);
+    expect(searchQueue(q, '   ')).toBe(q);
+  });
+  it('ignores case and accents and needs every word', () => {
+    expect(titles(searchQueue(q, 'maldicao HILL'))).toEqual(['A Maldição da Residência Hill']);
+    expect(titles(searchQueue(q, 'maldicao mundo'))).toEqual([]);
+  });
+  it('finds by sponsor, order code and message too', () => {
+    expect(titles(searchQueue(q, 'leafar'))).toEqual(['Aftersun']);
+    expect(titles(searchQueue(q, 'wf-qqr7kj'))).toEqual(['Aftersun']);
+    expect(titles(searchQueue(q, 'beijo'))).toEqual(['A Noite Devorou o Mundo']);
   });
 });

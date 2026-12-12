@@ -1,8 +1,10 @@
+import { Img } from '@/components/Img';
 import type { Season } from '@/lib/season';
 
 /**
  * The little seasonal piece next to the header logo (2026-11-10): a Santa hat, a jack-o'-lantern,
- * two balloons or a heart. Plain SVG shapes (no <style>, the CSP has no 'unsafe-inline');
+ * two balloons or a heart. Plain SVG shapes (no <style>, the CSP has no 'unsafe-inline'), except
+ * the Santa hat, which is Iara's own picture since 2026-12-12 (public/seasonal/natal-gorro.png);
  * decoration only.
  */
 export function SeasonBadge({ season }: { season: Season }) {
@@ -36,15 +38,14 @@ function Heart() {
 
 function Hat() {
   return (
-    <svg viewBox="0 0 48 48" focusable="false">
-      <path
-        d="M8 36 C12 20 22 8 34 10 C40 11 43 17 42 24 L38 23 C37 18 34 16 30 17 C24 19 20 28 20 36 Z"
-        fill="#e63950"
-      />
-      <path d="M30 17 C34 16 37 18 38 23 L42 24 C43 17 40 11 34 10 Z" fill="#b8243b" />
-      <rect x="5" y="33" width="20" height="8" rx="4" fill="#fdf6f0" />
-      <circle cx="41" cy="27" r="5" fill="#fdf6f0" />
-    </svg>
+    <Img
+      src="/seasonal/natal-gorro.png"
+      alt=""
+      width={108}
+      height={128}
+      unoptimized
+      className="wf-season-badge__img"
+    />
   );
 }
 

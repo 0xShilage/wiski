@@ -15,7 +15,8 @@ export const SEASON_LABEL: Record<Season, string> = {
 };
 
 export const SEASON_HINT: Record<Season, string> = {
-  natal: 'Flocos de neve no fundo, brilho vermelho e verde, gorro do Papai Noel ao lado do logo.',
+  natal:
+    'Biscoitos, meias, bengalas, flocos e estrelas no fundo, brilho vermelho e verde, gorro do Papai Noel ao lado do logo.',
   halloween: 'Morcegos e luas no fundo, brilho laranja, abóbora ao lado do logo.',
   aniversario: 'Confete no fundo, brilho rosa e dourado, balões ao lado do logo.',
   namorados: 'Coraçõezinhos no fundo, brilho rosa e vermelho, um coração ao lado do logo.',

@@ -40,7 +40,7 @@ test('seasonal theme: switched on in Aparência, the whole site repaints, switch
     await page.goto('/cronograma');
     const html = page.locator('html');
     await expect(html).toHaveAttribute('data-season', 'natal');
-    await expect(page.locator('.wf-header .wf-season-badge--natal svg')).toBeVisible();
+    await expect(page.locator('.wf-header .wf-season-badge--natal img')).toBeVisible();
     expect(
       await page
         .locator('.wf-header .wf-logo > svg path')

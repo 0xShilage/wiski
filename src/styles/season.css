@@ -6,7 +6,9 @@
    depends on any of it: only decoration changes.
    ───────────────────────────────────────────────────────────────────────────── */
 html[data-season='natal']:not(:has(.wf-overlay)) {
+  /* 2026-12-12: gingerbread, stockings, candy canes, snowflakes and stars in translucent white */
   --season-tile: url('/seasonal/natal.svg');
+  --season-tile-size: 600px auto;
   --season-wash:
     radial-gradient(120% 70% at 50% 0%, rgb(80 200 140 / 0.14), transparent 62%),
     radial-gradient(120% 60% at 90% 8%, rgb(255 120 135 / 0.12), transparent 55%);
@@ -20,6 +22,11 @@ html[data-season='natal']:not(:has(.wf-overlay)) {
   --logo-glow: drop-shadow(0 0 5px rgb(255 110 125 / 0.85))
     drop-shadow(0 0 16px rgb(80 200 140 / 0.6));
   --text-glow: 0 0 22px rgb(255 120 135 / 0.35);
+}
+@media (max-width: 760px) {
+  html[data-season='natal']:not(:has(.wf-overlay)) {
+    --season-tile-size: 380px auto;
+  }
 }
 html[data-season='halloween']:not(:has(.wf-overlay)) {
   --season-tile: url('/seasonal/halloween.svg');
@@ -97,7 +104,7 @@ html[data-season]:not(:has(.wf-overlay))::before {
   background-image: var(--season-tile);
   background-repeat: repeat;
   background-position: top left;
-  background-size: 260px 260px;
+  background-size: var(--season-tile-size, 260px 260px);
 }
 html[data-season]:not(:has(.wf-overlay))::after {
   background-image: var(--season-wash, none);
@@ -129,8 +136,17 @@ html[data-season]:not(:has(.wf-overlay))::after {
     height: 100%;
     filter: drop-shadow(0 0 6px rgb(0 0 0 / 0.35));
   }
+  /* the Santa hat: Iara's picture (2026-12-12), already tilted, a little taller than wide */
   .wf-season-badge--natal {
-    rotate: 14deg;
+    width: 34px;
+    height: 40px;
+  }
+  .wf-season-badge__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 6px rgb(0 0 0 / 0.35));
   }
   @media (prefers-reduced-motion: no-preference) {
     .wf-season-badge {
@@ -148,6 +164,10 @@ html[data-season]:not(:has(.wf-overlay))::after {
       width: 28px;
       height: 28px;
       margin-left: 10px;
+    }
+    .wf-season-badge--natal {
+      width: 27px;
+      height: 32px;
     }
   }
 }

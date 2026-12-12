@@ -811,3 +811,11 @@ On 2026-11-17 a new "high" advisory for `picomatch` (GHSA-fc5q-39xc-vjpf, ReDoS 
 ## 60. Assistidos: the kind tabs show only titles watched on stream (2026-11-22)
 
 On `/assistidos`, the Filmes, Séries, Franquias and Animes tabs now list only titles watched on stream. Titles tagged "Visto fora da live" appear only under "Vistos fora da live", and at the end of "Todos" (unchanged since §54). The headline count was already live-only.
+
+## 61. Christmas pattern and Santa hat from Iara's references (2026-12-12)
+
+- `public/seasonal/natal.svg` is traced from Iara's pattern (cookies, stockings, candy canes, snowflakes, stars and dots). It is one seamless repeat tile drawn as a single white path at `fill-opacity` 0.2, so it reads as a translucent white print on the dark background.
+  - How it was made: the red shapes were masked, the repeat period was found by pixel difference, the seam was closed, and the result was vectorised with potrace.
+  - The SVG has no `<style>`, so the CSP still holds.
+- The Natal theme sets `--season-tile-size` (600 px wide, 380 px on phones). The other seasons keep the 260 px default through the `var()` fallback.
+- The hat next to the logo is now Iara's picture, `public/seasonal/natal-gorro.png` (108×128, trimmed, no metadata), drawn by `SeasonBadge` through `@/components/Img`. The old inline SVG hat is gone.

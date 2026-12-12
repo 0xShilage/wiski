@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Logo } from '@/components/brand/Logo';
 import { SeasonBadge } from '@/components/brand/SeasonBadge';
 import { NEON_COOKIE } from '@/lib/neon';
+import { oscarsInBar } from '@/lib/oscars';
 import { liveStatus, type LiveStatus } from '@/server/live/public';
 import { logger } from '@/server/log';
 import { currentSeason } from '@/server/site/appearance';
@@ -41,7 +42,7 @@ export async function SiteHeader() {
           {season ? <SeasonBadge season={season} /> : null}
         </Link>
         {ignite ? <NeonIgnite /> : null}
-        <NavLinks />
+        <NavLinks oscarInBar={oscarsInBar()} />
       </div>
     </header>
   );

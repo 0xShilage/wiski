@@ -58,6 +58,14 @@ export const NAV_ITEMS = [
     match: (p: string) => p.startsWith('/cronograma'),
   },
   {
+    // 2026-12-12: in the header bar until the day after the ceremony, then in "Mais" (NavLinks)
+    href: '/oscar',
+    desktop: 'bar',
+    label: 'Oscar',
+    mobile: 'more',
+    match: (p: string) => p.startsWith('/oscar'),
+  },
+  {
     href: '/assistidos',
     desktop: 'more',
     label: 'Assistidos',

@@ -886,3 +886,29 @@ Iara: the whole payment section keeps the house purple, whatever colours the pag
 - `.wf-panel--pay` marks the sponsor panel, the contribution panel and both panels of the order page.
 - Season glows: the panel sets the glow tokens (`--glow-sm`, `--glow`, `--glow-strong`, `--text-glow`) back to the house lavender (`--glow-brand*` in `tokens.css`). Everything inside follows: the Pix button, the selected tier and the panel itself.
 - Poster colour: the title-accent rules in `keepsakes.css` skip `.wf-panel--pay`. The panel border and the Pix button stay lavender, while the poster's colour still tints the rest of the title page.
+
+## 66. The Oscar page (2026-12-12)
+
+Iara asked for an Oscar countdown tab using her statuette picture, with a board below it listing every category and its contenders, styled like her reference slide (black cards with a thin gold edge, a golden statuette, the category name in caps).
+
+- **Page `/oscar`** (`src/app/(site)/oscar/page.tsx`, `src/styles/oscars.css`):
+  - The hero is her picture (`public/oscars/hero.webp`, re-encoded from 2560×1440).
+  - It shows "Oscar 2027", the 99th ceremony on Sunday, 14 March 2027 at 20h Brasília (19h ET = 23:00 UTC, because US daylight time starts that day), and the countdown (`SoonCountdown`, in gold).
+  - While no category has contenders, it says when nominations come out (21 January).
+  - After the start time, the countdown is replaced by "A cerimônia já começou. Confira os vencedores abaixo."
+- **Board:**
+  - "Categorias" with a gold gradient line, a short lead text, and a grid of 24 category cards (5 / 4 / 3 / 2 columns).
+  - Each card shows the statuette cut from her picture (`public/oscars/estatueta.webp`, with alpha), the category name, an optional note, and the contenders ("Name" and "Work").
+  - The winner is in gold with a "Vencedor" tag.
+  - A card with no contenders says "Indicados em 21 de janeiro".
+- **Data** (`src/lib/oscars.ts`, `src/server/site/oscars.ts`):
+  - The board is stored in the AppSetting `oscars`; the defaults cover the 24 categories of the 99th edition.
+  - Text is sanitised by `plainText`, and a category has at most one winner.
+  - Saves are a compare-and-set on `updatedAt`. A stale save answers 409 `OSCARS_CHANGED`.
+  - Saves are audited as `oscars.update` with counts only.
+- **Admin › Oscar** (`/admin/oscar`, `OscarsPanel`, `GET`/`PUT /api/v1/admin/oscars`, moderator with the second factor):
+  - The ceremony date and time (Brasília), the nominations day, and per category the name, a note, and one contender per line ("Nome — Filme"), with a leading `*` for the winner.
+  - Shortlists come out on 15 December 2026 and nominations on 21 January 2027; they are filled in here.
+- **Tab:**
+  - "Oscar" (trophy icon) sits in the header bar after Cronograma until 15 March 2027 15:00 UTC (`OSCARS_BAR_UNTIL`), then moves into "Mais".
+  - On phones it is in "Mais".

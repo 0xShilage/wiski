@@ -6,6 +6,7 @@
  * horizontal scrollbar. Screenshots: test-results/viewports/.
  */
 import { expect, type Page, test } from '@playwright/test';
+import { oscarsInBar } from '../../src/lib/oscars';
 import { seedUser, signIn } from './support/seed';
 
 const SIZES: [number, number, string][] = [
@@ -109,7 +110,9 @@ for (const [w, h] of [
 }
 
 // Phase 6: the header tabs from 761 px (below that the phone tab bar takes over). 2026-11-09:
-// seven tabs + "Mais ▾" (Jogos, Assistidos, Avaliações, Sugestões, Roleta, Links)
+// seven tabs + "Mais ▾" (Jogos, Assistidos, Avaliações, Sugestões, Roleta, Links). 2026-12-12: plus
+// "Oscar" until the ceremony
+const barTabs = oscarsInBar() ? 9 : 8;
 for (const w of [761, 800, 900, 1024, 1080, 1100, 1180, 1280]) {
   test(`header: logo, seven tabs and "Mais" on one line at ${w} px`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 800 });
@@ -117,7 +120,7 @@ for (const w of [761, 800, 900, 1024, 1080, 1100, 1180, 1280]) {
     await page.evaluate(() => document.fonts.ready);
     await noHorizontalScroll(page);
     const tabs = page.locator('.wf-header .wf-nav > a, .wf-header .wf-nav > .wf-nav__more');
-    await expect(tabs).toHaveCount(8);
+    await expect(tabs).toHaveCount(barTabs);
     const logo = await box(page, '.wf-logo');
     const boxes = await tabs.evaluateAll((els) =>
       els.map((e) => {

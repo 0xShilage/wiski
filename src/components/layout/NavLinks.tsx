@@ -5,9 +5,10 @@ import { useId, useRef } from 'react';
 import { IconClose } from '@/components/ui/icons';
 import { INFO_LINKS, NAV_ITEMS } from './nav-items';
 
-const BAR = NAV_ITEMS.filter((i) => i.desktop === 'bar');
-const MORE = NAV_ITEMS.filter((i) => i.desktop === 'more');
 const INFO = INFO_LINKS.filter((l) => l.drawer);
+/** The Oscar tab leaves the bar for "Mais" the day after the ceremony (2026-12-12, lib/oscars). */
+const inBar = (i: (typeof NAV_ITEMS)[number], oscar: boolean) =>
+  i.desktop === 'bar' && (i.href !== '/oscar' || oscar);
 
 /**
  * Desktop tabs; the active one gets aria-current="page" (styled with the neon underline). No
@@ -20,8 +21,10 @@ const INFO = INFO_LINKS.filter((l) => l.drawer);
  * (CSS `.wf-drawer`). A native popover: Esc, a click on the veil and the ✕ close it, and it sits
  * after the button in the tab order. The button glows when the open page is one of them.
  */
-export function NavLinks() {
+export function NavLinks({ oscarInBar }: { oscarInBar: boolean }) {
   const path = usePathname() ?? '/';
+  const BAR = NAV_ITEMS.filter((i) => inBar(i, oscarInBar));
+  const MORE = NAV_ITEMS.filter((i) => !inBar(i, oscarInBar));
   const menuId = useId();
   const menu = useRef<HTMLDivElement>(null);
   const activeMore = MORE.find((i) => i.match(path));

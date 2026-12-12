@@ -80,7 +80,7 @@ describe('labels', () => {
 });
 
 describe('navigation', () => {
-  it('sixteen tabs; phones: five in the bar + "Mais" with the other eleven', () => {
+  it('seventeen tabs; phones: five in the bar + "Mais" with the other twelve', () => {
     expect(NAV_ITEMS.map((i) => i.label)).toEqual([
       'Filmes',
       'Séries',
@@ -89,6 +89,7 @@ describe('navigation', () => {
       'Jogos',
       'Fila',
       'Cronograma',
+      'Oscar',
       'Assistidos',
       'Avaliações',
       'Sugestões',

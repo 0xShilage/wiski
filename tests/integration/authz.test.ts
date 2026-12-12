@@ -265,6 +265,18 @@ export const MATRIX: Row[] = [
     params: { id: NO_ID },
     body: { expectedVersion: 0, days: 1, cascade: true },
   }),
+  R('/api/v1/admin/oscars', 'GET', 'moderator'),
+  R('/api/v1/admin/oscars', 'PUT', 'moderator', {
+    body: {
+      version: null,
+      board: {
+        edition: 99,
+        ceremonyAt: '2027-03-14T23:00:00.000Z',
+        nominationsOn: '2027-01-21',
+        categories: [{ key: 'filme', name: 'Melhor filme', note: null, nominees: [] }],
+      },
+    },
+  }),
   R('/api/v1/admin/season', 'GET', 'moderator'),
   R('/api/v1/admin/season', 'PUT', 'moderator', { body: { theme: 'none', until: null } }),
   R('/api/v1/admin/popup', 'GET', 'moderator'),

@@ -433,3 +433,8 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 ## Addendum — Assistidos kind tabs (2026-11-22)
 
 - e2e (`community.spec.ts`): the off-stream movie is not in Filmes, and Filmes shows no "Fora da live" tag. It still appears in "Todos" after the live titles and in "Vistos fora da live".
+
+## Addendum — Christmas pattern and hat (2026-12-12)
+
+- e2e (`appearance.spec.ts`, desktop and phone): the Natal theme shows the pattern behind the page, and the header shows the hat as an `<img>`. The screenshots were checked by eye: the tile has no visible seams, the pattern stays readable behind text, and the hat sits next to "Wiski".
+- `tsc`, ESLint and Prettier are clean, and the production build succeeds.

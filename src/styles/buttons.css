@@ -130,4 +130,13 @@
       min-height: 44px;
     }
   }
+
+  /* an icon inside a line of text or a button (2026-12-12): drawn icons replace the ✓ ✕ 🏁 glyphs */
+  .wf-ico {
+    display: inline-block;
+    flex: none;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.14em;
+  }
 }

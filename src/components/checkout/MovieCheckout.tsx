@@ -1,6 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { IconLock } from '@/components/ui/icons';
 import { apiFetch, type Problem } from '@/lib/api-fetch';
 import { formatBRL } from '@/lib/catalog/pricing';
 import type { BreakdownLine, CheckoutProps } from '@/lib/checkout/types';
@@ -10,8 +11,8 @@ import {
   ContactFields,
   emptyBuyer,
   fieldErrors,
+  ExtrasFields,
   focusFirstMissing,
-  MessageField,
   missingBuyer,
   type BuyerState,
 } from './BuyerFields';
@@ -238,7 +239,7 @@ export function MovieCheckout({ movieId, props }: { movieId: string; props: Chec
 
       <div className="wf-co__col wf-co__col--who">
         <ContactFields props={props} value={buyer} onChange={setBuyer} errors={errors} />
-        <MessageField props={props} value={buyer} onChange={setBuyer} errors={errors} />
+        <ExtrasFields props={props} value={buyer} onChange={setBuyer} errors={errors} />
       </div>
 
       <div className="wf-co__col wf-co__col--pay">
@@ -280,6 +281,9 @@ export function MovieCheckout({ movieId, props }: { movieId: string; props: Chec
         >
           {busy ? 'Gerando Pix…' : total !== null ? `Gerar Pix · ${formatBRL(total)}` : 'Gerar Pix'}
         </button>
+        <p className="wf-co__trust">
+          <IconLock className="wf-ico" /> Pagamento via Pix pelo Mercado Pago
+        </p>
         <p id={`${id}-status`} className="wf-co__muted wf-co__fine">
           O Pix vale 30 minutos e o filme fica reservado para você enquanto isso. Confira o nome do
           recebedor no app do banco antes de pagar.

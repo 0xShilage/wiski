@@ -101,9 +101,6 @@
   .wf-h2 {
     letter-spacing: var(--tracking-tight);
   }
-  .wf-kicker {
-    letter-spacing: var(--tracking-label);
-  }
   .wf-movie-grid__price,
   .wf-hero__price,
   .wf-hero__count,

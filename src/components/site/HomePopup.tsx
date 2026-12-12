@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { MediaPicture } from '@/components/media/MediaPicture';
+import { IconClose } from '@/components/ui/icons';
 import type { HomePopup as Popup } from '@/lib/season';
 
 const SEEN_KEY = 'wf:popup-seen';
@@ -61,7 +62,7 @@ export function HomePopup({ popup }: { popup: Popup }) {
     >
       <div className="wf-popup__card">
         <button type="button" className="wf-popup__x" aria-label="Fechar" onClick={close}>
-          <span aria-hidden="true">✕</span>
+          <IconClose className="wf-ico" />
         </button>
         {popup.image ? (
           <div className="wf-popup__img">

@@ -244,14 +244,6 @@
     justify-content: space-between;
     gap: 16px 32px;
   }
-  .wf-soon__eyebrow {
-    margin: 0 0 4px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: #f2c46d;
-  }
   .wf-soon__title {
     margin: 0;
     font-family: var(--font-display);
@@ -261,7 +253,6 @@
     letter-spacing: var(--tracking-normal);
     text-transform: uppercase;
     color: #f7f2fb;
-    text-shadow: var(--text-glow);
   }
   .wf-soon__when {
     margin: 8px 0 0;
@@ -269,9 +260,6 @@
   }
   .wf-soon__when time {
     display: inline-block;
-  }
-  .wf-soon__when time::first-letter {
-    text-transform: uppercase;
   }
   .wf-soon__note {
     color: var(--fg-78);
@@ -591,7 +579,6 @@
     line-height: 1;
     letter-spacing: var(--tracking-tight);
     overflow-wrap: anywhere;
-    text-shadow: var(--text-glow);
   }
   .wf-member__since {
     margin: 4px 0 0;

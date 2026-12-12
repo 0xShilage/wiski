@@ -95,8 +95,7 @@ export function ItemDetail({
           </div>
 
           <div>
-            <p className="wf-kicker">{KIND_LABEL[item.kind].one}</p>
-            <h1 className="wf-h1 mt-2" id="titulo">
+            <h1 className="wf-h1" id="titulo">
               {item.title}
             </h1>
             {item.originalTitle ? (

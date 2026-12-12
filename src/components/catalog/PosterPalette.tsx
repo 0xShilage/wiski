@@ -11,9 +11,6 @@ export function PosterPalette({ colors }: { colors: string[] }) {
   const W = 30;
   return (
     <div className="wf-palette">
-      <span className="wf-palette__label" aria-hidden="true">
-        Paleta
-      </span>
       <svg
         className="wf-palette__strip"
         viewBox={`0 0 ${shown.length * W - 6} 22`}

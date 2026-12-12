@@ -1,5 +1,6 @@
 'use client';
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { IconPlus } from '@/components/ui/icons';
 import type { CheckoutProps } from '@/lib/checkout/types';
 
 /**
@@ -50,15 +51,16 @@ export function BuyerFields(p: PartProps) {
   return (
     <div className="wf-co__buyer">
       <ContactFields {...p} />
-      <MessageField {...p} />
+      <ExtrasFields {...p} />
       <ConsentFields {...p} />
     </div>
   );
 }
 
 /**
- * The same fields in three parts (2026-12-12), so the movie checkout can lay them out in columns:
- * who the order is for, the message for the stream, and the choices plus the legal acceptance.
+ * The same fields in parts (2026-12-12), so the movie checkout can lay them out in columns: who
+ * the order is for, the optional name and message (folded, ExtrasFields), and the choices plus
+ * the legal acceptance.
  */
 export function ContactFields({ props, value, onChange, errors }: PartProps) {
   const id = useId();
@@ -97,30 +99,84 @@ export function ContactFields({ props, value, onChange, errors }: PartProps) {
               {errors.contactEmail ?? 'Usamos só para o link do pedido. Não precisa de login.'}
             </span>
           </label>
-          <label className="wf-field" htmlFor={`${id}-name`}>
-            <span>Seu nome na live (opcional)</span>
-            <input
-              id={`${id}-name`}
-              className="wf-input"
-              type="text"
-              name="nickname"
-              maxLength={24}
-              autoComplete="nickname"
-              value={value.displayName}
-              onChange={(e) => set('displayName', e.target.value)}
-              aria-invalid={errors.displayName ? 'true' : undefined}
-              aria-describedby={`${id}-name-hint`}
-            />
-            <span
-              id={`${id}-name-hint`}
-              className={errors.displayName ? 'wf-hint wf-hint--err' : 'wf-hint'}
-            >
-              {errors.displayName ??
-                'Aparece na live junto com o filme. Sem nome: “Anônimo”. A moderação pode ocultar nomes ofensivos.'}
-            </span>
-          </label>
         </>
       )}
+    </div>
+  );
+}
+
+/** "Seu nome na live" for guests (signed-in people use their account's name). */
+export function NameField({ value, onChange, errors }: PartProps) {
+  const id = useId();
+  const set = <K extends keyof BuyerState>(k: K, v: BuyerState[K]) =>
+    onChange({ ...value, [k]: v });
+  return (
+    <div className="wf-co__buyer">
+      <label className="wf-field" htmlFor={`${id}-name`}>
+        <span>Seu nome na live (opcional)</span>
+        <input
+          id={`${id}-name`}
+          className="wf-input"
+          type="text"
+          name="nickname"
+          maxLength={24}
+          autoComplete="nickname"
+          value={value.displayName}
+          onChange={(e) => set('displayName', e.target.value)}
+          aria-invalid={errors.displayName ? 'true' : undefined}
+          aria-describedby={`${id}-name-hint`}
+        />
+        <span
+          id={`${id}-name-hint`}
+          className={errors.displayName ? 'wf-hint wf-hint--err' : 'wf-hint'}
+        >
+          {errors.displayName ??
+            'Aparece na live junto com o filme. Sem nome: “Anônimo”. A moderação pode ocultar nomes ofensivos.'}
+        </span>
+      </label>
+    </div>
+  );
+}
+
+/**
+ * The optional name and message, folded behind one link (2026-12-12, revenue-centric-design:
+ * every visible field costs conversions). Open from the start when either has a value or an
+ * error; opening moves the focus to the first field.
+ */
+export function ExtrasFields(p: PartProps) {
+  const { props, value, errors } = p;
+  const has = Boolean(value.displayName || value.message || errors.displayName || errors.message);
+  const [open, setOpen] = useState(false);
+  const wantFocus = useRef(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open || !wantFocus.current) return;
+    wantFocus.current = false;
+    box.current?.querySelector<HTMLElement>('input, textarea')?.focus();
+  }, [open]);
+  if (!open && !has) {
+    return (
+      <button
+        type="button"
+        className="wf-co__more"
+        aria-expanded="false"
+        onClick={() => {
+          wantFocus.current = true;
+          setOpen(true);
+        }}
+      >
+        <IconPlus className="wf-ico" />
+        <span>
+          {props.signedIn ? 'Adicionar mensagem para a live' : 'Adicionar nome e mensagem'}{' '}
+          <span className="wf-co__muted">(opcional)</span>
+        </span>
+      </button>
+    );
+  }
+  return (
+    <div ref={box} className="wf-co__buyer">
+      {props.signedIn ? null : <NameField {...p} />}
+      <MessageField {...p} />
     </div>
   );
 }

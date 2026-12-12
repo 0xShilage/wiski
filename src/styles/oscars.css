@@ -17,7 +17,7 @@
     isolation: isolate;
     display: flex;
     align-items: center;
-    min-height: clamp(460px, 64vh, 700px);
+    min-height: clamp(520px, 80vh, 880px);
     overflow: hidden;
     background: var(--oscar-black);
   }
@@ -32,7 +32,7 @@
     z-index: -1;
     background:
       linear-gradient(180deg, rgb(6 5 4 / 0.72) 0, transparent 140px),
-      linear-gradient(180deg, transparent 80%, var(--oscar-black) 100%),
+      linear-gradient(180deg, transparent 84%, var(--oscar-black) 100%),
       linear-gradient(90deg, rgb(6 5 4 / 0.88) 0%, rgb(6 5 4 / 0.55) 40%, transparent 64%);
   }
   .wf-oscars__hero-body {

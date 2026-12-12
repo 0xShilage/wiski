@@ -1,4 +1,5 @@
 import type { AgendaEntry } from './types';
+import { matchesSearch, searchTerms } from '@/lib/search';
 
 /** How the Fila is ordered on the agenda board. */
 export type QueueSort = 'fila' | 'az' | 'za';
@@ -17,4 +18,16 @@ export function sortQueue(entries: AgendaEntry[], mode: QueueSort): AgendaEntry[
   if (mode === 'fila') return entries;
   const dir = mode === 'za' ? -1 : 1;
   return [...entries].sort((a, b) => dir * collator.compare(titleOf(a), titleOf(b)));
+}
+
+/**
+ * The search box on the Fila (2026-12-12): every word must appear, ignoring case and accents, in
+ * the title, the sponsor's name, the order code or the sponsor's message. Empty → the whole Fila.
+ */
+export function searchQueue(entries: AgendaEntry[], query: string): AgendaEntry[] {
+  const terms = searchTerms(query);
+  if (!terms.length) return entries;
+  return entries.filter((e) =>
+    matchesSearch([titleOf(e), e.sponsor, e.publicCode, e.message], terms),
+  );
 }

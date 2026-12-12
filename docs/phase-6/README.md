@@ -837,3 +837,23 @@ On `/assistidos`, the Filmes, Séries, Franquias and Animes tabs now list only t
 - **"Novo"**: `PublicItem.isNew` is true for a week after `publishedAt` (`NEW_FOR_MS`, computed on the server). The movie grid shows a white tag with bold black "Novo" in the poster's top-left corner. A reserved movie shows "Reservado" instead.
 - **Christmas pattern**: 10 % white (it was 20 %).
 - **Browser tests**: the e2e stack now opens the checkout with obviously fake Mercado Pago settings, built at runtime and never contacted, so the panel's layout is tested. Cloudflare's script can't load there, so the panel shows the "verificação anti-robô" notice in the screenshots.
+
+## 63. Design audit polish (2026-12-12)
+
+A review with the design skills from Soares's article: impeccable (audit and polish playbooks), make-interfaces-feel-better, Vercel's Web Interface Guidelines, Emil Kowalski's break-ui, fix-layout-shift and review-animations, and revenue-centric-design for the checkout. The pinned versions, the house rules and the scores are in the private WSK project. Pages: Filmes, a title page with the checkout, Cronograma, Fila and Assistidos, on desktop and phone.
+
+- **Hero arrows stay put.** On wiski.fun, "Próximo filme" moved by up to 80 px from slide to slide, because each slide's logo, title, synopsis and price had their own height. Pressing it twice missed the button. Now every slide has the same height:
+  - the title box reserves the logo's height and sets the title at its bottom;
+  - the synopsis keeps three lines (two on very short screens);
+  - the meta row stays on one line and long genres end in "…";
+  - the price line keeps two lines (three on phones).
+
+  The extra space comes out of the gap above the arrows, so the hero still fits the first screen at every size `viewports.spec.ts` checks. The reserved title box also removes the shift when a logo loads late.
+- **"Gerar Pix" says what is missing.** It used to stay grey until the e-mail, the terms and the anti-robot check were all done, and gave no reason. Now it is disabled only without a valid price or while a request is in flight.
+  - On press, `missingBuyer` puts a message next to the e-mail ("Informe o e-mail…") and under the terms, and the focus moves to the first one. A message goes away when its field is fixed.
+  - A pending anti-robot check gets its own line.
+  - This applies to both the movie checkout and campaign contributions. The server still checks everything.
+- **44 px touch targets on phones** (`pointer: coarse` or ≤ 760 px): `.wf-iconbtn`, `.wf-btn--sm`, `.wf-seg a`, and the filter menus (44 px everywhere). "Ver mais" gets an invisible 44 px hit area, so nothing moves.
+- **Copy buttons keep their width.** `SwapLabel` stacks both labels in one grid cell ("Copiar código Pix" / "Copiado ✓"), with the unused one hidden.
+- **Hover lift only under a mouse.** `.wf-btn--neon` and `.wf-links__btn` lift inside `(hover: hover) and (pointer: fine)`, so a tapped button doesn't stay raised on a phone.
+- **Fields.** E-mail and coupon have `spellcheck` off, and the inputs have `name` attributes (email, nickname, message, coupon, legal) for autofill.

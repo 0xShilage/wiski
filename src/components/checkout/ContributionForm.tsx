@@ -4,7 +4,15 @@ import { useId, useRef, useState } from 'react';
 import { apiFetch, type Problem } from '@/lib/api-fetch';
 import { formatBRL } from '@/lib/catalog/pricing';
 import type { CheckoutProps } from '@/lib/checkout/types';
-import { BuyerFields, buyerPayload, emptyBuyer, fieldErrors, type BuyerState } from './BuyerFields';
+import {
+  BuyerFields,
+  buyerPayload,
+  emptyBuyer,
+  fieldErrors,
+  focusFirstMissing,
+  missingBuyer,
+  type BuyerState,
+} from './BuyerFields';
 import { Turnstile, type TurnstileHandle } from './Turnstile';
 
 type Created = { publicCode: string; accessToken: string };
@@ -35,15 +43,22 @@ export function ContributionForm({
   const [captchaDown, setCaptchaDown] = useState(false);
   const idem = useRef<string>(crypto.randomUUID());
   const turnstile = useRef<TurnstileHandle>(null);
+  const [missing, setMissing] = useState<Record<string, string>>({});
 
   const cents = /^\d{1,5}$/.test(reais) ? Number(reais) * 100 : NaN;
   const tooSmall = Number.isFinite(cents) && cents < min;
   const tooBig = Number.isFinite(cents) && cents > remaining;
   const valid = Number.isFinite(cents) && !tooSmall && !tooBig;
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!valid || !token || busy) return;
+    if (!valid || busy) return;
+    const miss = missingBuyer(buyer, props, token);
+    setMissing(miss);
+    if (Object.keys(miss).length || !token) {
+      focusFirstMissing(e.currentTarget, miss);
+      return;
+    }
     setBusy(true);
     setProblem(null);
     const r = await apiFetch<Created>(`/api/v1/campaigns/${campaignId}/contributions`, {
@@ -61,6 +76,12 @@ export function ContributionForm({
     idem.current = crypto.randomUUID();
     if (r.problem.remainingCents) setRemaining(Number(r.problem.remainingCents));
   }
+
+  // a message from "Gerar Pix" goes away as soon as its field is fixed (2026-12-12)
+  const shown = Object.fromEntries(
+    Object.entries(missingBuyer(buyer, props, token)).filter(([k]) => k in missing),
+  );
+  const errors = { ...fieldErrors(problem?.errors), ...shown };
 
   if (remaining < min) {
     return (
@@ -114,12 +135,7 @@ export function ContributionForm({
         </label>
       </fieldset>
 
-      <BuyerFields
-        props={props}
-        value={buyer}
-        onChange={setBuyer}
-        errors={fieldErrors(problem?.errors)}
-      />
+      <BuyerFields props={props} value={buyer} onChange={setBuyer} errors={errors} />
 
       <Turnstile
         ref={turnstile}
@@ -135,6 +151,10 @@ export function ContributionForm({
         <p className="wf-hint wf-hint--err" role="alert">
           Não foi possível carregar a verificação anti-robô. Recarregue a página e tente de novo.
         </p>
+      ) : errors.captcha ? (
+        <p className="wf-hint wf-hint--err" role="alert">
+          {errors.captcha}
+        </p>
       ) : null}
 
       {problem ? (
@@ -143,11 +163,7 @@ export function ContributionForm({
         </p>
       ) : null}
 
-      <button
-        type="submit"
-        className="wf-btn wf-btn--neon"
-        disabled={!valid || !token || !buyer.accepted || busy || (!props.signedIn && !buyer.email)}
-      >
+      <button type="submit" className="wf-btn wf-btn--neon" disabled={!valid || busy}>
         {busy ? 'Gerando Pix…' : valid ? `Gerar Pix · ${formatBRL(cents)}` : 'Gerar Pix'}
       </button>
       <p className="wf-co__muted wf-co__fine">

@@ -311,7 +311,7 @@ export function OrderView({ code, signedIn }: { code: string; signedIn: boolean 
                 className="wf-btn wf-btn--neon"
                 onClick={() => void copy(o.pix!.qrCode, 'pix')}
               >
-                {copied === 'pix' ? 'Copiado ✓' : 'Copiar código Pix'}
+                <SwapLabel on={copied === 'pix'} off="Copiar código Pix" done="Copiado ✓" />
               </button>
             </div>
           </div>
@@ -442,11 +442,25 @@ export function OrderView({ code, signedIn }: { code: string; signedIn: boolean 
               className="wf-btn wf-btn--ghost wf-btn--sm"
               onClick={() => void copy(link, 'link')}
             >
-              {copied === 'link' ? 'Link copiado ✓' : 'Copiar link do pedido'}
+              <SwapLabel on={copied === 'link'} off="Copiar link do pedido" done="Link copiado ✓" />
             </button>
           </div>
         ) : null}
       </aside>
     </div>
+  );
+}
+
+/**
+ * A button label that changes after the click ("Copiado ✓") without resizing the button
+ * (2026-12-12): both labels sit in the same grid cell, so the wider one sets the width, and the
+ * one not in use is hidden (visibility, so screen readers read only the current one).
+ */
+function SwapLabel({ on, off, done }: { on: boolean; off: string; done: string }) {
+  return (
+    <span className="wf-swap">
+      <span data-on={!on}>{off}</span>
+      <span data-on={on}>{done}</span>
+    </span>
   );
 }

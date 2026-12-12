@@ -10,7 +10,9 @@ import {
   ContactFields,
   emptyBuyer,
   fieldErrors,
+  focusFirstMissing,
   MessageField,
+  missingBuyer,
   type BuyerState,
 } from './BuyerFields';
 import { Turnstile, type TurnstileHandle } from './Turnstile';
@@ -39,6 +41,7 @@ export function MovieCheckout({ movieId, props }: { movieId: string; props: Chec
   const [captchaDown, setCaptchaDown] = useState(false);
   const idem = useRef<string>(crypto.randomUUID());
   const turnstile = useRef<TurnstileHandle>(null);
+  const [missing, setMissing] = useState<Record<string, string>>({});
 
   const fetchQuote = useCallback(
     () =>
@@ -77,9 +80,15 @@ export function MovieCheckout({ movieId, props }: { movieId: string; props: Chec
     idem.current = crypto.randomUUID();
   }, [tier, voucher]);
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!quote || !token || busy) return;
+    if (!quote?.available || busy) return;
+    const miss = missingBuyer(buyer, props, token);
+    setMissing(miss);
+    if (Object.keys(miss).length || !token) {
+      focusFirstMissing(e.currentTarget, miss);
+      return;
+    }
     setBusy(true);
     setProblem(null);
     const r = await apiFetch<Created>('/api/v1/sponsorships', {
@@ -105,11 +114,14 @@ export function MovieCheckout({ movieId, props }: { movieId: string; props: Chec
       void refresh();
   }
 
-  const errors = fieldErrors(problem?.errors);
-  const total = quote?.totalCents ?? null;
-  const canPay = Boolean(
-    quote?.available && token && buyer.accepted && !busy && (props.signedIn || buyer.email),
+  // a message from "Gerar Pix" goes away as soon as its field is fixed
+  const shown = Object.fromEntries(
+    Object.entries(missingBuyer(buyer, props, token)).filter(([k]) => k in missing),
   );
+  const errors = { ...fieldErrors(problem?.errors), ...shown };
+  const total = quote?.totalCents ?? null;
+  // only a missing price or a request in flight disables the button (2026-12-12)
+  const canPay = Boolean(quote?.available && !busy);
 
   return (
     // 2026-12-12: tiers across the top, then three columns (cupom + total, who and the message,
@@ -160,6 +172,8 @@ export function MovieCheckout({ movieId, props }: { movieId: string; props: Chec
                 id={`${id}-voucher`}
                 className="wf-input"
                 type="text"
+                name="coupon"
+                spellCheck={false}
                 autoComplete="off"
                 autoCapitalize="characters"
                 maxLength={32}
@@ -243,6 +257,10 @@ export function MovieCheckout({ movieId, props }: { movieId: string; props: Chec
         {captchaDown ? (
           <p className="wf-hint wf-hint--err" role="alert">
             Não foi possível carregar a verificação anti-robô. Recarregue a página e tente de novo.
+          </p>
+        ) : errors.captcha ? (
+          <p className="wf-hint wf-hint--err" role="alert">
+            {errors.captcha}
           </p>
         ) : null}
 

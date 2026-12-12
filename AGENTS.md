@@ -18,6 +18,7 @@ Phase 3 (reviews and moderation): `docs/phase-3/README.md`; results: `docs/phase
 Phase 4 (operations: live schedule, orders/people admin, overlays, media kit, contact, LGPD; §6: authenticator 2FA, Cronograma, username cooldown by role): `docs/phase-4/README.md`; results: `docs/phase-4/test-report.md`.
 Phase 5 (production: image, compose stack, nginx, deploy, backups): `docs/phase-5/README.md`; deploy: `docs/phase-5/deploy-guide.md`; the security checklist and pentest reports live in the private WSK project (claude.ai), not in this public repo; results: `docs/phase-5/test-report.md`.
 Phase 6 (Links page, home progress block, viewer suggestions, 20 live series — current): `docs/phase-6/README.md`; results: `docs/phase-6/test-report.md`.
+Design reviews and polish: the design skills (pinned versions), the house rules and the last audit live in the private WSK project (claude.ai), `design-skills/wiski-design-skills.md`. Read it before designing or reviewing a page.
 
 Non-negotiables (enforced by lint/tests — keep them green):
 

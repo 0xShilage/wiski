@@ -6,7 +6,11 @@
  * - touch targets of at least 44 px on a phone;
  * - the hover lift only with a real pointer.
  */
+import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { withDb } from './support/seed';
+
+mkdirSync('test-results/design-audit', { recursive: true });
 
 const MOVIE = '/filmes/a-noite-do-esquilo';
 
@@ -134,4 +138,47 @@ test('checkout: name and message folded behind one link; the payment line', asyn
   await expect(panel.locator('input[name="nickname"]')).toBeFocused();
   await expect(panel.locator('textarea[name="message"]')).toBeVisible();
   await expect(more).toHaveCount(0);
+});
+
+test('the payment panel stays lavender: no Christmas glow, no poster accent', async ({
+  page,
+}, info) => {
+  const set = (value: object | null) =>
+    withDb((c) =>
+      value
+        ? c.query(
+            `INSERT INTO "AppSetting" (key, value, "updatedAt") VALUES ('season', $1, now())
+             ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, "updatedAt" = now()`,
+            [JSON.stringify(value)],
+          )
+        : c.query(`DELETE FROM "AppSetting" WHERE key = 'season'`),
+    );
+  await set({ theme: 'natal', until: null });
+  try {
+    await page.goto(MOVIE);
+    await expect(page.locator('html')).toHaveAttribute('data-season', 'natal');
+    // the seed movie has a poster palette, so the page itself is accented
+    await expect(page.locator('.wf-detail')).toHaveAttribute('data-accented', 'true');
+    const panel = page.locator('#patrocinar');
+    await expect(panel).toHaveCSS('border-top-color', 'rgba(169, 157, 224, 0.35)');
+    const pix = panel.locator('button[type="submit"]');
+    // polled: the glow eases in (box-shadow transition)
+    await expect
+      .poll(() => pix.evaluate((el) => getComputedStyle(el).boxShadow))
+      .toContain('rgba(169, 157, 224');
+    expect(await pix.evaluate((el) => getComputedStyle(el).boxShadow)).not.toContain(
+      'rgba(255, 120, 135',
+    );
+    // the chosen tier's glow too
+    const tier = panel.locator('.wf-tier:has(input:checked)');
+    expect(await tier.evaluate((el) => getComputedStyle(el).boxShadow)).not.toContain(
+      'rgba(255, 120, 135',
+    );
+    await page.waitForTimeout(800); // after the page's fade-in
+    await page.screenshot({
+      path: `test-results/design-audit/pay-panel-natal-${info.project.name}.png`,
+    });
+  } finally {
+    await set(null);
+  }
 });

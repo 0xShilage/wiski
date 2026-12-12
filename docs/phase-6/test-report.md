@@ -477,3 +477,12 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
   - The name and message fields are hidden until "Adicionar nome e mensagem" is pressed, which focuses the name field.
 - `showcase.spec.ts` ("Em breve" still says "Próxima live"), `community.spec.ts` and `detail-layout.spec.ts` pass.
 - The checkout screenshots at 2560×935 and on a phone were checked by eye.
+
+## Addendum — lavender payment panels (2026-12-12)
+
+- e2e (`design-audit.spec.ts`): with the Christmas theme on and an accented title page:
+  - the sponsor panel's border is `rgba(169, 157, 224, 0.35)`;
+  - "Gerar Pix" glows lavender, with no red;
+  - the selected tier has no red glow.
+- The test was repeated 4 times with no failures. Its glow check polls the value, because the box shadow eases in.
+- `appearance.spec.ts` and `keepsakes.spec.ts` pass.

@@ -820,3 +820,20 @@ On `/assistidos`, the Filmes, Séries, Franquias and Animes tabs now list only t
 - The Natal theme sets `--season-tile-size` (600 px wide, 380 px on phones). The other seasons keep the 260 px default through the `var()` fallback.
 - The hat next to the logo is now Iara's picture, `public/seasonal/natal-gorro.png` (108×128, trimmed, no metadata), drawn by `SeasonBadge` through `@/components/Img`. The old inline SVG hat is gone.
 - In the same release, `cross-spawn` is pinned to 7.1.2 through `overrides`. Three Windows advisories (one critical, two high) published for 7.0.x were failing the audit gate. It comes in only through ESLint and Prisma's dev tooling.
+
+## 62. Title pages: full-window background, a wide sponsor panel, "Novo" tags (2026-12-12)
+
+- **Background**: on every title page (movies, series, franchises, animes), `.wf-detail__art` and its shade are `position: fixed; inset: 0`. The background covers the whole window and stays put while the page scrolls. The shade is a little darker at the bottom, so text and the reviews below stay readable over it.
+  - Both layers ignore the pointer. Whatever follows the article (the reviews) is `position: relative; z-index: 1`, like the footer, so it paints above the article's layer and isn't covered by the fixed shade. The reviews e2e caught it: the shade intercepted the clicks.
+  - Title pages fade in without the 8 px rise (`.wf-tab-enter:has(> .wf-detail)`). A transform would make the template's wrapper the containing block of the fixed background, and the background would jump when the animation ends.
+- **Sponsor panel** (the open Pix checkout only, `data-checkout="movie"` on the article):
+  - From 1280 px the panel takes 42 % of the window and reaches out to 28 px from its right edge, past the page's usual margin. At 761–1279 px it gets a full row under the synopsis.
+  - The panel is a size container (`sponsor`). `MovieCheckout` groups the form into the tiers, "sum" (cupom and total), "who" (order and message) and "pay" (choices, legal acceptance and the Pix button).
+  - Layouts by panel width:
+    - Under 480 px: one column, in the old order.
+    - From 480 px: two by two (tiers | sum, then who | pay).
+    - From 860 px: the tiers side by side across the top and three columns below. At 2560×935 the whole form, the Pix button included, fits in the window without scrolling.
+  - `BuyerFields` is now `ContactFields`, `MessageField` and `ConsentFields`. The contribution form still uses all three in a single column.
+- **"Novo"**: `PublicItem.isNew` is true for a week after `publishedAt` (`NEW_FOR_MS`, computed on the server). The movie grid shows a white tag with bold black "Novo" in the poster's top-left corner. A reserved movie shows "Reservado" instead.
+- **Christmas pattern**: 10 % white (it was 20 %).
+- **Browser tests**: the e2e stack now opens the checkout with obviously fake Mercado Pago settings, built at runtime and never contacted, so the panel's layout is tested. Cloudflare's script can't load there, so the panel shows the "verificação anti-robô" notice in the screenshots.

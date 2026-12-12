@@ -293,6 +293,24 @@
     border: 1px solid rgb(242 196 109 / 0.6);
   }
 
+  /* "Novo" (2026-12-12): a movie published less than a week ago — a small white tag with bold
+     black text in the poster's top-left corner, like the streaming apps' */
+  .wf-novo {
+    position: absolute;
+    z-index: 2;
+    top: 10px;
+    left: 10px;
+    padding: 5px 8px 4px;
+    border-radius: 4px;
+    background: #fff;
+    color: #0b0710;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
+    box-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
+  }
+
   /* Empty catalog (before the first movie is published) */
   .wf-hero--empty .wf-hero__stage {
     grid-template-columns: minmax(0, 640px) 1fr;

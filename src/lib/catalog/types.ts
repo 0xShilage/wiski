@@ -54,6 +54,8 @@ export type PublicItem = {
   watchedAt: string | null;
   /** watched by Iara off-stream and logged by hand (2026-11-10) */
   offStream: boolean;
+  /** published less than a week ago (2026-12-12): the "Novo" tag on the movie grid */
+  isNew: boolean;
   /** detail page only (2026-11-13): the parts booked on the Agenda, for the marathon trail */
   parts: TrailPart[];
   /** MOVIE: full sponsorship price */

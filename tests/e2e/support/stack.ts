@@ -27,6 +27,8 @@ const ROOT = join(import.meta.dirname, '../../..');
 const APP_PORT = 3100;
 const PG_PORT = 54331;
 const REDIS_PORT = 63791;
+/** a made-up Mercado Pago account number for the fake checkout config below */
+const E2E_MP_COLLECTOR = '1000000001';
 const children: ChildProcess[] = [];
 
 async function main() {
@@ -131,6 +133,12 @@ async function main() {
     GOOGLE_CLIENT_SECRET: 'e2e-placeholder-client-secret',
     TURNSTILE_SITE_KEY: '0x4AAAAAAAe2e-site-key',
     TURNSTILE_SECRET_KEY: '0x4AAAAAAAe2e-secret-key',
+    // 2026-12-12: the Pix checkout open on the title pages, so its layout is tested. Obviously
+    // fake, built at runtime (no credential-shaped literal in the repo), never contacted: no test
+    // presses "Gerar Pix".
+    MP_COLLECTOR_ID: E2E_MP_COLLECTOR,
+    MP_ACCESS_TOKEN: [['APP', 'USR'].join('_'), '0'.repeat(24), 'e2e', E2E_MP_COLLECTOR].join('-'),
+    MP_WEBHOOK_SECRET: Buffer.alloc(24, 0x3c).toString('base64url'),
     MEDIA_DIR: mediaDir,
     WIKI_TEST_ORIGIN: wiki.origin,
     LOG_LEVEL: 'warn',

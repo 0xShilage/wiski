@@ -58,14 +58,22 @@ test('ken burns: the backdrop slowly pans (one of four), and stays still with re
   await expect(img).toHaveCount(1);
   expect(await img.evaluate((el) => getComputedStyle(el).animationName)).toBe(`wf-kb-${kb}`);
   // the zoomed picture is clipped to the backdrop box (an unclipped one showed a raw strip under
-  // the shade), and right below the box the page is the plain ink colour again
+  // the shade); since 2026-12-12 that box is the whole window, and it stays there on scroll
   expect(await art.evaluate((el) => getComputedStyle(el).overflow)).toBe('hidden');
+  const vp = page.viewportSize()!;
+  const fills = async () => {
+    const b = (await art.boundingBox())!;
+    expect(Math.round(b.y)).toBe(0);
+    expect(Math.round(b.height)).toBe(vp.height);
+    expect(Math.round(b.width)).toBeGreaterThanOrEqual(vp.width - 20); // minus a scrollbar
+  };
+  await fills();
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(300);
+  await fills();
+  await page.mouse.wheel(0, -600);
   await page.waitForTimeout(1500);
-  const box = (await art.boundingBox())!;
-  await page.screenshot({
-    path: `${SHOTS}/kenburns-${test.info().project.name}.png`,
-    clip: { x: 0, y: 0, width: page.viewportSize()!.width, height: box.y + box.height + 80 },
-  });
+  await page.screenshot({ path: `${SHOTS}/kenburns-${test.info().project.name}.png` });
   // the same title always gets the same pan
   await page.reload();
   expect(await art.getAttribute('data-kb')).toBe(kb);

@@ -460,6 +460,7 @@ export function ItemEditor({
     state: 'ACTIVE',
     watchedAt: null,
     offStream: false,
+    isNew: false,
     priceCents: kind === 'MOVIE' && money ? money.cents : null,
     manualPrice: kind === 'MOVIE' && manualCents !== null && manualValid,
     sponsorName: null,

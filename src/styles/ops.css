@@ -1691,6 +1691,16 @@ html:has(.wf-overlay) .skip-link {
         transform: none;
       }
     }
+    /* title pages fade only (2026-12-12): a transform would make this wrapper the containing block
+       of the full-window background (position: fixed) and it would jump when the rise ends */
+    .wf-tab-enter:has(> .wf-detail) {
+      animation-name: wf-tab-fade;
+    }
+    @keyframes wf-tab-fade {
+      from {
+        opacity: 0;
+      }
+    }
   }
 
   /* Home: "Filmes disponíveis" (2026-11-02) — every sponsorable movie, below the carousel */

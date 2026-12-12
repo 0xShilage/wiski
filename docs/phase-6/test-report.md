@@ -438,3 +438,15 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 
 - e2e (`appearance.spec.ts`, desktop and phone): the Natal theme shows the pattern behind the page, and the header shows the hat as an `<img>`. The screenshots were checked by eye: the tile has no visible seams, the pattern stays readable behind text, and the hat sits next to "Wiski".
 - `tsc`, ESLint and Prettier are clean, and the production build succeeds.
+
+## Addendum — title pages, sponsor panel, "Novo" (2026-12-12)
+
+- Integration (`catalog.test.ts`): a movie is "Novo" from going live until one minute before seven days, and not after.
+- e2e (`detail-layout.spec.ts`):
+  - The background is fixed and fills the window on a movie, a series and a franchise page, at the top and after scrolling (the seed has no anime).
+  - At 2560×935 the panel sits in the right 42 % of the window, ends at least 20 px from its edge, and fits in the window down to the Pix button. The tiers are side by side and there are three columns. The synopsis stays wider than 600 px.
+  - At 1440×900 the panel stays beside the synopsis, two by two.
+  - On a phone it's one column in order, with no sideways scroll.
+  - The "Novo" tag is white, bold and in the top-left corner on a movie published two days ago, and absent on one published ten days ago.
+- e2e (`theater.spec.ts`): the Ken Burns background now checks the full-window box at the top and after scrolling.
+- The screenshots were checked by eye.

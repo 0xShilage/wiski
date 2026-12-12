@@ -4,7 +4,15 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { apiFetch, type Problem } from '@/lib/api-fetch';
 import { formatBRL } from '@/lib/catalog/pricing';
 import type { BreakdownLine, CheckoutProps } from '@/lib/checkout/types';
-import { BuyerFields, buyerPayload, emptyBuyer, fieldErrors, type BuyerState } from './BuyerFields';
+import {
+  buyerPayload,
+  ConsentFields,
+  ContactFields,
+  emptyBuyer,
+  fieldErrors,
+  MessageField,
+  type BuyerState,
+} from './BuyerFields';
 import { Turnstile, type TurnstileHandle } from './Turnstile';
 
 type Quote = { breakdown: BreakdownLine[]; totalCents: number; available: boolean };
@@ -104,142 +112,161 @@ export function MovieCheckout({ movieId, props }: { movieId: string; props: Chec
   );
 
   return (
-    <form className="wf-co" onSubmit={submit} noValidate aria-describedby={`${id}-status`}>
+    // 2026-12-12: tiers across the top, then three columns (cupom + total, who and the message,
+    // consent + Pix) once the panel is wide enough (checkout.css, container "sponsor"); one column
+    // on phones, in the same order
+    <form
+      className="wf-co wf-co--split"
+      onSubmit={submit}
+      noValidate
+      aria-describedby={`${id}-status`}
+    >
       {props.tiers.length ? (
         <fieldset className="wf-co__tiers">
           <legend>Quando entra na live</legend>
-          <label className={`wf-tier ${tier === null ? 'is-on' : ''}`}>
-            <input
-              type="radio"
-              name={`${id}-tier`}
-              checked={tier === null}
-              onChange={() => setTier(null)}
-            />
-            <span className="wf-tier__name">Fila normal</span>
-            <span className="wf-tier__extra">incluso</span>
-          </label>
-          {props.tiers.map((t) => (
-            <label key={t.id} className={`wf-tier ${tier === t.id ? 'is-on' : ''}`}>
+          <div className="wf-co__tierrow">
+            <label className={`wf-tier ${tier === null ? 'is-on' : ''}`}>
               <input
                 type="radio"
                 name={`${id}-tier`}
-                checked={tier === t.id}
-                onChange={() => setTier(t.id)}
+                checked={tier === null}
+                onChange={() => setTier(null)}
               />
-              <span className="wf-tier__name">{t.label}</span>
-              <span className="wf-tier__extra">+{t.bps / 100} %</span>
+              <span className="wf-tier__name">Fila normal</span>
+              <span className="wf-tier__extra">incluso</span>
             </label>
-          ))}
+            {props.tiers.map((t) => (
+              <label key={t.id} className={`wf-tier ${tier === t.id ? 'is-on' : ''}`}>
+                <input
+                  type="radio"
+                  name={`${id}-tier`}
+                  checked={tier === t.id}
+                  onChange={() => setTier(t.id)}
+                />
+                <span className="wf-tier__name">{t.label}</span>
+                <span className="wf-tier__extra">+{t.bps / 100} %</span>
+              </label>
+            ))}
+          </div>
         </fieldset>
       ) : null}
 
-      <div className="wf-co__voucher">
-        <label className="wf-field" htmlFor={`${id}-voucher`}>
-          <span>Cupom (opcional)</span>
-          <span className="wf-co__row">
-            <input
-              id={`${id}-voucher`}
-              className="wf-input"
-              type="text"
-              autoComplete="off"
-              autoCapitalize="characters"
-              maxLength={32}
-              value={voucherInput}
-              onChange={(e) => setVoucherInput(e.target.value)}
-            />
-            <button
-              type="button"
-              className="wf-btn wf-btn--ghost wf-btn--sm"
-              disabled={!voucherInput.trim()}
-              onClick={() => setVoucher(voucherInput.trim().toUpperCase() || null)}
-            >
-              Aplicar
-            </button>
-          </span>
-        </label>
+      <div className="wf-co__col wf-co__col--sum">
+        <div className="wf-co__voucher">
+          <label className="wf-field" htmlFor={`${id}-voucher`}>
+            <span>Cupom (opcional)</span>
+            <span className="wf-co__row">
+              <input
+                id={`${id}-voucher`}
+                className="wf-input"
+                type="text"
+                autoComplete="off"
+                autoCapitalize="characters"
+                maxLength={32}
+                value={voucherInput}
+                onChange={(e) => setVoucherInput(e.target.value)}
+              />
+              <button
+                type="button"
+                className="wf-btn wf-btn--ghost wf-btn--sm"
+                disabled={!voucherInput.trim()}
+                onClick={() => setVoucher(voucherInput.trim().toUpperCase() || null)}
+              >
+                Aplicar
+              </button>
+            </span>
+          </label>
+        </div>
+
+        <div className="wf-co__sum" aria-live="polite">
+          {quote ? (
+            <dl className="wf-bd">
+              {quote.breakdown
+                .filter((l) => l.key !== 'subtotal' || quote.breakdown.length > 4)
+                .map((l) => (
+                  <div
+                    key={l.key}
+                    className={`wf-bd__row ${l.key === 'total' ? 'is-total' : ''} ${l.cents === null ? 'is-info' : ''}`}
+                  >
+                    <dt>{l.label}</dt>
+                    <dd>
+                      {l.cents === null
+                        ? ''
+                        : l.cents < 0
+                          ? `− ${formatBRL(-l.cents)}`
+                          : formatBRL(l.cents)}
+                    </dd>
+                  </div>
+                ))}
+            </dl>
+          ) : quoteProblem ? null : (
+            <p className="wf-co__muted">Calculando…</p>
+          )}
+          {props.perk &&
+          quote?.breakdown.some((l) => l.key === 'discount' && !l.label.startsWith('Cupom')) ? (
+            <p className="wf-hint wf-hint--ok">
+              Seu desconto de {props.perk === 'VIP' ? 'VIP' : 'moderação'} já está aplicado.
+            </p>
+          ) : null}
+          {quote && !quote.available ? (
+            <p className="wf-hint wf-hint--err" role="alert">
+              Este filme acabou de ser reservado por outra pessoa. Se o Pix dela não for pago em até
+              35 minutos, ele volta a ficar disponível.
+            </p>
+          ) : null}
+          {quoteProblem ? (
+            <p className="wf-hint wf-hint--err" role="alert">
+              {quoteProblem.detail}
+            </p>
+          ) : null}
+        </div>
       </div>
 
-      <div className="wf-co__sum" aria-live="polite">
-        {quote ? (
-          <dl className="wf-bd">
-            {quote.breakdown
-              .filter((l) => l.key !== 'subtotal' || quote.breakdown.length > 4)
-              .map((l) => (
-                <div
-                  key={l.key}
-                  className={`wf-bd__row ${l.key === 'total' ? 'is-total' : ''} ${l.cents === null ? 'is-info' : ''}`}
-                >
-                  <dt>{l.label}</dt>
-                  <dd>
-                    {l.cents === null
-                      ? ''
-                      : l.cents < 0
-                        ? `− ${formatBRL(-l.cents)}`
-                        : formatBRL(l.cents)}
-                  </dd>
-                </div>
-              ))}
-          </dl>
-        ) : quoteProblem ? null : (
-          <p className="wf-co__muted">Calculando…</p>
-        )}
-        {props.perk &&
-        quote?.breakdown.some((l) => l.key === 'discount' && !l.label.startsWith('Cupom')) ? (
-          <p className="wf-hint wf-hint--ok">
-            Seu desconto de {props.perk === 'VIP' ? 'VIP' : 'moderação'} já está aplicado.
-          </p>
-        ) : null}
-        {quote && !quote.available ? (
-          <p className="wf-hint wf-hint--err" role="alert">
-            Este filme acabou de ser reservado por outra pessoa. Se o Pix dela não for pago em até
-            35 minutos, ele volta a ficar disponível.
-          </p>
-        ) : null}
-        {quoteProblem ? (
-          <p className="wf-hint wf-hint--err" role="alert">
-            {quoteProblem.detail}
-          </p>
-        ) : null}
+      <div className="wf-co__col wf-co__col--who">
+        <ContactFields props={props} value={buyer} onChange={setBuyer} errors={errors} />
+        <MessageField props={props} value={buyer} onChange={setBuyer} errors={errors} />
       </div>
 
-      <BuyerFields props={props} value={buyer} onChange={setBuyer} errors={errors} />
+      <div className="wf-co__col wf-co__col--pay">
+        <ConsentFields props={props} value={buyer} onChange={setBuyer} errors={errors} />
 
-      <Turnstile
-        ref={turnstile}
-        siteKey={props.siteKey}
-        action="sponsor"
-        onToken={(t) => {
-          setToken(t);
-          if (t) setCaptchaDown(false);
-        }}
-        onError={() => setCaptchaDown(true)}
-      />
-      {captchaDown ? (
-        <p className="wf-hint wf-hint--err" role="alert">
-          Não foi possível carregar a verificação anti-robô. Recarregue a página e tente de novo.
+        <Turnstile
+          ref={turnstile}
+          siteKey={props.siteKey}
+          action="sponsor"
+          onToken={(t) => {
+            setToken(t);
+            if (t) setCaptchaDown(false);
+          }}
+          onError={() => setCaptchaDown(true)}
+        />
+        {captchaDown ? (
+          <p className="wf-hint wf-hint--err" role="alert">
+            Não foi possível carregar a verificação anti-robô. Recarregue a página e tente de novo.
+          </p>
+        ) : null}
+
+        {problem ? (
+          <p className="wf-co__error" role="alert">
+            {problem.code === 'PRICE_CHANGED'
+              ? `O preço mudou para ${formatBRL(Number(problem.totalCents ?? 0))}. Confira e confirme de novo.`
+              : problem.detail}
+          </p>
+        ) : null}
+
+        <button
+          type="submit"
+          className="wf-btn wf-btn--neon"
+          disabled={!canPay}
+          aria-describedby={`${id}-status`}
+        >
+          {busy ? 'Gerando Pix…' : total !== null ? `Gerar Pix · ${formatBRL(total)}` : 'Gerar Pix'}
+        </button>
+        <p id={`${id}-status`} className="wf-co__muted wf-co__fine">
+          O Pix vale 30 minutos e o filme fica reservado para você enquanto isso. Confira o nome do
+          recebedor no app do banco antes de pagar.
         </p>
-      ) : null}
-
-      {problem ? (
-        <p className="wf-co__error" role="alert">
-          {problem.code === 'PRICE_CHANGED'
-            ? `O preço mudou para ${formatBRL(Number(problem.totalCents ?? 0))}. Confira e confirme de novo.`
-            : problem.detail}
-        </p>
-      ) : null}
-
-      <button
-        type="submit"
-        className="wf-btn wf-btn--neon"
-        disabled={!canPay}
-        aria-describedby={`${id}-status`}
-      >
-        {busy ? 'Gerando Pix…' : total !== null ? `Gerar Pix · ${formatBRL(total)}` : 'Gerar Pix'}
-      </button>
-      <p id={`${id}-status`} className="wf-co__muted wf-co__fine">
-        O Pix vale 30 minutos e o filme fica reservado para você enquanto isso. Confira o nome do
-        recebedor no app do banco antes de pagar.
-      </p>
+      </div>
     </form>
   );
 }

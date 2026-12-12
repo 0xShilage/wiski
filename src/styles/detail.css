@@ -8,11 +8,19 @@
     overflow-x: clip;
     overflow-y: visible;
   }
+  /* full screen (2026-12-12): the background covers the whole window on every title page and stays
+     put while the page scrolls; the shade keeps the text readable over it */
   .wf-detail__art {
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: min(78vh, 760px);
+    position: fixed;
+    inset: 0;
     z-index: -2;
+    pointer-events: none;
+  }
+  /* what follows the title on the page (the reviews) sits above the article's layer, which holds
+     the fixed background and shade, like the footer does (layout.css) */
+  .wf-detail ~ * {
+    position: relative;
+    z-index: 1;
   }
   .wf-detail__art img,
   .wf-detail__art picture {
@@ -25,16 +33,16 @@
     object-position: 70% 30%;
   }
   .wf-detail__shade {
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: min(78vh, 760px);
+    position: fixed;
+    inset: 0;
     z-index: -1;
+    pointer-events: none;
     background:
       linear-gradient(
         180deg,
         rgb(27 18 37 / 0.75) 0%,
-        rgb(27 18 37 / 0.35) 40%,
-        var(--color-ink) 100%
+        rgb(27 18 37 / 0.4) 40%,
+        rgb(27 18 37 / 0.82) 100%
       ),
       linear-gradient(90deg, rgb(27 18 37 / 0.9) 25%, rgb(27 18 37 / 0) 75%);
   }
@@ -135,11 +143,25 @@
       grid-column: 1 / -1;
     }
   }
-  @media (max-width: 760px) {
-    .wf-detail__art,
-    .wf-detail__shade {
-      height: min(60vh, 420px);
+  /* the open Pix checkout (2026-12-12): on large screens its panel takes 42 % of the window and
+     reaches out to 28 px from the right edge, past the page's usual margin, so the form can lay
+     out wide and short (checkout.css) and all of it shows at once; on medium screens it gets a
+     full row of its own under the synopsis */
+  @media (min-width: 1280px) {
+    .wf-detail[data-checkout='movie'] .wf-detail__grid {
+      grid-template-columns: clamp(180px, 16vw, 300px) minmax(0, 1fr) minmax(0, 42vw);
+      margin-right: calc(28px - var(--pad) - max(0px, (100vw - var(--stage)) / 2));
     }
+  }
+  @media (min-width: 761px) and (max-width: 1279px) {
+    .wf-detail[data-checkout='movie'] .wf-detail__grid {
+      grid-template-columns: clamp(160px, 22vw, 240px) minmax(0, 1fr);
+    }
+    .wf-detail[data-checkout='movie'] .wf-detail__aside {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 760px) {
     .wf-detail__grid {
       grid-template-columns: 1fr;
       margin-top: 140px;

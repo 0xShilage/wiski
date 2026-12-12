@@ -62,6 +62,9 @@ function sponsorName(row: PublicRow): string | null {
   return null;
 }
 
+/** How long a title counts as new after it goes live (2026-12-12): the "Novo" tag. */
+export const NEW_FOR_MS = 7 * 24 * 60 * 60 * 1000;
+
 function toPublic(row: PublicRow, now: Date): PublicItem {
   const campaign = row.campaign
     ? {
@@ -113,6 +116,10 @@ function toPublic(row: PublicRow, now: Date): PublicItem {
     state,
     watchedAt: row.watchedAt?.toISOString() ?? null,
     offStream: row.offStream,
+    isNew:
+      !!row.publishedAt &&
+      row.publishedAt <= now &&
+      now.getTime() - row.publishedAt.getTime() < NEW_FOR_MS,
     parts: [],
     priceCents:
       row.kind === 'MOVIE' ? movieListPriceCents(row.runtimeMinutes, row.manualPriceCents) : null,

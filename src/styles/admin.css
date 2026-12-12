@@ -909,4 +909,44 @@
   .wf-drop--add .wf-drop__label {
     font-size: 13px;
   }
+
+  /* Admin › Oscar (2026-12-12) */
+  .wf-oscars-admin__dates {
+    display: grid;
+    grid-template-columns: 120px repeat(2, minmax(0, 260px));
+    gap: 14px;
+    margin: 16px 0 0;
+    padding: 0;
+    border: 0;
+  }
+  .wf-oscars-admin__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .wf-oscars-admin__cat {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid rgb(169 157 224 / 0.25);
+    border-radius: 12px;
+  }
+  .wf-oscars-admin__lines textarea {
+    min-height: 120px;
+    font-size: 14px;
+  }
+  .wf-oscars-admin__save {
+    position: sticky;
+    bottom: 0;
+    margin-top: 20px;
+    padding: 12px 0;
+    background: linear-gradient(180deg, transparent, rgb(27 18 37 / 0.95) 35%);
+  }
+  @media (max-width: 760px) {
+    .wf-oscars-admin__dates {
+      grid-template-columns: 1fr;
+    }
+  }
 }

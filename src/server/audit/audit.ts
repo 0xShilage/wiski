@@ -389,6 +389,13 @@ export const AUDIT_ACTIONS = {
       until: z.iso.date().nullable(),
     })
     .strict(),
+  'oscars.update': z
+    .object({
+      categories: z.number().int().min(0).max(40),
+      nominees: z.number().int().min(0).max(800),
+      winners: z.number().int().min(0).max(40),
+    })
+    .strict(),
   'popup.update': z
     .object({ active: z.boolean(), renewed: z.boolean(), image: z.boolean() })
     .strict(),

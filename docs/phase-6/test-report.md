@@ -486,3 +486,22 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
   - the selected tier has no red glow.
 - The test was repeated 4 times with no failures. Its glow check polls the value, because the box shadow eases in.
 - `appearance.spec.ts` and `keepsakes.spec.ts` pass.
+
+## Addendum — the Oscar page (2026-12-12)
+
+- Integration (`oscars.test.ts`, 5 tests):
+  - the defaults (24 categories, no version);
+  - a save is sanitised and audited;
+  - a stale version gives 409;
+  - two winners or duplicate keys give 422;
+  - a plain user gets 404;
+  - the contender-line parser round-trips.
+- The authz matrix has `GET` and `PUT /api/v1/admin/oscars` (moderator).
+- The navigation unit test now lists seventeen tabs.
+- e2e (`oscars.spec.ts`), at 1440 and on a 360 phone:
+  - the title, the date line, the countdown timer, the hero image loaded;
+  - 24 cards, five per row on a computer and two on a phone, with no sideways scroll;
+  - "Oscar" is current in the header bar.
+- e2e, Admin › Oscar: a moderator fills "Melhor atriz" with two contenders, a winner and a note. The page shows them, with "Vencedor".
+- The hero and board screenshots on both sizes and the filled card were checked by eye.
+  - The phone hero asks for a wider image (`sizes` 300vw), because the 16:9 picture is cropped to a tall box.

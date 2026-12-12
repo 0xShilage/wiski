@@ -9,6 +9,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
 import sharp from 'sharp';
+import { oscarsInBar } from '../../src/lib/oscars';
 import { seedUser, signIn } from './support/seed';
 
 const OUT = 'test-results/design';
@@ -84,6 +85,7 @@ for (const [w, h, margin] of [
       'Animes',
       'Fila',
       'Cronograma',
+      ...(oscarsInBar() ? ['Oscar'] : []), // 2026-12-12, until the ceremony
       'Perfil',
     ]);
     await sideBySide(page, `r1-filmes-${w}`);

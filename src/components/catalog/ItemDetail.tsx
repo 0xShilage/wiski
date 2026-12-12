@@ -174,7 +174,7 @@ export function ItemDetail({
                 </a>
               </div>
             ) : item.kind === 'MOVIE' ? (
-              <div className="wf-panel wf-panel--sponsor" id="patrocinar">
+              <div className="wf-panel wf-panel--sponsor wf-panel--pay" id="patrocinar">
                 <h2>Patrocinar este filme</h2>
                 <PriceLine item={item} className="wf-muted" />
                 {item.state === 'ACTIVE' && canPay && checkout ? (
@@ -199,7 +199,7 @@ export function ItemDetail({
                 )}
               </div>
             ) : item.campaign ? (
-              <div className="wf-panel" id="contribuir">
+              <div className="wf-panel wf-panel--pay" id="contribuir">
                 <h2>Campanha coletiva</h2>
                 <SeatMap campaign={item.campaign} />
                 <CampaignProgress c={item.campaign} />

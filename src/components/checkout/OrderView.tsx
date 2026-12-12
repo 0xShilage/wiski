@@ -232,7 +232,7 @@ export function OrderView({ code, signedIn }: { code: string; signedIn: boolean 
 
   if (!view) {
     return (
-      <div className="wf-panel wf-order">
+      <div className="wf-panel wf-panel--pay wf-order">
         {problem ? (
           <>
             <h1 className="wf-h2">Pedido não encontrado</h1>
@@ -256,7 +256,7 @@ export function OrderView({ code, signedIn }: { code: string; signedIn: boolean 
 
   return (
     <div className="wf-order-grid">
-      <section className="wf-panel wf-order" aria-labelledby="pedido-titulo">
+      <section className="wf-panel wf-panel--pay wf-order" aria-labelledby="pedido-titulo">
         <h1 id="pedido-titulo" className="wf-h2">
           <Link href={itemHref}>{o.item.title}</Link>
         </h1>

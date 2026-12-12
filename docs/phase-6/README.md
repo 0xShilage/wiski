@@ -878,3 +878,11 @@ Iara chose all five look changes the audit suggested:
   - `ExtrasFields` puts "Seu nome na live" (guests) and the message behind "Adicionar nome e mensagem (opcional)", or "Adicionar mensagem para a live" when signed in.
   - It opens on its own when either field has a value or an error, and opening moves the focus to the first field.
   - `NameField` is split out of `ContactFields`.
+
+## 65. The payment panels stay lavender (2026-12-12)
+
+Iara: the whole payment section keeps the house purple, whatever colours the page. Under Christmas, "Gerar Pix" had a red ring and glow, and the panel a red border, from the poster's main colour on "A Epidemia".
+
+- `.wf-panel--pay` marks the sponsor panel, the contribution panel and both panels of the order page.
+- Season glows: the panel sets the glow tokens (`--glow-sm`, `--glow`, `--glow-strong`, `--text-glow`) back to the house lavender (`--glow-brand*` in `tokens.css`). Everything inside follows: the Pix button, the selected tier and the panel itself.
+- Poster colour: the title-accent rules in `keepsakes.css` skip `.wf-panel--pay`. The panel border and the Pix button stay lavender, while the poster's colour still tints the rest of the title page.

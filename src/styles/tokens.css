@@ -19,6 +19,15 @@
   --glow-strong:
     0 0 10px rgb(229 221 237 / 0.95), 0 0 28px rgb(169 157 224 / 0.75),
     0 0 64px rgb(115 107 178 / 0.6);
+  /* the house lavender glow, kept by the payment panels whatever the season repaints
+     (2026-12-12, detail.css .wf-panel--pay) */
+  --glow-brand-sm: 0 0 6px rgb(169 157 224 / 0.85), 0 0 16px rgb(115 107 178 / 0.55);
+  --glow-brand:
+    0 0 8px rgb(169 157 224 / 0.9), 0 0 22px rgb(169 157 224 / 0.55),
+    0 0 48px rgb(115 107 178 / 0.45);
+  --glow-brand-strong:
+    0 0 10px rgb(229 221 237 / 0.95), 0 0 28px rgb(169 157 224 / 0.75),
+    0 0 64px rgb(115 107 178 / 0.6);
   --logo-glow: drop-shadow(0 0 5px rgb(169 157 224 / 0.75))
     drop-shadow(0 0 16px rgb(115 107 178 / 0.6));
   --text-glow: 0 0 22px rgb(169 157 224 / 0.35);

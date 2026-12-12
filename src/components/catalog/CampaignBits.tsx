@@ -1,3 +1,4 @@
+import { IconCheck } from '@/components/ui/icons';
 import { PontoInk } from '@/components/brand/generated';
 import { isEpisodic } from '@/lib/catalog/kinds';
 import { formatBRL, MIN_CONTRIBUTION_CENTS, percentFunded } from '@/lib/catalog/pricing';
@@ -40,7 +41,11 @@ export function CampaignProgress({ c, size = 'lg' }: { c: PublicCampaign; size?:
 /** Open: days left · supporters; funded / paused states (design §4, O3). */
 export function CampaignStatus({ c }: { c: PublicCampaign }) {
   if (c.state === 'FUNDED' || c.state === 'SCHEDULED') {
-    return <span className="wf-status wf-status--ok">Meta atingida ✓ · entra na live</span>;
+    return (
+      <span className="wf-status wf-status--ok">
+        <IconCheck className="wf-ico" /> Meta atingida · entra na live
+      </span>
+    );
   }
   if (c.state === 'WATCHED')
     return <span className="wf-status wf-status--ok">Assistido na live</span>;

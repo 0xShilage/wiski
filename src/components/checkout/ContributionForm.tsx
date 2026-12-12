@@ -1,6 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useId, useRef, useState } from 'react';
+import { IconLock } from '@/components/ui/icons';
 import { apiFetch, type Problem } from '@/lib/api-fetch';
 import { formatBRL } from '@/lib/catalog/pricing';
 import type { CheckoutProps } from '@/lib/checkout/types';
@@ -166,6 +167,9 @@ export function ContributionForm({
       <button type="submit" className="wf-btn wf-btn--neon" disabled={!valid || busy}>
         {busy ? 'Gerando Pix…' : valid ? `Gerar Pix · ${formatBRL(cents)}` : 'Gerar Pix'}
       </button>
+      <p className="wf-co__trust">
+        <IconLock className="wf-ico" /> Pagamento via Pix pelo Mercado Pago
+      </p>
       <p className="wf-co__muted wf-co__fine">
         O valor fica reservado por 30 minutos enquanto você paga. Se a meta não for atingida no
         prazo, o streamer prorroga — o dinheiro não é devolvido.

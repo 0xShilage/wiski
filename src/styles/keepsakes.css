@@ -88,13 +88,6 @@
     gap: 10px;
     margin-top: 12px;
   }
-  .wf-palette__label {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--fg-70);
-  }
   .wf-palette__strip {
     display: block;
     height: 22px;
@@ -188,6 +181,10 @@
     font-weight: 700;
     font-size: 14px;
     color: var(--fg-78);
+  }
+  .wf-trail__dot .wf-ico {
+    width: 20px;
+    height: 20px;
   }
   .is-done .wf-trail__dot {
     border: 2px solid var(--color-lavender);

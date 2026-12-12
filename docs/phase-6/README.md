@@ -857,3 +857,24 @@ A review with the design skills from Soares's article: impeccable (audit and pol
 - **Copy buttons keep their width.** `SwapLabel` stacks both labels in one grid cell ("Copiar código Pix" / "Copiado ✓"), with the unused one hidden.
 - **Hover lift only under a mouse.** `.wf-btn--neon` and `.wf-links__btn` lift inside `(hover: hover) and (pointer: fine)`, so a tapped button doesn't stay raised on a phone.
 - **Fields.** E-mail and coupon have `spellcheck` off, and the inputs have `name` attributes (email, nickname, message, coupon, legal) for autofill.
+
+## 64. Look changes from the design audit (2026-12-12)
+
+Iara chose all five look changes the audit suggested:
+
+- **No small all-caps labels above headings.**
+  - Removed "FILME" (and the kind on series, franchise and anime pages), "CAMPANHA EM DESTAQUE" and "PALETA". The swatches keep their `aria-label`.
+  - Cronograma's "PRÓXIMA LIVE" became plain text in the date line ("Próxima live: sábado, …").
+  - The order page's "PATROCÍNIO · CODE" label moved under the title in sentence case (`.wf-order__ref`).
+  - `.wf-kicker`, `.wf-soon__eyebrow` and `.wf-palette__label` are gone.
+- **No glow on heading text:** `.wf-h1`, the hero title, Em breve, the profile name, the 404 title, the pop-up title and the recap headings. Glows on buttons, panels, the logo, the active nav item and numbers stay.
+- **Drawn icons instead of glyphs:**
+  - new `IconFlag` and `IconLock`, plus `IconCheck` and `IconClose`;
+  - they replace "Meta atingida ✓", the marathon trail's ✓ and 🏁, "Copiado ✓" and the pop-up's ✕;
+  - `.wf-ico` sizes an icon to the text;
+  - the pop-up's close button is now 44 px.
+- **Payment line:** a padlock and "Pagamento via Pix pelo Mercado Pago" under "Gerar Pix", in both checkout forms.
+- **Optional fields folded:**
+  - `ExtrasFields` puts "Seu nome na live" (guests) and the message behind "Adicionar nome e mensagem (opcional)", or "Adicionar mensagem para a live" when signed in.
+  - It opens on its own when either field has a value or an error, and opening moves the focus to the first field.
+  - `NameField` is split out of `ContactFields`.

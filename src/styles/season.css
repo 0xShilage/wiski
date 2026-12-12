@@ -259,7 +259,6 @@ html[data-season]:not(:has(.wf-overlay))::after {
     line-height: 1.05;
     letter-spacing: var(--tracking-normal);
     text-transform: uppercase;
-    text-shadow: var(--text-glow);
   }
   .wf-popup__text {
     margin: 0;
@@ -281,8 +280,8 @@ html[data-season]:not(:has(.wf-overlay))::after {
     z-index: 1;
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border: 0;
     border-radius: 999px;
     background: rgb(27 18 37 / 0.7);

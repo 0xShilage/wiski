@@ -96,3 +96,42 @@ test('desktop: the neon button still lifts under a mouse', async ({ page }, info
   await cta.hover();
   await expect(cta).not.toHaveCSS('transform', 'none');
 });
+
+// Look changes Iara chose (2026-12-12)
+test('look: no caps labels or glow on headings; drawn icons', async ({ page }) => {
+  await page.goto(MOVIE);
+  const h1 = page.locator('#titulo');
+  await expect(h1).toHaveCSS('text-shadow', 'none');
+  // the old "FILME" label above the title and "PALETA" beside the swatches are gone
+  expect(
+    await page.evaluate(
+      () => document.querySelectorAll('.wf-kicker, .wf-palette__label, .wf-soon__eyebrow').length,
+    ),
+  ).toBe(0);
+  await page.goto('/');
+  await expect(page.locator('.wf-hero__title')).toHaveCSS('text-shadow', 'none');
+  await page.goto('/cronograma');
+  const soon = page.getByRole('region', { name: 'Em breve' });
+  await expect(soon.locator('.wf-soon__when')).toContainText(/^Próxima live: [a-zç]/);
+  await expect(soon.locator('.wf-soon__title')).toHaveCSS('text-shadow', 'none');
+  // no emoji or text symbols standing in for icons in the public pages visited
+  for (const url of ['/', MOVIE, '/cronograma', '/series']) {
+    await page.goto(url);
+    expect(await page.locator('main').innerText(), url).not.toMatch(/[✓✕🏁]/u);
+  }
+});
+
+test('checkout: name and message folded behind one link; the payment line', async ({ page }) => {
+  await page.goto(MOVIE);
+  const panel = page.locator('#patrocinar');
+  await expect(panel.locator('.wf-co__trust')).toHaveText('Pagamento via Pix pelo Mercado Pago');
+  await expect(panel.locator('.wf-co__trust svg')).toHaveCount(1);
+  await expect(panel.locator('input[name="nickname"]')).toHaveCount(0);
+  await expect(panel.locator('textarea[name="message"]')).toHaveCount(0);
+  const more = panel.getByRole('button', { name: /Adicionar nome e mensagem/ });
+  await expect(more).toHaveAttribute('aria-expanded', 'false');
+  await more.click();
+  await expect(panel.locator('input[name="nickname"]')).toBeFocused();
+  await expect(panel.locator('textarea[name="message"]')).toBeVisible();
+  await expect(more).toHaveCount(0);
+});

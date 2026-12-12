@@ -50,7 +50,6 @@ export function CampaignsView({
             />
           </div>
           <div className="wf-feature__info">
-            <p className="wf-kicker">Campanha em destaque</p>
             <h2 className="wf-feature__title" id={`f-${featured.id}`}>
               <Link href={`/${kindPath}/${featured.slug}`} className="hover:underline">
                 {featured.title}

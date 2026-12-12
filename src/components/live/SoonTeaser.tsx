@@ -39,11 +39,11 @@ export function SoonTeaser({ session, now }: { session: Session; now: number }) 
     <section className="wf-soon" aria-labelledby="em-breve">
       <div className="wf-soon__head">
         <div>
-          <p className="wf-soon__eyebrow">Próxima live</p>
           <h2 id="em-breve" className="wf-soon__title">
             Em breve
           </h2>
           <p className="wf-soon__when">
+            Próxima live:{' '}
             <time dateTime={session.startsAt}>{whenFmt.format(new Date(session.startsAt))}</time>
             {session.note ? <span className="wf-soon__note">{session.note}</span> : null}
           </p>

@@ -1,3 +1,4 @@
+import { IconCheck, IconFlag } from '@/components/ui/icons';
 import type { Trail } from '@/lib/trail';
 
 const day = new Intl.DateTimeFormat('pt-BR', {
@@ -29,7 +30,13 @@ export function MarathonTrail({ trail }: { trail: Trail }) {
               aria-current={s.state === 'next' ? 'step' : undefined}
             >
               <span className="wf-trail__dot" aria-hidden="true">
-                {s.state === 'done' ? '✓' : s.label === 'Fim' ? '🏁' : i + 1}
+                {s.state === 'done' ? (
+                  <IconCheck className="wf-ico" />
+                ) : s.label === 'Fim' ? (
+                  <IconFlag className="wf-ico" />
+                ) : (
+                  i + 1
+                )}
               </span>
               <span className="wf-trail__name">{s.title}</span>
               <span className="sr-only"> ({STATE_PT[s.state]})</span>

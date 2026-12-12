@@ -147,7 +147,6 @@
     letter-spacing: var(--tracking-normal);
     text-transform: uppercase;
     color: #f7f2fb;
-    text-shadow: var(--text-glow);
   }
   .wf-recap__who {
     display: grid;
@@ -216,11 +215,9 @@
     letter-spacing: var(--tracking-normal);
     text-transform: uppercase;
     color: #f7f2fb;
-    text-shadow: var(--glow);
   }
   .wf-recap__persona--small {
     font-size: 28px;
-    text-shadow: var(--text-glow);
   }
 
   .wf-recap__posters {

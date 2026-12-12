@@ -13,6 +13,41 @@
   .wf-co__muted {
     color: var(--fg-70);
   }
+  /* under "Gerar Pix" (2026-12-12): who handles the payment, with a padlock */
+  .wf-co__trust {
+    margin: 0;
+    text-align: center;
+    text-wrap: balance;
+    font-size: 13px;
+    color: var(--fg-70);
+  }
+  /* "Adicionar nome e mensagem (opcional)": the folded optional fields, as a quiet text button */
+  .wf-co__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    justify-self: start;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-lavender);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+  .wf-co__more:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .wf-co__more .wf-co__muted {
+    font-weight: 400;
+  }
+  .wf-co__trust .wf-ico {
+    margin-right: 4px;
+  }
   .wf-co__fine {
     font-size: 12px;
     line-height: 1.5;
@@ -191,6 +226,13 @@
   }
   .wf-turnstile:empty {
     display: none;
+  }
+  /* the order's reference under its title (2026-12-12: was an all-caps label above it) */
+  .wf-order__ref {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--fg-70);
+    font-variant-numeric: tabular-nums;
   }
   /* a label that changes after a click keeps the button's width (OrderView SwapLabel) */
   .wf-swap {

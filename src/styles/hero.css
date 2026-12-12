@@ -101,7 +101,6 @@
     letter-spacing: 0.015em;
     text-transform: uppercase;
     color: #f7f2fb;
-    text-shadow: var(--text-glow);
     margin: 0;
     overflow-wrap: anywhere;
     /* the same box on every slide (2026-12-12): a short logo, a two-line title or a logo still

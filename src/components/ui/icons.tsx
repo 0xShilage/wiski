@@ -37,6 +37,20 @@ export const IconCheck = ({ className }: P) => (
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </svg>
 );
+/** The finish line (2026-12-12): replaces the 🏁 emoji on the marathon trail. */
+export const IconFlag = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M6 21V4" />
+    <path d="M6 4.5h11l-2.5 4 2.5 4H6" />
+  </svg>
+);
+/** A padlock (2026-12-12): the payment line under "Gerar Pix". */
+export const IconLock = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <rect x="5" y="10.5" width="14" height="10" rx="2" />
+    <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" />
+  </svg>
+);
 export const IconFilm = ({ className }: P) => (
   <svg {...base} className={className}>
     <rect x="3.5" y="4" width="17" height="16" rx="2" />

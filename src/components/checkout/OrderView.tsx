@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { Img } from '@/components/Img';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { IconCheck } from '@/components/ui/icons';
 import { apiFetch, type Problem } from '@/lib/api-fetch';
 import { KIND_PATH } from '@/lib/catalog/kinds';
 import { formatBRL } from '@/lib/catalog/pricing';
@@ -256,12 +257,12 @@ export function OrderView({ code, signedIn }: { code: string; signedIn: boolean 
   return (
     <div className="wf-order-grid">
       <section className="wf-panel wf-order" aria-labelledby="pedido-titulo">
-        <p className="wf-kicker">
-          {what} · {o.code}
-        </p>
-        <h1 id="pedido-titulo" className="wf-h2 mt-2">
+        <h1 id="pedido-titulo" className="wf-h2">
           <Link href={itemHref}>{o.item.title}</Link>
         </h1>
+        <p className="wf-order__ref">
+          {what} · pedido {o.code}
+        </p>
         <p
           className={`wf-status mt-3 ${o.status === 'PAID' || o.status === 'COMPLETED' ? 'wf-status--ok' : o.status === 'PENDING_PAYMENT' ? '' : 'wf-status--warn'}`}
           role="status"
@@ -311,7 +312,15 @@ export function OrderView({ code, signedIn }: { code: string; signedIn: boolean 
                 className="wf-btn wf-btn--neon"
                 onClick={() => void copy(o.pix!.qrCode, 'pix')}
               >
-                <SwapLabel on={copied === 'pix'} off="Copiar código Pix" done="Copiado ✓" />
+                <SwapLabel
+                  on={copied === 'pix'}
+                  off="Copiar código Pix"
+                  done={
+                    <>
+                      <IconCheck className="wf-ico" /> Copiado
+                    </>
+                  }
+                />
               </button>
             </div>
           </div>
@@ -442,7 +451,15 @@ export function OrderView({ code, signedIn }: { code: string; signedIn: boolean 
               className="wf-btn wf-btn--ghost wf-btn--sm"
               onClick={() => void copy(link, 'link')}
             >
-              <SwapLabel on={copied === 'link'} off="Copiar link do pedido" done="Link copiado ✓" />
+              <SwapLabel
+                on={copied === 'link'}
+                off="Copiar link do pedido"
+                done={
+                  <>
+                    <IconCheck className="wf-ico" /> Link copiado
+                  </>
+                }
+              />
             </button>
           </div>
         ) : null}
@@ -452,11 +469,11 @@ export function OrderView({ code, signedIn }: { code: string; signedIn: boolean 
 }
 
 /**
- * A button label that changes after the click ("Copiado ✓") without resizing the button
+ * A button label that changes after the click ("Copiado") without resizing the button
  * (2026-12-12): both labels sit in the same grid cell, so the wider one sets the width, and the
  * one not in use is hidden (visibility, so screen readers read only the current one).
  */
-function SwapLabel({ on, off, done }: { on: boolean; off: string; done: string }) {
+function SwapLabel({ on, off, done }: { on: boolean; off: string; done: React.ReactNode }) {
   return (
     <span className="wf-swap">
       <span data-on={!on}>{off}</span>

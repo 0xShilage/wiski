@@ -465,3 +465,15 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
   - Phone targets are 44 px or more, and a tapped neon button has no transform. A mouse still lifts it on desktop.
 - `viewports.spec.ts`: the hero still fits the first screen at every listed size.
 - Full e2e suite run locally.
+
+## Addendum — look changes (2026-12-12)
+
+- e2e (`design-audit.spec.ts`):
+  - No `.wf-kicker`, `.wf-palette__label` or `.wf-soon__eyebrow` remains.
+  - The title page h1, the hero title and "Em breve" have no text shadow.
+  - Cronograma's date line starts "Próxima live: " in lower case.
+  - No ✓ ✕ 🏁 in the main text of the home page, a title page, Cronograma and Séries.
+  - The payment line shows with its padlock.
+  - The name and message fields are hidden until "Adicionar nome e mensagem" is pressed, which focuses the name field.
+- `showcase.spec.ts` ("Em breve" still says "Próxima live"), `community.spec.ts` and `detail-layout.spec.ts` pass.
+- The checkout screenshots at 2560×935 and on a phone were checked by eye.

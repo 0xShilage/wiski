@@ -819,3 +819,4 @@ On `/assistidos`, the Filmes, Séries, Franquias and Animes tabs now list only t
   - The SVG has no `<style>`, so the CSP still holds.
 - The Natal theme sets `--season-tile-size` (600 px wide, 380 px on phones). The other seasons keep the 260 px default through the `var()` fallback.
 - The hat next to the logo is now Iara's picture, `public/seasonal/natal-gorro.png` (108×128, trimmed, no metadata), drawn by `SeasonBadge` through `@/components/Img`. The old inline SVG hat is gone.
+- In the same release, `cross-spawn` is pinned to 7.1.2 through `overrides`. Three Windows advisories (one critical, two high) published for 7.0.x were failing the audit gate. It comes in only through ESLint and Prisma's dev tooling.

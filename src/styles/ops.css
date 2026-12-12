@@ -1160,7 +1160,7 @@ html:has(.wf-overlay) .skip-link {
     outline: 2px solid var(--color-lavender);
     outline-offset: 2px;
   }
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
     .wf-links__btn:hover {
       transform: translateY(-1px);
     }
@@ -2097,6 +2097,11 @@ html:has(.wf-overlay) .skip-link {
     font-size: 14px;
     text-decoration: none;
   }
+  @media (pointer: coarse), (max-width: 760px) {
+    .wf-seg a {
+      min-height: 44px;
+    }
+  }
   .wf-seg a.is-on {
     background: var(--color-lavender);
     color: var(--color-ink);
@@ -2327,7 +2332,7 @@ html:has(.wf-overlay) .skip-link {
   }
   .wf-filters__input,
   .wf-filters__select {
-    min-height: 42px;
+    min-height: 44px;
     border-radius: 999px;
     border: 1px solid rgb(79 61 114 / 0.95);
     background: rgb(46 33 65 / 0.7);

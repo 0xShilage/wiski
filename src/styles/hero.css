@@ -104,6 +104,16 @@
     text-shadow: var(--text-glow);
     margin: 0;
     overflow-wrap: anywhere;
+    /* the same box on every slide (2026-12-12): a short logo, a two-line title or a logo still
+       loading no longer moves the buttons and the arrows below, so clicking "next" again hits the
+       arrow (it used to jump up to 80 px); the title sits at the bottom of the box */
+    min-height: clamp(72px, 13vh, 140px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .wf-hero__logo {
+    display: block;
   }
   .wf-hero__logo img {
     display: block;
@@ -126,14 +136,37 @@
     -webkit-line-clamp: 3;
     line-clamp: 3;
     overflow: hidden;
+    /* always three lines tall, like the title box: a short synopsis doesn't lift the arrows */
+    min-height: calc(3 * 1.6em);
+  }
+  /* the meta row stays on one line; long genres end in "…" (the title page has them in full) */
+  .wf-hero__meta {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .wf-hero__meta > * {
+    flex: none;
+  }
+  .wf-hero__meta > .wf-meta__item:last-child {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .wf-hero__more {
+    position: relative;
     display: inline-block;
     margin-top: 4px;
     font-size: 16px;
     color: var(--color-lavender);
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+  /* a 44 px tall touch target around the small link, without moving anything (2026-12-12) */
+  .wf-hero__more::after {
+    content: '';
+    position: absolute;
+    inset: -10px -8px;
   }
   .wf-hero__ctas {
     display: flex;
@@ -146,6 +179,8 @@
     font-size: 13px;
     line-height: 1.5;
     color: var(--fg-70);
+    /* two lines reserved (the longest price line wraps once at 470 px) */
+    min-height: 3em;
   }
   .wf-hero__price b {
     color: var(--color-lilac);
@@ -159,7 +194,9 @@
     display: flex;
     align-items: center;
     gap: 16px;
-    margin-top: var(--gap-l);
+    /* minus the price line's reserved second line (19.5 px), so a one-line price leaves the same
+       gap as before and the hero still fits the first screen (2026-12-12) */
+    margin-top: max(8px, calc(var(--gap-l) - 19.5px));
   }
   .wf-hero__count {
     margin-left: 8px;
@@ -326,17 +363,26 @@
     .wf-hero__controls {
       margin-top: 0;
       align-self: end;
-      /* line up with the CTA buttons: price line height + its margin below them */
-      margin-bottom: calc(13px * 1.5 + 14px + 4px);
+      /* line up with the CTA buttons: the price line's two reserved lines + its margin */
+      margin-bottom: calc(13px * 3 + 10px + 4px);
+    }
+    .wf-hero__price {
+      margin-top: 10px;
     }
   }
   @media (min-width: 761px) and (max-height: 699px) {
     .wf-hero__synopsis {
       -webkit-line-clamp: 2;
       line-clamp: 2;
+      min-height: calc(2 * 1.6em);
     }
     .wf-hero__price {
       margin-top: 10px;
+      /* no room for a reserved second line on very short screens */
+      min-height: 0;
+    }
+    .wf-hero__controls {
+      margin-bottom: calc(13px * 1.5 + 10px + 4px);
     }
   }
   /* very wide screens: a slightly wider text column */
@@ -382,6 +428,9 @@
     .wf-hero__title {
       font-size: clamp(34px, 10.5vw, 42px);
     }
+    .wf-hero__title {
+      min-height: 96px;
+    }
     .wf-hero__logo img {
       max-height: 96px;
     }
@@ -407,9 +456,11 @@
     }
     .wf-hero__price {
       text-align: center;
+      /* three lines reserved on a phone: a shorter price no longer lifts the arrows (2026-12-12) */
+      min-height: 4.5em;
     }
     .wf-hero__controls {
-      margin-top: 24px;
+      margin-top: 12px;
     }
     .wf-rail {
       margin-top: 8px;

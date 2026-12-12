@@ -450,3 +450,18 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
   - The "Novo" tag is white, bold and in the top-left corner on a movie published two days ago, and absent on one published ten days ago.
 - e2e (`theater.spec.ts`): the Ken Burns background now checks the full-window box at the top and after scrolling.
 - The screenshots were checked by eye.
+
+## Addendum — design audit polish (2026-12-12)
+
+- Audit on wiski.fun (built-in browser, 1440×900 and 375×812):
+  - No sideways scroll.
+  - No unnamed controls, images missing dimensions or alt, or heading skips.
+  - No low contrast on solid grounds.
+  - No layout shift on warm loads.
+- Local build under Slow 4G with the cache off (CPU ×4 on the phone): layout shift 0 on every page except the home page on desktop (0.037, the hero logo). The hero fix removes that.
+- e2e (`design-audit.spec.ts`):
+  - The "Próximo filme" arrow stays within 2 px over 8 slides on desktop and phone.
+  - "Gerar Pix" is enabled. Pressing it focuses the empty e-mail, then the unticked terms, each with its message, and the messages clear once the field is fixed.
+  - Phone targets are 44 px or more, and a tapped neon button has no transform. A mouse still lifts it on desktop.
+- `viewports.spec.ts`: the hero still fits the first screen at every listed size.
+- Full e2e suite run locally.

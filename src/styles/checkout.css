@@ -192,6 +192,17 @@
   .wf-turnstile:empty {
     display: none;
   }
+  /* a label that changes after a click keeps the button's width (OrderView SwapLabel) */
+  .wf-swap {
+    display: inline-grid;
+  }
+  .wf-swap > * {
+    grid-area: 1 / 1;
+    text-align: center;
+  }
+  .wf-swap > [data-on='false'] {
+    visibility: hidden;
+  }
 
   /* movie checkout in columns (2026-12-12): the panel is a size container; the form's parts are
      the tiers, "sum" (cupom + total), "who" (order + message) and "pay" (choices, consent, Pix).

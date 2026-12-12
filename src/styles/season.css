@@ -6,7 +6,8 @@
    depends on any of it: only decoration changes.
    ───────────────────────────────────────────────────────────────────────────── */
 html[data-season='natal']:not(:has(.wf-overlay)) {
-  /* 2026-12-12: gingerbread, stockings, candy canes, snowflakes and stars in translucent white */
+  /* 2026-12-12: gingerbread, stockings, candy canes, snowflakes and stars in translucent white
+     (10 % since the same day: 20 % was too busy behind the posters) */
   --season-tile: url('/seasonal/natal.svg');
   --season-tile-size: 600px auto;
   --season-wash:

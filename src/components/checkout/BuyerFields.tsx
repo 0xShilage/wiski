@@ -38,17 +38,29 @@ export function buyerPayload(b: BuyerState, props: CheckoutProps) {
   };
 }
 
-export function BuyerFields({
-  props,
-  value,
-  onChange,
-  errors,
-}: {
+type PartProps = {
   props: CheckoutProps;
   value: BuyerState;
   onChange: (b: BuyerState) => void;
   errors: Record<string, string>;
-}) {
+};
+
+/** All of it, in order (the contribution form). */
+export function BuyerFields(p: PartProps) {
+  return (
+    <div className="wf-co__buyer">
+      <ContactFields {...p} />
+      <MessageField {...p} />
+      <ConsentFields {...p} />
+    </div>
+  );
+}
+
+/**
+ * The same fields in three parts (2026-12-12), so the movie checkout can lay them out in columns:
+ * who the order is for, the message for the stream, and the choices plus the legal acceptance.
+ */
+export function ContactFields({ props, value, onChange, errors }: PartProps) {
   const id = useId();
   const set = <K extends keyof BuyerState>(k: K, v: BuyerState[K]) =>
     onChange({ ...value, [k]: v });
@@ -106,6 +118,16 @@ export function BuyerFields({
           </label>
         </>
       )}
+    </div>
+  );
+}
+
+export function MessageField({ value, onChange, errors }: PartProps) {
+  const id = useId();
+  const set = <K extends keyof BuyerState>(k: K, v: BuyerState[K]) =>
+    onChange({ ...value, [k]: v });
+  return (
+    <div className="wf-co__buyer">
       <label className="wf-field" htmlFor={`${id}-msg`}>
         <span className="wf-field__row">
           <span>Mensagem para a live (opcional)</span>
@@ -126,6 +148,15 @@ export function BuyerFields({
             'Aparece na live quando o filme passar. A moderação pode ocultar mensagens ofensivas.'}
         </span>
       </label>
+    </div>
+  );
+}
+
+export function ConsentFields({ value, onChange }: PartProps) {
+  const set = <K extends keyof BuyerState>(k: K, v: BuyerState[K]) =>
+    onChange({ ...value, [k]: v });
+  return (
+    <div className="wf-co__buyer">
       <label className="wf-check">
         <input
           type="checkbox"

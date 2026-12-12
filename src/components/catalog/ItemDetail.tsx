@@ -55,8 +55,15 @@ export function ItemDetail({
   const guide = guideFor(item);
   const trail = marathonTrail(item);
   const back = item.kind === 'MOVIE' ? '/' : `/${kindPath}`;
+  const sponsorOpen =
+    item.kind === 'MOVIE' && item.state === 'ACTIVE' && canPay && Boolean(checkout);
   return (
-    <article className="wf-detail" aria-labelledby="titulo">
+    <article
+      className="wf-detail"
+      aria-labelledby="titulo"
+      // the open Pix checkout gets a wide, short panel on large screens (2026-12-12, detail.css)
+      data-checkout={sponsorOpen ? 'movie' : undefined}
+    >
       {/* Ken Burns (2026-11-11): one of four slow pans, picked by the slug so it stays the same;
           a movie with more backgrounds fades between them (2026-11-14) */}
       {item.kind === 'MOVIE' && item.backdrops.length > 1 ? (
@@ -168,7 +175,7 @@ export function ItemDetail({
                 </a>
               </div>
             ) : item.kind === 'MOVIE' ? (
-              <div className="wf-panel" id="patrocinar">
+              <div className="wf-panel wf-panel--sponsor" id="patrocinar">
                 <h2>Patrocinar este filme</h2>
                 <PriceLine item={item} className="wf-muted" />
                 {item.state === 'ACTIVE' && canPay && checkout ? (

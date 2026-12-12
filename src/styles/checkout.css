@@ -193,6 +193,65 @@
     display: none;
   }
 
+  /* movie checkout in columns (2026-12-12): the panel is a size container; the form's parts are
+     the tiers, "sum" (cupom + total), "who" (order + message) and "pay" (choices, consent, Pix).
+     Narrow: one column in that order. From 480 px: two by two (tiers | sum, then who | pay), read
+     in the same order. From 860 px: the tiers side by side across the top and three columns
+     below, so the whole form fits in a short, wide panel. */
+  .wf-panel--sponsor {
+    container: sponsor / inline-size;
+  }
+  .wf-co__col {
+    display: grid;
+    gap: 18px;
+    align-content: start;
+    min-width: 0;
+  }
+  .wf-co__tierrow {
+    display: grid;
+    gap: 8px;
+  }
+  @container sponsor (min-width: 480px) {
+    .wf-co--split {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        'tiers sum'
+        'who pay';
+      align-items: start;
+      column-gap: 24px;
+    }
+    .wf-co--split > .wf-co__tiers {
+      grid-area: tiers;
+    }
+    .wf-co__col--sum {
+      grid-area: sum;
+    }
+    .wf-co__col--who {
+      grid-area: who;
+    }
+    .wf-co__col--pay {
+      grid-area: pay;
+    }
+  }
+  @container sponsor (min-width: 860px) {
+    .wf-co--split {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-areas:
+        'tiers tiers tiers'
+        'sum who pay';
+      column-gap: 28px;
+      row-gap: 16px;
+    }
+    .wf-co--split .wf-co__tierrow {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .wf-co--split .wf-co__col {
+      gap: 14px;
+    }
+  }
+
   /* order page */
   .wf-order-grid {
     display: grid;

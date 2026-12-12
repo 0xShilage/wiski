@@ -20,6 +20,7 @@ import * as campaignPublic from '@/app/api/v1/campaigns/[id]/route';
 import * as publicBySlug from '@/app/api/v1/catalog/[kind]/[slug]/route';
 import * as publicList from '@/app/api/v1/catalog/[kind]/route';
 import type { Prisma } from '@/generated/prisma/client';
+import { listPublic } from '@/server/catalog/read';
 import { db } from '@/server/db';
 import { clearCatalog, makeAsset, makeItem } from '../support/catalog';
 import { makeUser } from '../support/db';
@@ -309,6 +310,20 @@ describe('publish and limits', () => {
     });
     expect(detail.status).toBe(200);
     expect(JSON.stringify(await detail.json())).not.toMatch(/createdById|reservedOrderId|version/);
+  });
+
+  it('a movie is "Novo" for a week after it goes live (2026-12-12)', async () => {
+    const m = await makeItem({ kind: 'MOVIE', status: 'ACTIVE', slot: 1 });
+    const at = new Date('2026-12-01T15:00:00Z');
+    await db().catalogItem.update({ where: { id: m.id }, data: { publishedAt: at } });
+    const day = 24 * 60 * 60 * 1000;
+    const isNew = async (offset: number) =>
+      (await listPublic('MOVIE', new Date(at.getTime() + offset))).find((i) => i.id === m.id)
+        ?.isNew;
+    expect(await isNew(0)).toBe(true);
+    expect(await isNew(7 * day - 60_000)).toBe(true);
+    expect(await isNew(7 * day)).toBe(false);
+    expect(await isNew(30 * day)).toBe(false);
   });
 
   it('drafts are invisible to the public API', async () => {

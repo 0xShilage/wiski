@@ -86,40 +86,48 @@ export function OscarsPanel({ initial }: { initial: View }) {
           {toast.text}
         </p>
       ) : null}
-      <fieldset className="wf-oscars-admin__dates" disabled={busy}>
-        <legend className="sr-only">Datas</legend>
-        <label className="wf-field">
-          <span>Edição</span>
-          <input
-            className="wf-input"
-            type="number"
-            min={1}
-            max={200}
-            value={edition}
-            onChange={(e) => setEdition(e.target.value)}
-          />
-        </label>
-        <label className="wf-field">
-          <span>Cerimônia (horário de Brasília)</span>
-          <input
-            className="wf-input"
-            type="datetime-local"
-            required
-            value={ceremony}
-            onChange={(e) => setCeremony(e.target.value)}
-          />
-        </label>
-        <label className="wf-field">
-          <span>Anúncio dos indicados</span>
-          <input
-            className="wf-input"
-            type="date"
-            required
-            value={nominations}
-            onChange={(e) => setNominations(e.target.value)}
-          />
-        </label>
-      </fieldset>
+      <div className="wf-oscars-admin__top">
+        <fieldset className="wf-oscars-admin__dates" disabled={busy}>
+          <legend className="sr-only">Datas</legend>
+          <label className="wf-field">
+            <span>Edição</span>
+            <input
+              className="wf-input"
+              type="number"
+              min={1}
+              max={200}
+              value={edition}
+              onChange={(e) => setEdition(e.target.value)}
+            />
+          </label>
+          <label className="wf-field">
+            <span>Cerimônia (horário de Brasília)</span>
+            <input
+              className="wf-input"
+              type="datetime-local"
+              required
+              value={ceremony}
+              onChange={(e) => setCeremony(e.target.value)}
+            />
+          </label>
+          <label className="wf-field">
+            <span>Anúncio dos indicados</span>
+            <input
+              className="wf-input"
+              type="date"
+              required
+              value={nominations}
+              onChange={(e) => setNominations(e.target.value)}
+            />
+          </label>
+        </fieldset>
+        {/* 2026-12-12: in the dates row, on the right, and it stays there (no longer sticky) */}
+        <div className="wf-oscars-admin__save">
+          <button type="submit" className="wf-btn wf-btn--neon" disabled={busy}>
+            {busy ? 'Salvando…' : 'Salvar quadro do Oscar'}
+          </button>
+        </div>
+      </div>
       <div className="wf-oscars-admin__list">
         {rows.map((row, i) => (
           <fieldset key={row.key} className="wf-oscars-admin__cat" disabled={busy}>
@@ -159,11 +167,6 @@ export function OscarsPanel({ initial }: { initial: View }) {
       {missing.length ? (
         <p className="wf-muted text-sm">Fora do quadro: {missing.map((m) => m.name).join(', ')}.</p>
       ) : null}
-      <div className="wf-oscars-admin__save">
-        <button type="submit" className="wf-btn wf-btn--neon" disabled={busy}>
-          {busy ? 'Salvando…' : 'Salvar quadro do Oscar'}
-        </button>
-      </div>
     </form>
   );
 }

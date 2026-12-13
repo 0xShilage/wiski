@@ -1,6 +1,6 @@
 /**
  * Cinema lights (2026-11-11): the ambient glow on a title page, the ticket stubs on /perfil, the
- * split-flap board on Cronograma and the marquee lights around the live player.
+ * split-flap board on Cronograma and the live player (minimal since 2026-12-12).
  * Screenshots go to test-results/lights.
  */
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
@@ -156,7 +156,9 @@ test('split-flap: Cronograma lists the next titles on a departures board that fl
   expect(problems).toEqual([]);
 });
 
-test('marquee: bulbs chase around the live player while a live is on', async ({ page }, info) => {
+test('live player: minimal, lavender whatever the season, with the Twitch button', async ({
+  page,
+}, info) => {
   await withDb((c) =>
     c.query(
       `UPDATE "StreamSession" SET status = 'PLANNED', "startedAt" = NULL, "nowItemId" = NULL WHERE status = 'LIVE'`,
@@ -174,34 +176,27 @@ test('marquee: bulbs chase around the live player while a live is on', async ({ 
       await page.goto('/');
       const live = page.getByRole('region', { name: 'Ao vivo agora' });
       await expect(live).toBeVisible();
-      const marquee = live.locator('.wf-marquee');
-      const bulbs = marquee.locator('circle.wf-bulb');
-      const n = await bulbs.count();
-      expect(n).toBeGreaterThan(60);
-      expect(n % 3).toBe(0);
-      expect(await bulbs.first().evaluate((e) => getComputedStyle(e).animationName)).toBe(
-        'wf-chase',
+      // 2026-12-12: no marquee lights any more
+      await expect(live.locator('.wf-marquee, circle.wf-bulb')).toHaveCount(0);
+      const frame = live.locator('.wf-twitch__frame');
+      const box = (await frame.boundingBox())!;
+      expect(box.width / box.height).toBeCloseTo(16 / 9, 1);
+      // the glow is lavender (169 157 224), not the season's colour
+      expect(await frame.evaluate((e) => getComputedStyle(e).boxShadow)).toContain(
+        'rgba(169, 157, 224',
       );
-      // the player sits inside the bulbs, still 16:9
-      const box = (await marquee.boundingBox())!;
-      const frame = (await marquee.locator('.wf-twitch__frame').boundingBox())!;
-      expect(frame.x).toBeGreaterThan(box.x);
-      expect(frame.y).toBeGreaterThan(box.y);
-      expect(frame.width / frame.height).toBeCloseTo(16 / 9, 1);
+      const open = live.getByRole('link', { name: 'Abrir na Twitch' });
+      await expect(open).toHaveAttribute('href', /^https:\/\/www\.twitch\.tv\//);
+      await expect(open.locator('svg.wf-twitch__glyph')).toBeVisible();
+      expect(await open.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(
+        'rgb(179, 161, 221)',
+      );
+      expect((await open.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await live.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(400);
-      await marquee.screenshot({ path: `${SHOTS}/marquee-${info.project.name}.png` });
+      await page.waitForTimeout(300);
+      await live.screenshot({ path: `${SHOTS}/live-${info.project.name}.png` });
     });
     expect(problems).toEqual([]);
-
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.reload();
-    expect(
-      await page
-        .locator('circle.wf-bulb')
-        .first()
-        .evaluate((e) => getComputedStyle(e).animationName),
-    ).toBe('none');
   } finally {
     await withDb((c) => c.query(`DELETE FROM "StreamSession" WHERE id = $1`, [sessionId]));
   }

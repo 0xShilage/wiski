@@ -1,4 +1,4 @@
-/** Cinema lights (2026-11-11): poster accent, split-flap board, marquee bulbs, ticket stubs. */
+/** Cinema lights (2026-11-11): poster accent, split-flap board, ticket stubs. */
 import { describe, expect, it } from 'vitest';
 import { stubState } from '@/components/account/TicketStubs';
 import { ACCENT_RE, accentFromPixels, DEFAULT_ACCENT } from '@/lib/accent';
@@ -11,7 +11,6 @@ import {
   fit,
   settleAt,
 } from '@/lib/live/flapboard';
-import { MARQUEE_H, MARQUEE_W, marqueeBulbs } from '@/lib/marquee';
 
 const pixels = (list: [number, number, number][], repeat = 1) =>
   Uint8Array.from(list.flatMap((p) => Array.from({ length: repeat }, () => p)).flat());
@@ -106,24 +105,6 @@ describe('split-flap board', () => {
     expect(flapChar('Z', 2, 5, 140)).toBe(flapChar('Z', 2, 5, 150));
     expect(settleAt(1, 0)).toBeGreaterThan(settleAt(0, 0));
     expect(flapDuration(8)).toBeGreaterThan(settleAt(7, 36));
-  });
-});
-
-describe('marquee bulbs', () => {
-  const bulbs = marqueeBulbs();
-  it('a chase without a seam: a multiple of 3, phases 0, 1, 2 in turn', () => {
-    expect(bulbs.length % 3).toBe(0);
-    bulbs.forEach((b, i) => expect(b.phase).toBe(i % 3));
-  });
-  it('every bulb sits in the 3% border around the player, all four sides used', () => {
-    for (const b of bulbs) {
-      const inX = b.x <= MARQUEE_W * 0.03 || b.x >= MARQUEE_W * 0.97;
-      const inY = b.y <= MARQUEE_H * 0.03 || b.y >= MARQUEE_H * 0.97;
-      expect(inX || inY).toBe(true);
-    }
-    expect(new Set(bulbs.map((b) => `${b.x},${b.y}`)).size).toBe(bulbs.length);
-    expect(bulbs.some((b) => b.x > MARQUEE_W / 2 && b.y < 30)).toBe(true);
-    expect(bulbs.some((b) => b.y > MARQUEE_H / 2 && b.x > MARQUEE_W - 30)).toBe(true);
   });
 });
 

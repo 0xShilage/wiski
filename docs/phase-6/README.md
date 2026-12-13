@@ -922,3 +922,18 @@ Iara asked for an Oscar countdown tab using her statuette picture, with a board 
 - **Oscar:**
   - The category cards use the golden statuette PNG Iara sent (`public/oscars/estatueta-dourada.webp`; a new name, so caches pick it up).
   - The hero is taller (`clamp(520px, 80vh, 880px)`) and its bottom fade starts later, so the whole statuette and its base show.
+
+## 68. A minimal live player, the Twitch button, Oscar save in the dates row (2026-12-12)
+
+- **"Ao vivo agora"** (`TwitchLive.tsx`, `ops.css`):
+  - The marquee lights are gone (`src/lib/marquee.ts` and its styles removed).
+  - The player has a thin lavender edge and a soft lavender glow. The live dot is lavender too.
+  - Season themes leave it alone: `.wf-twitch` pins `--glow*` to the house lavender (`--glow-brand*`), sets `--text-glow: none`, and the frame, play button and dot use fixed lavender values.
+- **"Abrir na Twitch"** follows Iara's reference:
+  - a lavender button (`#b3a1dd`) with rounded corners and a soft lavender glow;
+  - white text;
+  - the Twitch glyph in deep purple with a white bubble, reusing the Simple Icons path the Links page already uses.
+- **Admin › Oscar:**
+  - "Salvar quadro do Oscar" sits in the dates row on the right (`.wf-oscars-admin__top`). It fills the rest of the row, up to 28 rem.
+  - It no longer follows the scroll (it was sticky).
+  - On narrow screens it wraps under the dates.

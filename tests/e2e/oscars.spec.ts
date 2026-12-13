@@ -68,6 +68,30 @@ test('Admin › Oscar: contenders and a winner reach the board', async ({ browse
   try {
     await page.goto('/admin/oscar');
     await expect(page.getByRole('heading', { name: 'Cerimônia e categorias' })).toBeVisible();
+    // 2026-12-12: "Salvar" sits in the dates row, to the right, and scrolls with the page
+    const saveBtn = page.getByRole('button', { name: 'Salvar quadro do Oscar' });
+    const date = (await page.getByLabel('Anúncio dos indicados').boundingBox())!;
+    const btn = (await saveBtn.boundingBox())!;
+    expect(btn.x).toBeGreaterThan(date.x + date.width);
+    // it fills the rest of the row, up to the card's right edge
+    const form = (await page.locator('form.wf-oscars-admin').boundingBox())!;
+    expect(form.x + form.width - (btn.x + btn.width)).toBeLessThan(30);
+    expect(Math.abs(btn.y + btn.height - (date.y + date.height))).toBeLessThanOrEqual(2);
+    expect(await saveBtn.evaluate((e) => getComputedStyle(e.parentElement!).position)).toBe(
+      'static',
+    );
+    await page.screenshot({ path: `${SHOTS}/admin-oscar-top.png` });
+    // the three dates never overlap one another
+    const boxes = await Promise.all(
+      ['Edição', 'Cerimônia (horário de Brasília)', 'Anúncio dos indicados'].map(
+        async (l) => (await page.getByLabel(l).boundingBox())!,
+      ),
+    );
+    expect(boxes[0]!.x + boxes[0]!.width).toBeLessThanOrEqual(boxes[1]!.x);
+    expect(boxes[1]!.x + boxes[1]!.width).toBeLessThanOrEqual(boxes[2]!.x);
+    await page.locator('.wf-oscars-admin__cat').last().scrollIntoViewIfNeeded();
+    await expect(saveBtn).not.toBeInViewport();
+    await saveBtn.scrollIntoViewIfNeeded();
     const atriz = page.locator('.wf-oscars-admin__cat').filter({
       has: page.locator('input[value="Melhor atriz"]'),
     });

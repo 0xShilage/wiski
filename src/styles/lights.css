@@ -1,6 +1,7 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Cinema lights (2026-11-11): ambient glow on title pages, ticket stubs on /perfil, the
-   split-flap board on Cronograma, marquee lights around the live player.
+   split-flap board on Cronograma. (The marquee lights around the live player were removed on
+   2026-12-12.)
    ───────────────────────────────────────────────────────────────────────────── */
 
 /* ── Ambient glow: the poster's colour (an SVG radial gradient, colour as an attribute) pooled
@@ -427,77 +428,6 @@
   @media (prefers-reduced-motion: no-preference) {
     .wf-countdown__d {
       animation: wf-flap 0.18s ease-out;
-    }
-  }
-}
-
-/* ── Marquee lights around the live player: bulbs in the player's 3% border, one phase in three
-   lit at a time, so the light runs around clockwise. Steady with "reduce motion". ── */
-@layer components {
-  .wf-marquee {
-    position: relative;
-    margin-top: 16px;
-    max-width: 1000px;
-    aspect-ratio: 16 / 9;
-    border-radius: 18px;
-    background: linear-gradient(180deg, #24182f, #160e1e);
-    box-shadow:
-      0 0 0 1px rgb(242 196 109 / 0.2),
-      0 0 30px rgb(242 196 109 / 0.12);
-  }
-  .wf-marquee__bulbs {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    filter: drop-shadow(0 0 3px rgb(255 214 130 / 0.75));
-  }
-  .wf-marquee .wf-twitch__frame {
-    position: absolute;
-    inset: 3%;
-    margin: 0;
-    max-width: none;
-    aspect-ratio: auto;
-    border-radius: 8px;
-  }
-  @media (max-width: 560px) {
-    .wf-marquee .wf-twitch__start {
-      gap: 6px;
-    }
-    .wf-marquee .wf-twitch__play {
-      width: 52px;
-      height: 52px;
-    }
-    .wf-marquee .wf-twitch__play svg {
-      width: 22px;
-      height: 22px;
-    }
-    .wf-marquee .wf-twitch__note {
-      font-size: 12px;
-    }
-  }
-  .wf-bulb {
-    fill: #ffe6a8;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .wf-bulb {
-      fill: rgb(242 196 109 / 0.28);
-      animation: wf-chase 0.9s steps(1, end) infinite;
-    }
-    .wf-bulb--1 {
-      animation-delay: -0.6s;
-    }
-    .wf-bulb--2 {
-      animation-delay: -0.3s;
-    }
-  }
-  @keyframes wf-chase {
-    0% {
-      fill: #fff3d1;
-    }
-    33.333% {
-      fill: rgb(242 196 109 / 0.28);
     }
   }
 }

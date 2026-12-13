@@ -937,16 +937,36 @@
     min-height: 120px;
     font-size: 14px;
   }
+  /* The dates on the left and "Salvar quadro do Oscar" on the right, in one row (2026-12-12):
+     the button stays in place when the page scrolls. */
+  .wf-oscars-admin__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px 24px;
+    margin-top: 16px;
+  }
+  .wf-oscars-admin__top .wf-oscars-admin__dates {
+    flex: 0 1 auto;
+    grid-template-columns: 120px 260px 240px;
+    margin: 0;
+  }
   .wf-oscars-admin__save {
-    position: sticky;
-    bottom: 0;
-    margin-top: 20px;
-    padding: 12px 0;
-    background: linear-gradient(180deg, transparent, rgb(27 18 37 / 0.95) 35%);
+    flex: 1 1 16rem;
+    max-width: 28rem;
+  }
+  .wf-oscars-admin .wf-oscars-admin__save .wf-btn {
+    width: 100%;
+    min-height: 44px;
   }
   @media (max-width: 760px) {
-    .wf-oscars-admin__dates {
+    .wf-oscars-admin__top .wf-oscars-admin__dates {
+      flex: 1 1 100%;
       grid-template-columns: 1fr;
+    }
+    .wf-oscars-admin__save {
+      max-width: none;
     }
   }
 }

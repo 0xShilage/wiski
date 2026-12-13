@@ -513,3 +513,15 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
   - On every Fila row, the picker and the button have the same left and right edges.
   - The search finds a title typed in capitals. A query with no match shows the empty line and no rows; clearing it brings every row back.
 - e2e: `oscars.spec.ts` passes again with the new statuette. The hero, board, agenda-move, publishing, appearance and viewports suites pass. The screenshots were checked by eye.
+
+## Addendum — minimal live player, Twitch button, Oscar save (2026-12-12)
+
+- e2e `lights.spec.ts`:
+  - the live player has no marquee and stays 16:9, with a lavender glow;
+  - "Abrir na Twitch" links to the channel, shows the glyph, is lavender and at least 44 px tall.
+- The marquee unit tests were removed with the marquee.
+- e2e `oscars.spec.ts`:
+  - "Salvar quadro do Oscar" is right of the dates, bottom-aligned with them, and reaches the card's right edge;
+  - it is not sticky: it leaves the viewport when the page scrolls;
+  - the three date fields do not overlap.
+- Screenshots of the live player (desktop and phone) and of Admin › Oscar at 1280 were checked by eye.

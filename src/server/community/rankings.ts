@@ -33,7 +33,7 @@ export function monthStart(now: Date): Date {
   return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), 1) + BRT_OFFSET_MS);
 }
 
-const rankedUser: Prisma.UserWhereInput = {
+export const rankedUser: Prisma.UserWhereInput = {
   status: 'ACTIVE',
   username: { not: null },
   showAchievements: true,

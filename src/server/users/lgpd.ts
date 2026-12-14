@@ -44,6 +44,7 @@ export async function exportMyData(user: User, requestId: string | null) {
     badges,
     bingoCards,
     bingoWins,
+    oscarGuesses,
   ] = await Promise.all([
     db().session.findMany({
       where: { userId: user.id },
@@ -127,6 +128,11 @@ export async function exportMyData(user: User, requestId: string | null) {
       select: { day: true, place: true, line: true, wonAt: true },
       orderBy: { day: 'desc' },
     }),
+    db().oscarGuess.findMany({
+      where: { userId: user.id },
+      select: { edition: true, category: true, nomineeId: true, createdAt: true, updatedAt: true },
+      orderBy: [{ edition: 'desc' }, { category: 'asc' }],
+    }),
   ]);
   await audit({
     action: 'user.export',
@@ -169,6 +175,7 @@ export async function exportMyData(user: User, requestId: string | null) {
       cards: bingoCards.map((c) => ({ ...c, day: c.day.toISOString().slice(0, 10) })),
       wins: bingoWins.map((w) => ({ ...w, day: w.day.toISOString().slice(0, 10) })),
     },
+    oscarGuesses,
     // never the secret or the codes — only whether it is on
     authenticatorApp: {
       enabledAt: user.totpEnabledAt?.toISOString() ?? null,
@@ -214,6 +221,7 @@ export async function eraseMyAccount(
     await t.badgeClaim.deleteMany({ where: { userId: user.id } });
     await t.bingoCard.deleteMany({ where: { userId: user.id } });
     await t.bingoWin.deleteMany({ where: { userId: user.id } });
+    await t.oscarGuess.deleteMany({ where: { userId: user.id } });
     await t.mfaRecoveryCode.deleteMany({ where: { userId: user.id } });
     await t.session.updateMany({
       where: { userId: user.id, revokedAt: null },

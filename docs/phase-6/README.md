@@ -937,3 +937,35 @@ Iara asked for an Oscar countdown tab using her statuette picture, with a board 
   - "Salvar quadro do Oscar" sits in the dates row on the right (`.wf-oscars-admin__top`). It fills the rest of the row, up to 28 rem.
   - It no longer follows the scroll (it was sticky).
   - On narrow screens it wraps under the dates.
+
+## 69. Oscar guesses and their ranking (2026-12-13)
+
+How many contenders: the Academy names 5 nominees in every category and 10 for Best Picture (24 categories at the 98th; the 99th keeps them). From the 99th, one actor can be nominated twice in the same category.
+
+- **Nominee ids:**
+  - Every nominee on the board has an id (`[a-z0-9]{1,16}`), and guesses point at it. Name and film are not enough, since one actor may appear twice.
+  - Admin › Oscar keeps ids across edits (`assignNomineeIds`): the same name and film keep their id; if the list keeps its length, a changed line keeps the id of the line it replaced (a fixed typo); new lines get random ids.
+  - Boards saved before ids get `n1`, `n2`… on read.
+  - The save refuses repeated ids in a category.
+- **Admin › Oscar:**
+  - Each category shows "Indicados (x de 5)" (10 for Melhor filme).
+  - A "Vencedor" select picks the winner. It writes the `*` into the list, and the `*` still works by hand.
+- **Guesses** (`OscarGuess`, `src/server/oscars/guesses.ts`, `PUT /api/v1/oscar/guesses`, access `user`, rate limit `oscar-guess`):
+  - A signed-in viewer with a username and an active account taps the nominee they think will win. Tapping another one changes the guess; tapping the same one takes it back.
+  - There is one guess per viewer, category and edition.
+  - Guesses open per category once it has nominees. They close for everyone when the ceremony starts (`ceremonyAt`), and for a category as soon as its winner is marked.
+  - Refusals:
+    - 409 `OSCAR_NO_NOMINEES`, `OSCAR_CATEGORY_DECIDED`, `OSCAR_GUESSES_CLOSED`;
+    - 409 `ONBOARDING_REQUIRED`, 403 `ACCOUNT_SUSPENDED`;
+    - 422 for a nominee from another category;
+    - 404 for an unknown category.
+  - The constraints migration checks the edition, the category key and the nominee id format.
+  - The LGPD export lists the guesses, and account deletion erases them.
+- **Page:**
+  - A line above the board says how many categories you guessed, or asks a guest to sign in, or someone without a username to choose one.
+  - The picked nominee is outlined in gold with "Seu palpite".
+  - Once a category has a winner, the card says "Você acertou" or "Não foi dessa vez".
+- **"Ranking dos palpites"** (below the board):
+  - It shows nothing until the first winner is marked, only how many people guessed.
+  - After that, each right guess is a point, and equal scores share a place (1, 1, 3). It shows the top 20 and "Você: n acertos · kº lugar".
+  - It ranks the same people as /ranking: active, with a username, ranking not turned off in Perfil, not the streamer. Someone out of the ranking still sees their own score.

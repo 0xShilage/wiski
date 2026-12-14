@@ -525,3 +525,22 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
   - it is not sticky: it leaves the viewport when the page scrolls;
   - the three date fields do not overlap.
 - Screenshots of the live player (desktop and phone) and of Admin › Oscar at 1280 were checked by eye.
+
+## Addendum — Oscar guesses and ranking (2026-12-13)
+
+- Unit (`oscar-ids.test.ts`, 8 tests): `assignNomineeIds` keeps ids by name and film (also reordered and case-insensitive) and by position for a fixed typo. It gives new ids to new lines, keeps two ids for one actor in two films, and never repeats an id. Also covered: random ids, 5 or 10 expected nominees, and `oscarWinners`.
+- Integration (`oscar-guesses.test.ts`, 8 tests):
+  - pick, change and take back a guess; a guest gets 401;
+  - a nominee from another category gives 422; a category without nominees gives 409; an unknown category gives 404; junk gives 422;
+  - a decided category and the ceremony's start close guessing;
+  - a viewer without a username or with a suspended account is refused;
+  - the ranking shares places, leaves out opted-out people and the streamer, and gives the viewer their own score;
+  - old boards get `n1…` ids;
+  - the database CHECKs refuse bad keys and ids;
+  - the data export lists the guesses.
+- `oscars.test.ts` now expects saved nominees to carry an id, and the authz matrix includes `PUT /api/v1/oscar/guesses` (user).
+- e2e (`oscars.spec.ts`):
+  - A guest sees "Entrar para palpitar". A viewer picks, changes, reloads and takes back a guess (buttons ≥ 44 px), on desktop and phone.
+  - The ranking appears after the winners are marked. Cards say "Você acertou" or "Não foi dessa vez" and close.
+  - In Admin › Oscar, "Vencedor" writes the `*`, and the count reads "2 de 5".
+- The screenshots of the board with a guess (desktop and phone), the verdict card and the ranking were checked by eye.

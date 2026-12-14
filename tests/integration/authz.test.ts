@@ -555,6 +555,7 @@ export const MATRIX: Row[] = [
     body: { status: 'DELIVERED', expectedStatus: 'PENDING' },
   }),
   R('/api/v1/admin/roleta/open', 'PUT', 'moderator', { body: { open: true } }),
+  R('/api/v1/oscar/guesses', 'PUT', 'user', { body: { category: 'filme', nomineeId: null } }),
   R('/api/v1/bingo', 'GET', 'user'),
   R('/api/v1/bingo/card', 'POST', 'user', { body: {} }),
   R('/api/v1/bingo/events', 'GET', 'public'),

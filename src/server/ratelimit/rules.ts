@@ -182,6 +182,12 @@ export const RL = {
     perIp: { limit: 60, windowMs: MIN },
     perUser: { limit: 10, windowMs: MIN },
   },
+  /** Oscar guesses (2026-12-13): one row per category is kept by the database; this stops hammering. */
+  oscarGuess: {
+    name: 'oscar-guess',
+    perIp: { limit: 120, windowMs: MIN },
+    perUser: { limit: 60, windowMs: MIN },
+  },
   dataExport: {
     name: 'data-export',
     perIp: { limit: 10, windowMs: HOUR },

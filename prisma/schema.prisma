@@ -105,6 +105,7 @@ model User {
   nameBadgeEmblem    Badge?              @relation("NameBadge", fields: [nameBadgeEmblemId], references: [id], onDelete: SetNull)
   bingoCards         BingoCard[]
   bingoWins          BingoWin[]
+  oscarGuesses       OscarGuess[]
   bingoCalls         BingoCall[]         @relation("BingoCaller")
   bingoItemEdits     BingoItem[]         @relation("BingoItemEditor")
 
@@ -1455,4 +1456,22 @@ model BingoWin {
   @@unique([day, place])
   @@index([wonAt])
   @@index([userId, wonAt])
+}
+
+/// A viewer's guess for one Oscar category (2026-12-13, docs/phase-6/README.md §69): the nominee
+/// they think will win, by its id on the board (AppSetting `oscars`). One per category and edition;
+/// changeable until the ceremony starts or the category has a winner.
+model OscarGuess {
+  edition   Int
+  userId    String   @db.Uuid
+  category  String   @db.VarChar(40)
+  nomineeId String   @db.VarChar(16)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([edition, userId, category])
+  @@index([edition, category, nomineeId])
+  @@index([userId])
 }

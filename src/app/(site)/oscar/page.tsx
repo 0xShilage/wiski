@@ -1,12 +1,19 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Avatar } from '@/components/Avatar';
+import { NameBadgeMark } from '@/components/community/NameBadge';
 import { Img } from '@/components/Img';
 import { SoonCountdown } from '@/components/live/SoonCountdown';
-import type { OscarCategory } from '@/lib/oscars';
+import { OscarBoard, type OscarViewer } from '@/components/oscars/OscarBoard';
+import { getCurrentSession } from '@/server/auth/current';
+import { isGoogleLoginConfigured } from '@/server/env';
+import { myOscarGuesses, oscarRanking, type OscarRanking } from '@/server/oscars/guesses';
 import { oscarsAt } from '@/server/site/oscars';
 
 export const metadata: Metadata = {
   title: 'Oscar',
-  description: 'Contagem regressiva para o Oscar e as categorias com os indicados.',
+  description:
+    'Contagem regressiva para o Oscar, as categorias com os indicados, os palpites e o ranking.',
 };
 
 const ceremonyFmt = new Intl.DateTimeFormat('pt-BR', {
@@ -40,7 +47,19 @@ function hourLabel(d: Date): string {
  * it. The board comes from Admin › Oscar (server/site/oscars.ts).
  */
 export default async function OscarPage() {
-  const { board, now } = await oscarsAt();
+  const [{ board, now }, ctx] = await Promise.all([oscarsAt(), getCurrentSession()]);
+  const viewer: OscarViewer = !ctx
+    ? 'guest'
+    : !ctx.user.username
+      ? 'onboarding'
+      : ctx.user.status !== 'ACTIVE'
+        ? 'suspended'
+        : 'ready';
+  const me = viewer === 'ready' ? ctx!.user.id : null;
+  const [guesses, ranking] = await Promise.all([
+    me ? myOscarGuesses(me, board.edition) : {},
+    oscarRanking(board, me),
+  ]);
   const at = new Date(board.ceremonyAt);
   const started = now >= at.getTime();
   const nominationsDay = dayFmt.format(new Date(`${board.nominationsOn}T12:00:00Z`));
@@ -89,46 +108,86 @@ export default async function OscarPage() {
             A Academia premia o melhor do cinema do ano: histórias, direção, atuações e os ofícios
             que fazem cada filme. Aqui estão todas as categorias e quem disputa cada uma.
           </p>
-          <ul className="wf-oscars__grid">
-            {board.categories.map((c) => (
-              <CategoryCard key={c.key} c={c} nominationsDay={nominationsDay} />
-            ))}
-          </ul>
+          <OscarBoard
+            categories={board.categories}
+            nominationsDay={nominationsDay}
+            viewer={viewer}
+            open={!started}
+            initialGuesses={guesses}
+            signInHref={
+              isGoogleLoginConfigured()
+                ? `/api/auth/google/start?returnTo=${encodeURIComponent('/oscar')}`
+                : null
+            }
+          />
         </div>
       </section>
+
+      <RankingSection r={ranking} total={board.categories.length} />
     </div>
   );
 }
 
-function CategoryCard({ c, nominationsDay }: { c: OscarCategory; nominationsDay: string }) {
-  const id = `oscar-${c.key}`;
+const people = (n: number) => (n === 1 ? '1 pessoa já palpitou' : `${n} pessoas já palpitaram`);
+
+/** "Ranking dos palpites" (2026-12-13): one point per right guess; equal scores share a place. */
+function RankingSection({ r, total }: { r: OscarRanking; total: number }) {
   return (
-    <li className="wf-oscars__card" aria-labelledby={id}>
-      <Img
-        src="/oscars/estatueta-dourada.webp"
-        alt=""
-        width={205}
-        height={480}
-        sizes="96px"
-        className="wf-oscars__statue"
-      />
-      <h3 id={id} className="wf-oscars__cat">
-        {c.name}
-      </h3>
-      {c.note ? <p className="wf-oscars__note">{c.note}</p> : null}
-      {c.nominees.length ? (
-        <ul className="wf-oscars__nominees">
-          {c.nominees.map((n, i) => (
-            <li key={`${i}:${n.name}`} className={n.winner ? 'is-winner' : undefined}>
-              <span className="wf-oscars__nominee">{n.name}</span>
-              {n.work ? <span className="wf-oscars__work">{n.work}</span> : null}
-              {n.winner ? <span className="wf-oscars__won">Vencedor</span> : null}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="wf-oscars__empty">Indicados em {nominationsDay}</p>
-      )}
-    </li>
+    <section className="wf-oscars__ranking" aria-labelledby="oscar-ranking">
+      <div className="wf-page">
+        <h2 id="oscar-ranking" className="wf-oscars__board-title">
+          Ranking dos palpites
+        </h2>
+        {!r.decided ? (
+          <p className="wf-oscars__board-lead">
+            O ranking aparece quando o primeiro vencedor for anunciado. Cada acerto vale 1 ponto.{' '}
+            {r.participants ? `${people(r.participants)}.` : ''}
+          </p>
+        ) : (
+          <>
+            <p className="wf-oscars__board-lead">
+              {r.decided} de {total} categorias anunciadas. Cada acerto vale 1 ponto.{' '}
+              {people(r.participants)}.
+            </p>
+            {r.me ? (
+              <p className="wf-oscars__me">
+                Você: {r.me.correct} {r.me.correct === 1 ? 'acerto' : 'acertos'}
+                {r.me.position ? ` · ${r.me.position}º lugar` : ''}
+              </p>
+            ) : null}
+            {r.rows.length ? (
+              <ol className="wf-oscars__rank">
+                {r.rows.map((row) => (
+                  <li
+                    key={row.username}
+                    className={row.position <= 3 ? `is-top is-top-${row.position}` : undefined}
+                  >
+                    <span className="wf-oscars__rank-pos">
+                      {row.position}
+                      <span className="sr-only">º lugar</span>
+                    </span>
+                    <Avatar avatarKey={row.avatarKey} size={40} alt="" />
+                    <Link
+                      href={`/u/${row.username}`}
+                      className="wf-oscars__rank-name"
+                      prefetch={false}
+                    >
+                      <span className="wf-named">
+                        <NameBadgeMark badge={row.badge} />@{row.username}
+                      </span>
+                    </Link>
+                    <span className="wf-oscars__rank-value">
+                      {row.value} {row.value === 1 ? 'acerto' : 'acertos'}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="wf-oscars__empty">Ninguém acertou ainda.</p>
+            )}
+          </>
+        )}
+      </div>
+    </section>
   );
 }

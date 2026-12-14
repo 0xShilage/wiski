@@ -48,8 +48,18 @@ describe('Oscar board', () => {
     const saved = r.json as { board: { categories: { key: string }[] }; version: string };
     const atriz = saved.board.categories.find((c) => c.key === 'atriz');
     expect(atriz && 'nominees' in atriz ? atriz.nominees : null).toEqual([
-      { name: 'Fernanda Torres', work: 'Ainda Estou Aqui', winner: true },
-      { name: 'Outra Atriz', work: null, winner: false },
+      {
+        id: expect.stringMatching(/^[a-z0-9]{8}$/),
+        name: 'Fernanda Torres',
+        work: 'Ainda Estou Aqui',
+        winner: true,
+      },
+      {
+        id: expect.stringMatching(/^[a-z0-9]{8}$/),
+        name: 'Outra Atriz',
+        work: null,
+        winner: false,
+      },
     ]);
     expect(atriz && 'note' in atriz ? atriz.note : null).toBe('Indicadas');
     expect(saved.version).toEqual(expect.any(String));

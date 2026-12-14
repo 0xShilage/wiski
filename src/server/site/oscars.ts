@@ -1,7 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import type { Role } from '@/generated/prisma/client';
-import { OSCARS_DEFAULT, type OscarsBoard } from '@/lib/oscars';
+import { OSCARS_DEFAULT, randomNomineeId, type OscarsBoard } from '@/lib/oscars';
 import { audit } from '../audit/audit';
 import { db } from '../db';
 import { Problems } from '../http/problem';
@@ -23,8 +23,13 @@ const text = (max: number) =>
     .transform((s) => plainText(s))
     .pipe(z.string().max(max));
 
+/** a nominee's id on the board (2026-12-13); boards saved before ids get them on read */
+export const NOMINEE_ID = /^[a-z0-9]{1,16}$/;
+export const CATEGORY_KEY = /^[a-z0-9-]{2,40}$/;
+
 const nominee = z
   .object({
+    id: z.string().regex(NOMINEE_ID).optional(),
     name: text(120).pipe(z.string().min(1, 'Escreva o nome do indicado.')),
     work: text(120)
       .nullable()
@@ -35,7 +40,7 @@ const nominee = z
 
 const category = z
   .object({
-    key: z.string().regex(/^[a-z0-9-]{2,40}$/),
+    key: z.string().regex(CATEGORY_KEY),
     name: text(80).pipe(z.string().min(2, 'Dê um nome à categoria.')),
     note: text(80)
       .nullable()
@@ -62,6 +67,19 @@ export const oscarsInput = z
   .strict();
 
 export type OscarsView = { board: OscarsBoard; version: string | null };
+type ParsedBoard = z.infer<typeof board>;
+
+/** Fills the ids a nominee lacks: `n1`, `n2`… by position on read, random ones on save. */
+function withIds(b: ParsedBoard, id: (i: number) => string): OscarsBoard {
+  return {
+    ...b,
+    ceremonyAt: new Date(b.ceremonyAt).toISOString(),
+    categories: b.categories.map((c) => ({
+      ...c,
+      nominees: c.nominees.map((n, i) => ({ ...n, id: n.id ?? id(i) })),
+    })),
+  };
+}
 
 export async function getOscars(): Promise<OscarsView> {
   try {
@@ -69,7 +87,7 @@ export async function getOscars(): Promise<OscarsView> {
     const p = board.safeParse(row?.value);
     if (row && p.success) {
       return {
-        board: { ...p.data, ceremonyAt: new Date(p.data.ceremonyAt).toISOString() },
+        board: withIds(p.data, (i) => `n${i + 1}`),
         version: row.updatedAt.toISOString(),
       };
     }
@@ -87,12 +105,15 @@ export async function oscarsAt(now = new Date()): Promise<OscarsView & { now: nu
 }
 
 export async function setOscars(ctx: Ctx, input: z.infer<typeof oscarsInput>): Promise<OscarsView> {
-  const next = input.board;
+  const next = withIds(input.board, () => randomNomineeId());
   const errors: { path: string; message: string }[] = [];
   const keys = new Set<string>();
   next.categories.forEach((c, i) => {
     if (keys.has(c.key)) errors.push({ path: `board.categories.${i}.key`, message: 'Repetida.' });
     keys.add(c.key);
+    if (new Set(c.nominees.map((n) => n.id)).size !== c.nominees.length) {
+      errors.push({ path: `board.categories.${i}.nominees`, message: 'Indicado repetido.' });
+    }
     if (c.nominees.filter((n) => n.winner).length > 1) {
       errors.push({
         path: `board.categories.${i}.nominees`,
@@ -102,7 +123,7 @@ export async function setOscars(ctx: Ctx, input: z.infer<typeof oscarsInput>): P
   });
   if (errors.length) throw Problems.validation(errors);
 
-  const value: OscarsBoard = { ...next, ceremonyAt: new Date(next.ceremonyAt).toISOString() };
+  const value: OscarsBoard = next;
   await db().$transaction(async (t) => {
     const row = await t.appSetting.findUnique({ where: { key: KEY } });
     const current = row ? row.updatedAt.toISOString() : null;

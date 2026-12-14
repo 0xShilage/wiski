@@ -1,10 +1,20 @@
 'use client';
 import { useId, useState } from 'react';
-import { nomineeLines, type OscarsBoard, OSCAR_CATEGORIES, parseNomineeLines } from '@/lib/oscars';
+import {
+  assignNomineeIds,
+  expectedNominees,
+  nomineeLines,
+  type OscarNominee,
+  type OscarsBoard,
+  OSCAR_CATEGORIES,
+  parseNomineeLines,
+  randomNomineeId,
+} from '@/lib/oscars';
 import { adminFetch } from '@/lib/passkey-client';
 
 type View = { board: OscarsBoard; version: string | null };
-type Row = { key: string; name: string; note: string; lines: string };
+/** `saved`: the nominees as last saved, so the lines keep their ids (and the guesses on them) */
+type Row = { key: string; name: string; note: string; lines: string; saved: OscarNominee[] };
 type Toast = { ok: boolean; text: string } | null;
 
 const toRows = (b: OscarsBoard): Row[] =>
@@ -13,7 +23,13 @@ const toRows = (b: OscarsBoard): Row[] =>
     name: c.name,
     note: c.note ?? '',
     lines: nomineeLines(c.nominees),
+    saved: c.nominees,
   }));
+
+/** The lines with the winner moved to `winner` (an index), or no winner when null. */
+function withWinner(lines: string, winner: number | null): string {
+  return nomineeLines(parseNomineeLines(lines).map((n, i) => ({ ...n, winner: i === winner })));
+}
 
 /** <input type="datetime-local"> in Brasília time (fixed −03:00, no DST since 2019) ↔ ISO. */
 const toLocal = (iso: string) =>
@@ -22,7 +38,9 @@ const fromLocal = (local: string) => new Date(`${local}:00-03:00`).toISOString()
 
 /**
  * Admin › Oscar (2026-12-12): the ceremony's date, the nominations day, and every category with
- * its contenders, one per line ("Nome — Filme"; a leading "*" marks the winner). One save writes
+ * its contenders, one per line ("Nome — Filme"; a leading "*" marks the winner, or pick it in
+ * "Vencedor", 2026-12-13). Lines keep the ids of the nominees they were, so viewers' guesses
+ * survive a fixed typo or a reordered list. One save writes
  * the whole board; if someone else saved in the meantime, it asks for a reload instead of
  * overwriting their work.
  */
@@ -55,7 +73,7 @@ export function OscarsPanel({ initial }: { initial: View }) {
             key: row.key,
             name: row.name,
             note: row.note.trim() || null,
-            nominees: parseNomineeLines(row.lines),
+            nominees: assignNomineeIds(row.saved, parseNomineeLines(row.lines), randomNomineeId),
           })),
         },
       },
@@ -71,6 +89,7 @@ export function OscarsPanel({ initial }: { initial: View }) {
     }
   }
 
+  const parsed = rows.map((r) => parseNomineeLines(r.lines));
   const missing = OSCAR_CATEGORIES.filter((c) => !rows.some((r) => r.key === c.key));
 
   return (
@@ -79,7 +98,9 @@ export function OscarsPanel({ initial }: { initial: View }) {
       <p className="wf-muted m-0 text-sm">
         Um indicado por linha. Para pessoas e canções, separe o filme com um travessão:{' '}
         <code>Fernanda Torres — Ainda Estou Aqui</code>. Comece a linha com <code>*</code> para
-        marcar o vencedor. Categoria sem indicados mostra “Indicados em …” com o dia abaixo.
+        marcar o vencedor, ou escolha em “Vencedor”. São 5 indicados por categoria (10 em Melhor
+        filme). Categoria sem indicados mostra “Indicados em …” com o dia abaixo. Os palpites do
+        público fecham na hora da cerimônia, e cada categoria fecha quando você marca o vencedor.
       </p>
       {toast ? (
         <p role="status" className={toast.ok ? 'wf-toast wf-toast--ok' : 'wf-toast wf-toast--err'}>
@@ -153,7 +174,9 @@ export function OscarsPanel({ initial }: { initial: View }) {
               />
             </label>
             <label className="wf-field wf-oscars-admin__lines">
-              <span>Indicados ({parseNomineeLines(row.lines).length})</span>
+              <span>
+                Indicados ({parsed[i]!.length} de {expectedNominees(row.key)})
+              </span>
               <textarea
                 className="wf-input"
                 rows={5}
@@ -161,6 +184,26 @@ export function OscarsPanel({ initial }: { initial: View }) {
                 onChange={(e) => setRow(i, { lines: e.target.value })}
               />
             </label>
+            {parsed[i]!.length ? (
+              <label className="wf-field">
+                <span>Vencedor</span>
+                <select
+                  className="wf-input"
+                  value={String(parsed[i]!.findIndex((n) => n.winner))}
+                  onChange={(e) => {
+                    const w = Number(e.target.value);
+                    setRow(i, { lines: withWinner(row.lines, w < 0 ? null : w) });
+                  }}
+                >
+                  <option value="-1">Ainda não anunciado</option>
+                  {parsed[i]!.map((n, j) => (
+                    <option key={j} value={j}>
+                      {n.work ? `${n.name} — ${n.work}` : n.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
           </fieldset>
         ))}
       </div>

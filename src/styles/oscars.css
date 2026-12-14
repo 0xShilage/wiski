@@ -206,6 +206,174 @@
     color: rgb(255 255 255 / 0.55);
   }
 
+  /* ── Guesses (2026-12-13) ── */
+  .wf-oscars__guess-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 16px;
+    max-width: 720px;
+    margin: -12px auto 28px;
+    text-align: center;
+    font-size: 14px;
+    color: rgb(255 255 255 / 0.78);
+  }
+  .wf-oscars__guess-bar p {
+    margin: 0;
+  }
+  .wf-oscars__guess-bar strong {
+    color: var(--oscar-cream);
+  }
+  .wf-oscars__guess-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--oscar-gold);
+    border-radius: 999px;
+    font-weight: 600;
+    color: var(--oscar-gold);
+    text-decoration: none;
+  }
+  .wf-oscars__guess-cta:focus-visible {
+    outline: 2px solid var(--oscar-gold);
+    outline-offset: 3px;
+  }
+  .wf-oscars__guess-error {
+    flex-basis: 100%;
+    color: #f0b4a8;
+  }
+  /* a nominee is a button while guessing is open: the whole row, at least 44 px tall */
+  .wf-oscars__pick {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      border-color var(--dur-hover) var(--ease-out),
+      background var(--dur-hover) var(--ease-out);
+  }
+  .wf-oscars__pick:focus-visible {
+    outline: 2px solid var(--oscar-gold);
+    outline-offset: 1px;
+  }
+  .wf-oscars__pick:disabled {
+    cursor: progress;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wf-oscars__pick:hover {
+      border-color: var(--oscar-gold-soft);
+      background: rgb(217 180 90 / 0.06);
+    }
+  }
+  .wf-oscars__pick[aria-pressed='true'] {
+    border-color: var(--oscar-gold);
+    background: rgb(217 180 90 / 0.12);
+  }
+  .wf-oscars__nominees li.is-picked:not(:has(.wf-oscars__pick)) {
+    padding: 6px 8px;
+    border: 1px dashed rgb(217 180 90 / 0.45);
+    border-radius: 8px;
+  }
+  .wf-oscars__mine {
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgb(217 180 90 / 0.18);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--oscar-cream);
+  }
+  .wf-oscars__verdict {
+    margin: 10px 0 0;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .wf-oscars__verdict.is-right {
+    color: var(--oscar-gold);
+  }
+  .wf-oscars__verdict.is-wrong {
+    color: rgb(255 255 255 / 0.6);
+  }
+
+  /* ── Ranking dos palpites (2026-12-13) ── */
+  .wf-oscars__ranking {
+    padding-block: 8px 88px;
+    background: var(--oscar-black);
+  }
+  .wf-oscars__me {
+    margin: -16px 0 20px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--oscar-cream);
+  }
+  .wf-oscars__rank {
+    display: grid;
+    gap: 8px;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+  .wf-oscars__rank li {
+    display: grid;
+    grid-template-columns: 2.5rem 40px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 14px;
+    border: 1px solid var(--oscar-gold-soft);
+    border-radius: 8px;
+    background: #0d0c0b;
+  }
+  .wf-oscars__rank li.is-top-1 {
+    border-color: var(--oscar-gold);
+  }
+  .wf-oscars__rank-pos {
+    font-family: var(--font-display);
+    font-size: 22px;
+    text-align: center;
+    color: var(--oscar-gold);
+  }
+  .wf-oscars__rank-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: rgb(255 255 255 / 0.92);
+    text-decoration: none;
+  }
+  .wf-oscars__rank-name:focus-visible {
+    outline: 2px solid var(--oscar-gold);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wf-oscars__rank-name:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+  .wf-oscars__rank-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--oscar-cream);
+    white-space: nowrap;
+  }
+  .wf-oscars__ranking .wf-oscars__empty {
+    text-align: center;
+  }
+
   @media (max-width: 1199px) {
     .wf-oscars__grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));

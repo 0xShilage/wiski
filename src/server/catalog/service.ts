@@ -553,6 +553,13 @@ export async function markWatched(ctx: Ctx, id: string, now = new Date()) {
   if (!allowed.includes(item.status)) {
     throw CatalogProblems.invalidState('Este título não pode ser marcado como assistido agora.');
   }
+  // a series or franchise is watched once its campaign reached the goal (2026-12-15): an open
+  // campaign hit the database's camp_funded check and the click ended in an error
+  if (item.campaign && item.campaign.status !== 'FUNDED' && item.campaign.status !== 'SCHEDULED') {
+    throw CatalogProblems.invalidState(
+      'A campanha deste título ainda não atingiu a meta: ele só pode ser marcado como assistido depois disso.',
+    );
+  }
   if (item.reservedUntil && item.reservedUntil > now) {
     throw CatalogProblems.invalidState('Há um Pix pendente para este filme.');
   }

@@ -544,3 +544,17 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
   - The ranking appears after the winners are marked. Cards say "Você acertou" or "Não foi dessa vez" and close.
   - In Admin › Oscar, "Vencedor" writes the `*`, and the count reads "2 de 5".
 - The screenshots of the board with a guess (desktop and phone), the verdict card and the ranking were checked by eye.
+
+## Addendum — watched titles and lives that never happened (2026-12-15)
+
+- Integration (`watched-sessions.test.ts`, 8 tests; 6 fail on the previous code):
+  - "Marcar como assistido" on a movie booked on another live, with no live on: it is watched on no live, the old live frees its minutes, and no live lists it.
+  - With a live on, it is recorded on that live.
+  - A movie booked on the live that is on stays there.
+  - "Desmarcar assistido" frees the live's minutes.
+  - A series with an open campaign gets 409 with the message, not a database error.
+  - A funded series marked watched skips its parts left on old lives.
+  - The agenda keeps an old planned live, flagged, only with `staleBefore`; a live two hours late is not flagged.
+  - Cancelling a stale live sends booked orders back to the Fila and takes the COMPLETED order and its WatchEvent off the live.
+- e2e (`agenda-move.spec.ts`): a planned live from 23 days ago shows in the agenda with the note; "Cancelar sessão" removes it. The screenshot was checked.
+- `live`, `agenda-batch` and `session` integration suites pass. Full vitest: 2108 passed.

@@ -58,6 +58,8 @@ export type AgendaSession = {
   nowItem: { id: string; title: string } | null;
   entries: AgendaEntry[];
   playing: AgendaEntry | null;
+  /** planned, its start over 12 h ago: nobody started or cancelled it (2026-12-15) */
+  stale?: boolean;
 };
 
 export type AdminOrderView = {

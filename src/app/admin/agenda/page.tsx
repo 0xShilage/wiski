@@ -17,7 +17,7 @@ export default async function AgendaPage() {
   const p = await adminPage('/admin/agenda');
   if ('gate' in p) return p.gate;
   const [sessions, waiting, offs] = await Promise.all([
-    sessionsWithEntries({ from: daysAgo(3), take: 40 }),
+    sessionsWithEntries({ from: daysAgo(3), take: 40, staleBefore: new Date() }),
     queue(),
     daysOff(),
   ]);

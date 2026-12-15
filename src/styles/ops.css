@@ -110,6 +110,19 @@
      line up from row to row whatever the button says ("Agendar" or "Agendar episódios") and
      however long the title or the message is. A "Topo da fila" / "Prioridade" pill takes its own
      line above them. */
+  /* A live nobody started or cancelled (2026-12-15) */
+  .wf-ops-card.is-stale {
+    border-color: rgb(240 180 90 / 0.55);
+  }
+  .wf-ops-stale {
+    flex-basis: 100%;
+    margin: 6px 0 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgb(240 180 90 / 0.12);
+    font-size: 13px;
+    color: #f3d6a8;
+  }
   .wf-ops-actions--queue {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 11.5rem;

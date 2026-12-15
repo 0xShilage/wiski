@@ -401,6 +401,23 @@ export async function cancelSession(
       throw LiveProblems.changed();
     }
     returned = await returnToQueue(t, id, now);
+    // a live that never happened holds no watch history (2026-12-15): a title marked watched
+    // while booked on it (Medo da Chuva on the 22 Nov live) keeps its watch date, on no live
+    const watchedHere = await t.order.updateMany({
+      where: { sessionId: id, status: 'COMPLETED' },
+      data: { sessionId: null, version: { increment: 1 } },
+    });
+    await t.campaign.updateMany({
+      where: { sessionId: id, status: 'WATCHED' },
+      data: { sessionId: null, scheduledAt: null, version: { increment: 1 } },
+    });
+    await t.watchEvent.updateMany({ where: { sessionId: id }, data: { sessionId: null } });
+    if (watchedHere.count) {
+      await t.streamSession.update({
+        where: { id },
+        data: { bookedMinutes: await bookedOn(t, id) },
+      });
+    }
     await audit(
       {
         action: 'session.cancel',
@@ -744,12 +761,21 @@ export async function sessionsWithEntries(opts: {
   to?: Date;
   statuses?: ('PLANNED' | 'LIVE' | 'DONE' | 'CANCELLED')[];
   take?: number;
+  /**
+   * The admin agenda (2026-12-15): also every live still planned whose start is before this,
+   * however old. A live nobody started or cancelled used to drop out of the agenda after three
+   * days with what was booked on it (out of the Fila, out of sight).
+   */
+  staleBefore?: Date;
 }) {
   const sessions = await db().streamSession.findMany({
     where: {
       OR: [
         { startsAt: { gte: opts.from, ...(opts.to ? { lte: opts.to } : {}) } },
         { status: 'LIVE' },
+        ...(opts.staleBefore
+          ? [{ status: 'PLANNED' as const, startsAt: { lt: opts.staleBefore } }]
+          : []),
       ],
       ...(opts.statuses ? { status: { in: opts.statuses } } : {}),
       hiddenAt: null, // "Limpar encerradas e canceladas" (2026-11-09)
@@ -758,8 +784,16 @@ export async function sessionsWithEntries(opts: {
     take: opts.take ?? 30,
     include: sessionInclude,
   });
-  return sessions.map(withEntries);
+  const staleAt = opts.staleBefore ? opts.staleBefore.getTime() - STALE_AFTER_MS : null;
+  return sessions.map((s) => ({
+    ...withEntries(s),
+    /** planned, and its start is over 12 h ago: it never happened (only with `staleBefore`) */
+    stale: staleAt !== null && s.status === 'PLANNED' && s.startsAt.getTime() < staleAt,
+  }));
 }
+
+/** A planned live counts as never started 12 h after its start (2026-12-15). */
+const STALE_AFTER_MS = 12 * 3_600_000;
 
 const sessionInclude = {
   orders: {
@@ -1096,7 +1130,10 @@ export async function nowPlaying(ctx: Ctx, target: Target, now = new Date()) {
 /**
  * Inside a transaction: the title was watched — the movie order is COMPLETED (or the campaign
  * WATCHED), the item becomes WATCHED and a WatchEvent opens its reviews. Shared with the
- * dashboard's "Marcar como assistido".
+ * dashboard's "Marcar como assistido", which passes no session (2026-12-15): the title is then
+ * recorded on the live that is on now, if any, and otherwise on no live. Before, a movie booked
+ * on a future live stayed there as "Assistido" (in the agenda and the Cronograma) and kept its
+ * minutes booked on that day.
  */
 export async function completeInTx(
   t: Tx,
@@ -1110,23 +1147,43 @@ export async function completeInTx(
   });
   const orderIds: string[] = [];
   let orderId: string | null = null;
+  // the live it was watched on: the one given ("Concluído"), else the one on now, else none
+  const watchedOn =
+    sessionId ??
+    (await t.streamSession.findFirst({ where: { status: 'LIVE' }, select: { id: true } }))?.id ??
+    null;
+  const touched = new Set<string>();
   if (item.kind === 'MOVIE') {
     const o = await t.order.findFirst({
       where: { itemId, kind: 'MOVIE', status: { in: ['PAID', 'SCHEDULED', 'WATCHING'] } },
     });
     if (o) {
+      const moves = o.sessionId !== watchedOn;
       const res = await t.order.updateMany({
         where: { id: o.id, version: o.version, status: o.status },
-        data: { status: 'COMPLETED', completedAt: now, version: { increment: 1 } },
+        data: {
+          status: 'COMPLETED',
+          completedAt: now,
+          ...(moves ? { sessionId: watchedOn, scheduledAt: watchedOn ? now : null } : {}),
+          version: { increment: 1 },
+        },
       });
       if (res.count !== 1) throw LiveProblems.changed();
+      if (moves && o.sessionId) touched.add(o.sessionId);
+      if (moves && watchedOn) touched.add(watchedOn);
       orderId = o.id;
       orderIds.push(o.id);
     }
   } else if (item.campaign) {
     await t.campaign.update({
       where: { id: item.campaign.id },
-      data: { status: 'WATCHED', version: { increment: 1 } },
+      data: {
+        status: 'WATCHED',
+        ...(item.campaign.sessionId !== watchedOn
+          ? { sessionId: watchedOn, scheduledAt: watchedOn ? now : null }
+          : {}),
+        version: { increment: 1 },
+      },
     });
     // its parts (2026-11-04): the one on screen was watched; parts still booked are dropped
     await t.liveSegment.updateMany({
@@ -1156,12 +1213,18 @@ export async function completeInTx(
   });
   if (res.count !== 1) throw LiveProblems.changed();
   await t.watchEvent.create({
-    data: { itemId, watchedAt: now, sessionId, ...(orderId ? { orderId } : {}) },
+    data: { itemId, watchedAt: now, sessionId: watchedOn, ...(orderId ? { orderId } : {}) },
   });
   await t.streamSession.updateMany({
     where: { nowItemId: itemId },
     data: { nowItemId: null, version: { increment: 1 } },
   });
+  for (const sid of touched) {
+    await t.streamSession.update({
+      where: { id: sid },
+      data: { bookedMinutes: await bookedOn(t, sid) },
+    });
+  }
   return { orderIds };
 }
 
@@ -1206,6 +1269,13 @@ export async function uncompleteInTx(
         },
       });
       if (res.count !== 1) throw LiveProblems.changed();
+      // the live it was on no longer carries its minutes (2026-12-15)
+      if (o.sessionId) {
+        await t.streamSession.update({
+          where: { id: o.sessionId },
+          data: { bookedMinutes: await bookedOn(t, o.sessionId) },
+        });
+      }
       orderIds.push(o.id);
       status = 'SPONSORED';
     }

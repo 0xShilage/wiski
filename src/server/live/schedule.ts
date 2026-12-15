@@ -1096,7 +1096,10 @@ export async function nowPlaying(ctx: Ctx, target: Target, now = new Date()) {
 /**
  * Inside a transaction: the title was watched — the movie order is COMPLETED (or the campaign
  * WATCHED), the item becomes WATCHED and a WatchEvent opens its reviews. Shared with the
- * dashboard's "Marcar como assistido".
+ * dashboard's "Marcar como assistido", which passes no session (2026-12-15): the title is then
+ * recorded on the live that is on now, if any, and otherwise on no live. Before, a movie booked
+ * on a future live stayed there as "Assistido" (in the agenda and the Cronograma) and kept its
+ * minutes booked on that day.
  */
 export async function completeInTx(
   t: Tx,
@@ -1110,23 +1113,43 @@ export async function completeInTx(
   });
   const orderIds: string[] = [];
   let orderId: string | null = null;
+  // the live it was watched on: the one given ("Concluído"), else the one on now, else none
+  const watchedOn =
+    sessionId ??
+    (await t.streamSession.findFirst({ where: { status: 'LIVE' }, select: { id: true } }))?.id ??
+    null;
+  const touched = new Set<string>();
   if (item.kind === 'MOVIE') {
     const o = await t.order.findFirst({
       where: { itemId, kind: 'MOVIE', status: { in: ['PAID', 'SCHEDULED', 'WATCHING'] } },
     });
     if (o) {
+      const moves = o.sessionId !== watchedOn;
       const res = await t.order.updateMany({
         where: { id: o.id, version: o.version, status: o.status },
-        data: { status: 'COMPLETED', completedAt: now, version: { increment: 1 } },
+        data: {
+          status: 'COMPLETED',
+          completedAt: now,
+          ...(moves ? { sessionId: watchedOn, scheduledAt: watchedOn ? now : null } : {}),
+          version: { increment: 1 },
+        },
       });
       if (res.count !== 1) throw LiveProblems.changed();
+      if (moves && o.sessionId) touched.add(o.sessionId);
+      if (moves && watchedOn) touched.add(watchedOn);
       orderId = o.id;
       orderIds.push(o.id);
     }
   } else if (item.campaign) {
     await t.campaign.update({
       where: { id: item.campaign.id },
-      data: { status: 'WATCHED', version: { increment: 1 } },
+      data: {
+        status: 'WATCHED',
+        ...(item.campaign.sessionId !== watchedOn
+          ? { sessionId: watchedOn, scheduledAt: watchedOn ? now : null }
+          : {}),
+        version: { increment: 1 },
+      },
     });
     // its parts (2026-11-04): the one on screen was watched; parts still booked are dropped
     await t.liveSegment.updateMany({
@@ -1156,12 +1179,18 @@ export async function completeInTx(
   });
   if (res.count !== 1) throw LiveProblems.changed();
   await t.watchEvent.create({
-    data: { itemId, watchedAt: now, sessionId, ...(orderId ? { orderId } : {}) },
+    data: { itemId, watchedAt: now, sessionId: watchedOn, ...(orderId ? { orderId } : {}) },
   });
   await t.streamSession.updateMany({
     where: { nowItemId: itemId },
     data: { nowItemId: null, version: { increment: 1 } },
   });
+  for (const sid of touched) {
+    await t.streamSession.update({
+      where: { id: sid },
+      data: { bookedMinutes: await bookedOn(t, sid) },
+    });
+  }
   return { orderIds };
 }
 
@@ -1206,6 +1235,13 @@ export async function uncompleteInTx(
         },
       });
       if (res.count !== 1) throw LiveProblems.changed();
+      // the live it was on no longer carries its minutes (2026-12-15)
+      if (o.sessionId) {
+        await t.streamSession.update({
+          where: { id: o.sessionId },
+          data: { bookedMinutes: await bookedOn(t, o.sessionId) },
+        });
+      }
       orderIds.push(o.id);
       status = 'SPONSORED';
     }

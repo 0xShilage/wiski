@@ -142,3 +142,46 @@ test('the Cronograma shows a day off among the lives', async ({ page }, info) =>
   });
   await withDb((c) => c.query(`DELETE FROM "LiveDayOff"`));
 });
+
+test('a live nobody started stays in the agenda with a note until it is cancelled (2026-12-15)', async ({
+  browser,
+}, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'the agenda is a desktop tool');
+  const mod = await seedUser({ role: 'MODERATOR', passkeyVerified: true });
+  const stale = randomUUID();
+  await withDb(async (c) => {
+    await c.query(
+      `INSERT INTO "StreamSession"(id, "startsAt", "capacityMinutes", "bookedMinutes", "updatedAt")
+       VALUES ($1, now() - interval '23 days', 263, 45, now())`,
+      [stale],
+    );
+    await c.query(
+      `INSERT INTO "LiveSegment"(id, "sessionId", kind, label, minutes) VALUES ($1, $2, 'EVENT', 'Quiz esquecido', 45)`,
+      [randomUUID(), stale],
+    );
+  });
+  const ctx = await browser.newContext();
+  await signIn(ctx, mod.token);
+  const admin = await ctx.newPage();
+  try {
+    await admin.goto('/admin/agenda');
+    const card = admin
+      .getByRole('region', { name: /Sessão de/ })
+      .filter({ hasText: 'Quiz esquecido' });
+    await expect(card).toHaveCount(1);
+    await expect(card.getByRole('note')).toHaveText(
+      'Esta live não foi iniciada nem cancelada. Se ela não aconteceu, toque em “Cancelar sessão”: o que estava nela volta para a fila.',
+    );
+    await card.screenshot({ path: `${SHOTS}/live-esquecida.png` });
+    admin.once('dialog', (d) => void d.accept());
+    await card.getByRole('button', { name: 'Cancelar sessão' }).click();
+    await expect(admin.getByText('Sessão cancelada: feito.')).toBeVisible();
+    // cancelled and 23 days old: it leaves the agenda
+    await expect(
+      admin.getByRole('region', { name: /Sessão de/ }).filter({ hasText: 'Quiz esquecido' }),
+    ).toHaveCount(0);
+  } finally {
+    await withDb((c) => c.query(`DELETE FROM "StreamSession" WHERE id = $1`, [stale]));
+    await ctx.close();
+  }
+});

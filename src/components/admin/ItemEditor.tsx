@@ -672,7 +672,15 @@ export function ItemEditor({
           {msgAt === 'acts' ? toast : null}
           {live ? (
             <div className="wf-actions mt-0">
-              {status !== 'WATCHED' ? (
+              {status !== 'WATCHED' &&
+              item.campaign &&
+              item.campaign.state !== 'FUNDED' &&
+              item.campaign.state !== 'SCHEDULED' ? (
+                // 2026-12-15: a series or franchise is watched only after its goal
+                <span className="wf-hint">
+                  Dá para marcar como assistido quando a campanha atingir a meta.
+                </span>
+              ) : status !== 'WATCHED' ? (
                 <button
                   type="button"
                   className="wf-btn wf-btn--ghost wf-btn--sm"

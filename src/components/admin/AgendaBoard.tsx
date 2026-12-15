@@ -595,6 +595,36 @@ export function AgendaBoard({ initial }: { initial: Data; role: StaffRole }) {
             Agendar {noun}
           </button>
         </div>
+        {done.length && e.item ? (
+          // 2026-12-15: a series whose last part was marked plain "Concluído" stayed in the Fila
+          // with no way out here (Fallout); this ends it like "Concluído · fim da série"
+          <button
+            type="button"
+            className="wf-linkbtn text-xs"
+            disabled={busy}
+            onClick={() => {
+              const what = series
+                ? e.item?.kind === 'ANIME'
+                  ? 'O anime fica como assistido'
+                  : 'A série fica como assistida'
+                : 'A franquia fica como assistida';
+              if (
+                window.confirm(
+                  `Já terminou “${titleOf(e)}”? ${what}, sai da fila e as avaliações abrem.`,
+                )
+              ) {
+                void run(
+                  'Marcado como assistido',
+                  `/api/v1/admin/catalog/items/${e.item!.id}/watched`,
+                  'POST',
+                  undefined,
+                );
+              }
+            }}
+          >
+            Já terminou? Marcar o fim
+          </button>
+        ) : null}
         {part?.entry.id === e.id ? partForm(part.entry, part.form) : null}
       </li>
     );
@@ -1263,6 +1293,7 @@ export function AgendaBoard({ initial }: { initial: Data; role: StaffRole }) {
               className={[
                 'wf-ops-card',
                 s.status === 'LIVE' ? 'is-live' : '',
+                s.stale ? 'is-stale' : '',
                 dropOn?.id === s.id ? (dropOn.fits ? 'is-drop' : 'is-drop-full') : '',
               ]
                 .filter(Boolean)
@@ -1274,6 +1305,12 @@ export function AgendaBoard({ initial }: { initial: Data; role: StaffRole }) {
                 <h3>
                   {fmtDateTime(s.startsAt)} · {STATUS_PT[s.status]}
                 </h3>
+                {s.stale ? (
+                  <p className="wf-ops-stale" role="note">
+                    Esta live não foi iniciada nem cancelada. Se ela não aconteceu, toque em
+                    “Cancelar sessão”: o que estava nela volta para a fila.
+                  </p>
+                ) : null}
                 {s.status === 'PLANNED' && offOn(s.startsAt) ? (
                   <span className="wf-pill wf-pill--warn">
                     Marcado como {DAY_OFF_LABEL[offOn(s.startsAt)!.reason].toLowerCase()} neste dia

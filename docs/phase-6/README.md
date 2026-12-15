@@ -969,3 +969,20 @@ How many contenders: the Academy names 5 nominees in every category and 10 for B
   - It shows nothing until the first winner is marked, only how many people guessed.
   - After that, each right guess is a point, and equal scores share a place (1, 1, 3). It shows the top 20 and "Você: n acertos · kº lugar".
   - It ranks the same people as /ranking: active, with a username, ranking not turned off in Perfil, not the streamer. Someone out of the ranking still sees their own score.
+
+## 70. Watched titles on the right live; lives that never happened (2026-12-15)
+
+Iara reported problems with Medo da Chuva, Fallout and Gatos de Rua: some were marked as watched but still in the Fila, and some gave an error when clicked. A read-only look at the production rows showed three causes.
+
+- **"Marcar como assistido" kept the live it was booked on.** Medo da Chuva was booked on a 22 Nov live that nobody started or cancelled. Marked watched on 13 Dec, its order became COMPLETED *on that live*, so the agenda showed it as "Assistido" on a live that never happened, with its minutes still booked.
+  - `completeInTx` now records a title marked watched in the dashboard on the live that is on now, or else on no live: the order and campaign move, and the WatchEvent follows.
+  - It recomputes the booked minutes of the lives involved.
+  - "Desmarcar assistido" frees the minutes of the live the order was on.
+- **An open campaign broke the click.** "Marcar como assistido" accepted a series or franchise whose campaign was still open. That is the second Fallout: slot 13, nothing raised. The database's `camp_funded` check refused it, so the click ended in an error.
+  - The server now answers 409 "A campanha deste título ainda não atingiu a meta…".
+  - The title editor shows that line in place of the button.
+- **Lives nobody started or cancelled vanished.** The agenda loads lives from three days ago on, so an older live still planned dropped out of sight with what was booked on it. Medo da Chuva was on the 22 Nov live; Fallout's leftover T1 · E8 is on the 23 Nov one. Neither could be reached from the Fila nor completed.
+  - The admin agenda (page and `GET /api/v1/admin/live`) now also loads every planned live whose start has passed (`staleBefore`). Twelve hours after its start it is flagged (`stale`) with a note asking to cancel it if it did not happen.
+  - Cancelling a live now also takes off it any watch history recorded on it: orders already COMPLETED, campaigns WATCHED, WatchEvents. Each title keeps its watch date, on no live.
+- **Fila:** a funded series or franchise with episodes already watched gets "Já terminou? Marcar o fim". Before, a last part marked with plain "Concluído" (not "Concluído · fim da série") left it in the Fila with no way out there. That is the first Fallout: season 1 watched through E8 on 13 Dec, campaign still FUNDED.
+- **Gatos de Rua** was consistent when checked: marked watched on 15 Dec at 01:26, campaign WATCHED, nothing left in the Fila.

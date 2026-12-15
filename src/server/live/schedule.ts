@@ -401,6 +401,23 @@ export async function cancelSession(
       throw LiveProblems.changed();
     }
     returned = await returnToQueue(t, id, now);
+    // a live that never happened holds no watch history (2026-12-15): a title marked watched
+    // while booked on it (Medo da Chuva on the 22 Nov live) keeps its watch date, on no live
+    const watchedHere = await t.order.updateMany({
+      where: { sessionId: id, status: 'COMPLETED' },
+      data: { sessionId: null, version: { increment: 1 } },
+    });
+    await t.campaign.updateMany({
+      where: { sessionId: id, status: 'WATCHED' },
+      data: { sessionId: null, scheduledAt: null, version: { increment: 1 } },
+    });
+    await t.watchEvent.updateMany({ where: { sessionId: id }, data: { sessionId: null } });
+    if (watchedHere.count) {
+      await t.streamSession.update({
+        where: { id },
+        data: { bookedMinutes: await bookedOn(t, id) },
+      });
+    }
     await audit(
       {
         action: 'session.cancel',
@@ -744,12 +761,21 @@ export async function sessionsWithEntries(opts: {
   to?: Date;
   statuses?: ('PLANNED' | 'LIVE' | 'DONE' | 'CANCELLED')[];
   take?: number;
+  /**
+   * The admin agenda (2026-12-15): also every live still planned whose start is before this,
+   * however old. A live nobody started or cancelled used to drop out of the agenda after three
+   * days with what was booked on it (out of the Fila, out of sight).
+   */
+  staleBefore?: Date;
 }) {
   const sessions = await db().streamSession.findMany({
     where: {
       OR: [
         { startsAt: { gte: opts.from, ...(opts.to ? { lte: opts.to } : {}) } },
         { status: 'LIVE' },
+        ...(opts.staleBefore
+          ? [{ status: 'PLANNED' as const, startsAt: { lt: opts.staleBefore } }]
+          : []),
       ],
       ...(opts.statuses ? { status: { in: opts.statuses } } : {}),
       hiddenAt: null, // "Limpar encerradas e canceladas" (2026-11-09)
@@ -758,8 +784,16 @@ export async function sessionsWithEntries(opts: {
     take: opts.take ?? 30,
     include: sessionInclude,
   });
-  return sessions.map(withEntries);
+  const staleAt = opts.staleBefore ? opts.staleBefore.getTime() - STALE_AFTER_MS : null;
+  return sessions.map((s) => ({
+    ...withEntries(s),
+    /** planned, and its start is over 12 h ago: it never happened (only with `staleBefore`) */
+    stale: staleAt !== null && s.status === 'PLANNED' && s.startsAt.getTime() < staleAt,
+  }));
 }
+
+/** A planned live counts as never started 12 h after its start (2026-12-15). */
+const STALE_AFTER_MS = 12 * 3_600_000;
 
 const sessionInclude = {
   orders: {

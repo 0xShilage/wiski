@@ -126,7 +126,7 @@ test('guia de Winden: spoilers behind a button, and the team adds a character ph
       .jpeg()
       .toBuffer();
     const slot = admin
-      .getByRole('region', { name: /^2019/ })
+      .getByRole('region', { name: /^1ª temporada · 2019/ })
       .locator('li', { hasText: 'Jonas Kahnwald' });
     await slot.locator('input[type=file]').setInputFiles({
       name: 'jonas.jpg',
@@ -151,4 +151,79 @@ test('guia de Winden: spoilers behind a button, and the team adds a character ph
     await withDb((c) => c.query(`DELETE FROM "GuidePortrait" WHERE guide = 'dark'`));
     await ctx.close();
   }
+});
+
+test('guia de Winden, 2ª temporada: its own eras and episodes, behind the season switch (2026-12-18)', async ({
+  page,
+}, info) => {
+  const problems: string[] = [];
+  page.on('console', (m) => {
+    if (/Content Security Policy|Refused to|Hydration|did not match/i.test(m.text()))
+      problems.push(m.text());
+  });
+  // season 1 remembers episode 5 on its own
+  await page.goto('/guias/dark?ep=5');
+  const seasons = page.getByRole('navigation', { name: 'Temporada' });
+  await expect(seasons.getByRole('link', { name: '1ª temporada' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await page
+    .getByRole('radiogroup')
+    .getByRole('radio', { name: 'Episódio 5', exact: true })
+    .click();
+
+  await seasons.getByRole('link', { name: '2ª temporada' }).click();
+  await expect(page).toHaveURL(/\/guias\/dark\?t=2$/);
+  await expect(page.getByText('Guia sem spoilers · Dark, 2ª temporada')).toBeVisible();
+  const eps = page.getByRole('radiogroup');
+  await expect(eps.getByRole('radio')).toHaveCount(8);
+  await expect(eps.getByRole('radio', { name: 'Episódio 1', exact: true })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  const tabs = page.getByRole('tablist', { name: 'Época' });
+  await expect(tabs.getByRole('tab')).toHaveText(['2020', '2053', '1921']);
+  expect(await page.locator('main').innerText()).not.toMatch(/1987|1954|Adam/);
+  await expect(page.getByText('Inspetor Clausen')).toBeVisible();
+
+  // 2053: the cold Winden; 1921 has no power plant at all
+  await tabs.getByRole('tab', { name: '2053' }).click();
+  const map53 = page.getByRole('group', { name: 'Mapa ilustrado de Winden em 2053' });
+  await expect(map53.locator('[data-place="casa-kahnwald"]')).toBeVisible();
+  await tabs.getByRole('tab', { name: '1921' }).click();
+  const map21 = page.getByRole('group', { name: 'Mapa ilustrado de Winden em 1921' });
+  await expect(map21.locator('.wf-winden__plant, .wf-winden__site')).toHaveCount(0);
+  await expect(map21.locator('[data-place="igreja"]')).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/s2-ep1-1921-${info.project.name}.png`, fullPage: true });
+
+  // episode 4: Adam in 1921, the bunker in 2020; 1954 has been open since episode 3
+  await eps.getByRole('radio', { name: 'Episódio 4', exact: true }).click();
+  await expect(page).toHaveURL(/\?t=2&ep=4$/);
+  await expect(tabs.getByRole('tab')).toHaveText(['2020', '2053', '1921', '1987', '1954']);
+  await tabs.getByRole('tab', { name: '1921' }).click();
+  await expect(page.getByRole('region', { name: 'Outras pessoas' })).toContainText('Adam');
+  await tabs.getByRole('tab', { name: '2020' }).click();
+  await expect(
+    page
+      .getByRole('group', { name: 'Mapa ilustrado de Winden em 2020' })
+      .locator('[data-place="bunker"]'),
+  ).toBeVisible();
+
+  // spoilers of season 2, closed and not in the page until opened
+  expect(await page.content()).not.toContain('Adam é o próprio Jonas');
+  await page.getByRole('button', { name: 'Mostrar spoilers' }).click();
+  await expect(page.getByText('Adam é o próprio Jonas, muito mais velho.')).toBeVisible();
+
+  // each season remembers its own episode
+  await page.goto('/guias/dark');
+  await expect(
+    page.getByRole('radiogroup').getByRole('radio', { name: 'Episódio 5', exact: true }),
+  ).toHaveAttribute('aria-checked', 'true');
+  await page.goto('/guias/dark?t=2');
+  await expect(
+    page.getByRole('radiogroup').getByRole('radio', { name: 'Episódio 4', exact: true }),
+  ).toHaveAttribute('aria-checked', 'true');
+  await page.screenshot({ path: `${SHOTS}/s2-ep4-${info.project.name}.png`, fullPage: true });
+  expect(problems).toEqual([]);
 });

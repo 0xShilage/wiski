@@ -2,6 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 import type { Role } from '@/generated/prisma/client';
 import { allSlots, GUIDE_ID } from '@/lib/guides/dark-s1';
+import { allSlotsS2 } from '@/lib/guides/dark-s2';
 import { type Picture, pictureFrom } from '@/lib/media';
 import { audit } from '../audit/audit';
 import { db } from '../db';
@@ -16,7 +17,7 @@ import { HttpError, Problems } from '../http/problem';
 type Ctx = { actor: { id: string; role: Role }; requestId: string | null };
 
 const GUIDES: Record<string, () => Set<string>> = {
-  [GUIDE_ID]: () => new Set(allSlots().map((s) => s.slot)),
+  [GUIDE_ID]: () => new Set([...allSlots(), ...allSlotsS2()].map((s) => s.slot)),
 };
 
 export const portraitInput = z

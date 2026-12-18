@@ -90,6 +90,39 @@
   }
 
   /* eras */
+  /* Season switch (2026-12-18): "1ª temporada | 2ª temporada", two links */
+  .wf-guide__seasons {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid rgb(169 157 224 / 0.3);
+    border-radius: 999px;
+    justify-self: start;
+  }
+  .wf-guide__season {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    color: var(--color-lilac);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .wf-guide__season.is-on {
+    background: rgb(169 157 224 / 0.2);
+    color: #f7f2fb;
+  }
+  .wf-guide__season:focus-visible {
+    outline: 2px solid var(--color-lavender);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wf-guide__season:not(.is-on):hover {
+      background: rgb(169 157 224 / 0.1);
+    }
+  }
   .wf-guide__eras {
     display: flex;
     flex-wrap: wrap;
@@ -330,6 +363,26 @@
   }
   .wf-winden[data-era='1953'] .wf-winden__ground {
     fill: #1d1719;
+  }
+  /* second season (2026-12-18) */
+  .wf-winden[data-era='1987'] .wf-winden__ground {
+    fill: #1c1424;
+  }
+  .wf-winden[data-era='1954'] .wf-winden__ground {
+    fill: #1d1719;
+  }
+  .wf-winden[data-era='1921'] .wf-winden__ground {
+    fill: #1f1a16;
+  }
+  .wf-winden[data-era='2053'] .wf-winden__ground {
+    fill: #15171c;
+  }
+  .wf-winden[data-era='2053'] .wf-winden__tree {
+    fill: #2b2d33;
+  }
+  .wf-winden__plant--cold .wf-winden__tower,
+  .wf-winden__plant--cold .wf-winden__building {
+    opacity: 0.55;
   }
   .wf-winden__forest {
     fill: #221a2e;

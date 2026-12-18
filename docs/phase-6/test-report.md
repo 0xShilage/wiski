@@ -575,3 +575,26 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
   - the LGPD export includes the birthday, and it goes with the account.
 - The authz matrix includes `GET`/`PUT /api/v1/admin/birthdays` (moderator), and the nav lists in the unit and e2e tests include "Aniversários".
 - e2e (`birthdays.spec.ts`): a moderator marks two birthdays (today and in 10 days). An impossible date is caught before sending. The public page shows today's under "Hoje" and the other with its date, on desktop and on a 360 px phone with no sideways scroll. Screenshots checked.
+
+## Addendum — Guia de Winden, 2ª temporada (2026-12-18)
+
+- Unit (`dark-guide-s2.test.ts`, 9 tests):
+  - eight episodes, unique ids, and links only to real places;
+  - only season-2 eras, nothing dated before its era opens, and staged texts only grow;
+  - the era gates (1 / 2 / 3);
+  - Adam from 4, Jonas in 1921 from 4, Hannah in 1954 from 7, the bunker from 4;
+  - going back never shows more;
+  - the clinic lists only Ulrich;
+  - episodes are clamped to 8;
+  - slots have the database shape and never clash with season 1;
+  - the big reveals appear only in the spoiler list.
+- `dark-guide.test.ts` (season 1) passes unchanged.
+- Integration: a season-2 slot (`adam:1921`) is accepted, and a slot of no season (`adam:2019`) is refused.
+- e2e (`guide.spec.ts`), desktop and phone:
+  - season 1 at episode 5, then the switch: 8 episodes, eras 2020/2053/1921, and no 1987, 1954 or Adam at episode 1;
+  - 2053 shows the old Kahnwald house, and 1921 has no plant;
+  - at episode 4, five eras, Adam in 1921 and the bunker in 2020;
+  - the spoilers are not in the page until opened;
+  - each season remembers its own episode;
+  - no CSP or hydration errors.
+- The admin photo test now finds the "1ª temporada · 2019" section. Screenshots checked: the phone season switch stays on one line.

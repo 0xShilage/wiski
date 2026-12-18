@@ -1,25 +1,16 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { MediaPicture } from '@/components/media/MediaPicture';
-import {
-  clampEpisode,
-  EPISODE_COUNT,
-  EPISODES,
-  type Era,
-  ERAS,
-  erasUnlocked,
-  FAMILIES,
-  peopleAt,
-  peopleFor,
-  placesFor,
-  placesOf,
-  slotOf,
-  SPOILERS,
-} from '@/lib/guides/dark-s1';
+import { type DarkSeason, type Era, FAMILIES, seasonTools, slotOf } from '@/lib/guides/dark-core';
+import { DARK_S1 } from '@/lib/guides/dark-s1';
+import { DARK_S2 } from '@/lib/guides/dark-s2';
 import type { Picture } from '@/lib/media';
 import { WindenMap } from './WindenMap';
 
-const STORE = 'wf:guia:dark:ep';
+/** the episode remembered per season (season 1 keeps its original key) */
+const STORE: Record<1 | 2, string> = { 1: 'wf:guia:dark:ep', 2: 'wf:guia:dark:t2:ep' };
+const SEASONS: Record<1 | 2, DarkSeason> = { 1: DARK_S1, 2: DARK_S2 };
 
 /**
  * Guia de Winden (2026-11-11): the first season of "Dark" without spoilers. The viewer says how
@@ -65,7 +56,7 @@ function Face({
  * Spoilers of the whole season, behind a button (2026-11-12). Closed on every visit; the text is
  * not in the page at all until it is opened.
  */
-function Spoilers() {
+function Spoilers({ season }: { season: DarkSeason }) {
   const [open, setOpen] = useState(false);
   return (
     <section className="wf-spoilers" aria-labelledby="guia-spoilers">
@@ -84,12 +75,13 @@ function Spoilers() {
         </button>
       </div>
       <p className="wf-spoilers__warn">
-        Atenção: esta parte conta as revelações da 1ª temporada inteira, até o último episódio.
+        Atenção: esta parte conta as revelações da {season.n}ª temporada inteira, até o último
+        episódio.
       </p>
       <div id="guia-spoilers-corpo" className="wf-spoilers__body" hidden={!open}>
         {open ? (
           <ol className="wf-spoilers__list">
-            {SPOILERS.map((s) => (
+            {season.spoilers.map((s) => (
               <li key={s.title}>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
@@ -103,16 +95,27 @@ function Spoilers() {
 }
 
 export function DarkGuide({
+  season: n = 1,
   initialEp,
   fromUrl,
   portraits,
 }: {
+  /** 2026-12-18: the second season has its own eras, people and episodes */
+  season?: 1 | 2;
   initialEp: number;
   fromUrl: boolean;
   portraits: Record<string, Picture>;
 }) {
+  const season = SEASONS[n];
+  const { count, erasUnlocked, peopleAt, peopleFor, placesFor, placesOf, clampEpisode } = useMemo(
+    () => seasonTools(season),
+    [season],
+  );
+  const EPISODES = season.episodes;
+  const ERAS = season.eras;
+  const firstEra = ERAS[0]!.id;
   const [ep, setEp] = useState(initialEp);
-  const [eraPick, setEraPick] = useState<Era>('2019');
+  const [eraPick, setEraPick] = useState<Era>(firstEra);
   const [selected, setSelected] = useState<string | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
 
@@ -121,7 +124,7 @@ export function DarkGuide({
     if (fromUrl) return;
     let saved: string | null = null;
     try {
-      saved = window.localStorage.getItem(STORE);
+      saved = window.localStorage.getItem(STORE[n]);
     } catch {
       /* storage blocked: start at episode 1 */
     }
@@ -129,13 +132,13 @@ export function DarkGuide({
       const n = clampEpisode(saved);
       queueMicrotask(() => setEp(n));
     }
-  }, [fromUrl]);
+  }, [fromUrl, n, clampEpisode]);
 
   function choose(n: number) {
     setEp(n);
     setFocus(null);
     try {
-      window.localStorage.setItem(STORE, String(n));
+      window.localStorage.setItem(STORE[season.n], String(n));
     } catch {
       /* not remembered: fine */
     }
@@ -145,15 +148,15 @@ export function DarkGuide({
   }
 
   const unlocked = erasUnlocked(ep);
-  const era: Era = unlocked.includes(eraPick) ? eraPick : '2019';
-  const places = useMemo(() => placesFor(era, ep), [era, ep]);
-  const people = useMemo(() => peopleFor(era, ep), [era, ep]);
+  const era: Era = unlocked.includes(eraPick) ? eraPick : firstEra;
+  const places = useMemo(() => placesFor(era, ep), [placesFor, era, ep]);
+  const people = useMemo(() => peopleFor(era, ep), [peopleFor, era, ep]);
   const place = places.find((p) => p.id === selected) ?? null;
   const here = place ? peopleAt(place.id, era, ep) : [];
   const focused = people.find((s) => s.person.id === focus) ?? null;
   const highlighted = useMemo(
     () => new Set(focused ? placesOf(focused, era, ep) : []),
-    [focused, era, ep],
+    [placesOf, focused, era, ep],
   );
 
   function pickPlace(id: string) {
@@ -170,6 +173,19 @@ export function DarkGuide({
 
   return (
     <div className="wf-guide">
+      <nav className="wf-guide__seasons" aria-label="Temporada">
+        {([1, 2] as const).map((t) => (
+          <Link
+            key={t}
+            href={t === 1 ? '/guias/dark' : '/guias/dark?t=2'}
+            prefetch={false}
+            aria-current={t === n ? 'page' : undefined}
+            className={t === n ? 'wf-guide__season is-on' : 'wf-guide__season'}
+          >
+            {t}ª temporada
+          </Link>
+        ))}
+      </nav>
       <section className="wf-guide__controls" aria-labelledby="guia-ep">
         <h2 id="guia-ep" className="wf-guide__label">
           Já assisti até o episódio
@@ -196,7 +212,7 @@ export function DarkGuide({
         </div>
         <p className="wf-guide__now" aria-live="polite">
           <strong>Episódio {ep}</strong> · <span lang="de">{EPISODES[ep - 1]}</span>
-          {ep === EPISODE_COUNT ? ' · fim da 1ª temporada' : ''}
+          {ep === count ? ` · fim da ${season.n}ª temporada` : ''}
         </p>
       </section>
 
@@ -280,8 +296,9 @@ export function DarkGuide({
             <>
               <h2 className="wf-guide__place">Bem-vindo a Winden</h2>
               <p>
-                Uma cidadezinha alemã cercada por floresta, com uma usina nuclear e um sistema de
-                cavernas. Toque num lugar do mapa ou numa pessoa abaixo.
+                Uma cidadezinha alemã cercada por floresta, com um sistema de cavernas.{' '}
+                {era === '1921' || era === '1953' || era === '1954' ? '' : 'E uma usina nuclear. '}
+                Toque num lugar do mapa ou numa pessoa abaixo.
               </p>
             </>
           )}
@@ -340,7 +357,7 @@ export function DarkGuide({
         </div>
       </section>
 
-      <Spoilers />
+      <Spoilers season={season} />
     </div>
   );
 }

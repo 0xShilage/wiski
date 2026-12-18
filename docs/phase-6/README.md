@@ -1002,3 +1002,18 @@ Iara reported problems with Medo da Chuva, Fallout and Gatos de Rua: some were m
   - Only active accounts with a username are listed.
   - "Today" is in São Paulo time. 29 February counts on the 28th in years without it.
 - **Data model:** table `Birthday` (`userId` PK, `month`, `day`), with a reviewed CHECK in `20261218120100_birthdays_constraints` that allows only real dates and has no year column. It is in the LGPD export and goes with the account.
+
+## 72. Guia de Winden: the second season (2026-12-18)
+
+- **`/guias/dark?t=2`:** a "1ª temporada | 2ª temporada" switch at the top of the guide.
+  - Season 2 has its own 8 episodes (German titles) and its own eras, unlocked by episode: 2020, 2053 and 1921 from episode 1, 1987 from episode 2, 1954 from episode 3.
+  - It adds new places: the church (1921, 1954), a psychiatric clinic (1987) and the bunker (2020, from episode 4).
+  - It adds new people (Inspetor Clausen, Adam from episode 4, Hannah in 1954 from episode 7…), and its own "Com spoilers" list, closed and kept out of the page until opened.
+  - It assumes the whole first season was watched, so first-season facts (the stranger is adult Jonas, Mikkel grew up as Michael) are fair game. Nothing of the second season shows before its episode.
+- **Sources:** the gates follow the official episode synopses and are set late where sources disagree. Season 2 runs 21–27 June 2020 and the same days in 1921, 1954, 1987 and 2053.
+- **Episode memory:** each season keeps its own episode in the browser. Season 1's key is unchanged; season 2's is `wf:guia:dark:t2:ep`. The address carries `?t=2&ep=N`.
+- **Code:**
+  - The gates moved to `src/lib/guides/dark-core.ts` (`seasonTools`), shared by `dark-s1.ts` (unchanged data and exports) and the new `dark-s2.ts`.
+  - The map draws the plant as a building site in 1953 and 1954, leaves it out in 1921, and shows it cold and fenced, with no steam, in 2053.
+  - New map icons: church and bunker.
+- **Photos:** Admin › Guia de Winden lists both seasons' slots ("1ª temporada · 2019", …, "2ª temporada · 1921"). Season 2 years never clash with season 1's, so slots stay "<person>:<era>" and the database CHECK is unchanged.

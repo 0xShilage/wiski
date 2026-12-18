@@ -9,7 +9,31 @@
  * are the original German ones.
  */
 
-export type Era = '2019' | '1986' | '1953';
+import {
+  type DarkSeason,
+  type Era,
+  type Place,
+  type Person,
+  seasonSlots,
+  seasonTools,
+  type Slot,
+  v,
+} from './dark-core';
+
+export {
+  type Era,
+  type Family,
+  FAMILIES,
+  GUIDE_ID,
+  type Place,
+  type Person,
+  type ShownVersion,
+  type Slot,
+  slotOf,
+  stagedText,
+  type Version,
+} from './dark-core';
+
 export const ERAS: { id: Era; from: number }[] = [
   { id: '2019', from: 1 },
   { id: '1986', from: 3 },
@@ -29,43 +53,6 @@ export const EPISODES = [
   'Alpha und Omega',
 ] as const;
 export const EPISODE_COUNT = EPISODES.length;
-
-export type Family = 'kahnwald' | 'nielsen' | 'doppler' | 'tiedemann' | 'outros';
-export const FAMILIES: { id: Family; label: string }[] = [
-  { id: 'kahnwald', label: 'Kahnwald' },
-  { id: 'nielsen', label: 'Nielsen' },
-  { id: 'doppler', label: 'Doppler' },
-  { id: 'tiedemann', label: 'Tiedemann' },
-  { id: 'outros', label: 'Outras pessoas' },
-];
-
-/** A text that changes as more is shown: the last entry whose `from` ≤ the episode wins. */
-type Staged = { from: number; text: string }[];
-
-export type Place = {
-  id: string;
-  name: string;
-  /** position on the illustrated map (viewBox 1000 × 620) */
-  x: number;
-  y: number;
-  icon: 'cave' | 'plant' | 'school' | 'police' | 'house' | 'hotel' | 'care' | 'clock';
-  /** what the place is in each era, and from when */
-  eras: Partial<Record<Era, Staged>>;
-};
-
-export type Version = {
-  era: Era;
-  from: number;
-  text: Staged;
-  places: string[];
-};
-
-export type Person = {
-  id: string;
-  name: string;
-  family: Family;
-  versions: Version[];
-};
 
 export const PLACES: Place[] = [
   {
@@ -213,13 +200,6 @@ export const PLACES: Place[] = [
     },
   },
 ];
-
-const v = (era: Era, from: number, text: string | Staged, places: string[] = []): Version => ({
-  era,
-  from,
-  text: typeof text === 'string' ? [{ from, text }] : text,
-  places,
-});
 
 export const PEOPLE: Person[] = [
   // ── Kahnwald ──
@@ -523,83 +503,6 @@ export const PEOPLE: Person[] = [
   },
 ];
 
-// ── what may be shown ─────────────────────────────────────────────────────────
-
-export function stagedText(text: Staged, ep: number): string | null {
-  let out: string | null = null;
-  for (const s of text) if (s.from <= ep) out = s.text;
-  return out;
-}
-
-export function erasUnlocked(ep: number): Era[] {
-  return ERAS.filter((e) => e.from <= ep).map((e) => e.id);
-}
-
-/** The places on the map for an era at episode `ep`, with what to say about each. */
-export function placesFor(era: Era, ep: number): (Place & { text: string })[] {
-  if (!erasUnlocked(ep).includes(era)) return [];
-  return PLACES.flatMap((p) => {
-    const text = p.eras[era] ? stagedText(p.eras[era], ep) : null;
-    return text ? [{ ...p, text }] : [];
-  });
-}
-
-export type ShownVersion = { person: Person; version: Version; text: string };
-
-/** The people of an era at episode `ep`. */
-export function peopleFor(era: Era, ep: number): ShownVersion[] {
-  if (!erasUnlocked(ep).includes(era)) return [];
-  return PEOPLE.flatMap((person) =>
-    person.versions.flatMap((version) => {
-      if (version.from > ep || version.era !== era) return [];
-      const text = stagedText(version.text, ep);
-      return text ? [{ person, version, text }] : [];
-    }),
-  );
-}
-
-/** Who is linked to a place in an era (only places shown in that era count). */
-export function peopleAt(placeId: string, era: Era, ep: number): ShownVersion[] {
-  const shownPlaces = new Set(placesFor(era, ep).map((p) => p.id));
-  if (!shownPlaces.has(placeId)) return [];
-  return peopleFor(era, ep).filter((s) => s.version.places.includes(placeId));
-}
-
-/** Places of a version that are on the map for its era right now. */
-export function placesOf(s: ShownVersion, era: Era, ep: number): string[] {
-  const shown = new Set(placesFor(era, ep).map((p) => p.id));
-  return s.version.places.filter((id) => shown.has(id));
-}
-
-export function clampEpisode(n: unknown): number {
-  const x = typeof n === 'number' ? n : Number(n);
-  return Number.isInteger(x) && x >= 1 && x <= EPISODE_COUNT ? x : 1;
-}
-
-// ── photos (2026-11-12): one slot per person per era, filled in from the dashboard ─────────
-
-export const GUIDE_ID = 'dark';
-
-/** "<person>:<era>", the key of a photo (the database CHECK takes exactly this shape). */
-export function slotOf(personId: string, era: Era): string {
-  return `${personId}:${era}`;
-}
-
-export type Slot = { slot: string; name: string; era: Era; family: Family; from: number };
-
-/** Every photo slot of the guide (all eras and episodes: the dashboard shows everything). */
-export function allSlots(): Slot[] {
-  return PEOPLE.flatMap((p) =>
-    p.versions.map((v) => ({
-      slot: slotOf(p.id, v.era),
-      name: p.name,
-      era: v.era,
-      family: p.family,
-      from: v.from,
-    })),
-  );
-}
-
 // ── spoilers (2026-11-12): the whole first season, behind a button ────────────────────────
 
 /**
@@ -636,3 +539,27 @@ export const SPOILERS: { title: string; text: string }[] = [
     text: 'Jonas é levado para o futuro: uma Winden destruída, em 2052.',
   },
 ];
+
+// ── what may be shown (the gates live in dark-core.ts, shared with the second season) ───────
+
+export const DARK_S1: DarkSeason = {
+  n: 1,
+  eras: ERAS,
+  episodes: EPISODES,
+  places: PLACES,
+  people: PEOPLE,
+  spoilers: SPOILERS,
+};
+
+const T = seasonTools(DARK_S1);
+export const erasUnlocked = T.erasUnlocked;
+export const placesFor = T.placesFor;
+export const peopleFor = T.peopleFor;
+export const peopleAt = T.peopleAt;
+export const placesOf = T.placesOf;
+export const clampEpisode = T.clampEpisode;
+
+/** Every photo slot of the first season (all eras and episodes: the dashboard shows everything). */
+export function allSlots(): Slot[] {
+  return seasonSlots(DARK_S1);
+}

@@ -58,6 +58,10 @@ describe('guide portraits', () => {
     const poster = await makeAsset('POSTER');
     expect((await put(mod, { slot: 'ninguem:2019', assetId: portrait.id })).res.status).toBe(422);
     expect((await put(mod, { slot: 'jonas:1953', assetId: portrait.id })).res.status).toBe(422);
+    // 2026-12-18: second-season slots exist too (Adam in 1921), but not years of no season
+    expect((await put(mod, { slot: 'adam:1921', assetId: portrait.id })).res.status).toBe(200);
+    expect((await put(mod, { slot: 'adam:2019', assetId: portrait.id })).res.status).toBe(422);
+    await put(mod, { slot: 'adam:1921', assetId: null });
     expect((await put(mod, { slot: 'jonas:2019', assetId: poster.id })).res.status).toBe(422);
     expect(
       (await put(mod, { slot: 'jonas:2019', assetId: '00000000-0000-7000-8000-000000000000' })).res

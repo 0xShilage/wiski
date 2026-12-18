@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { MediaDrop } from '@/components/admin/MediaDrop';
 import { ERAS, type Slot } from '@/lib/guides/dark-s1';
+import { ERAS_S2 } from '@/lib/guides/dark-s2';
 import type { Picture } from '@/lib/media';
 import { adminFetch } from '@/lib/passkey-client';
 
@@ -55,12 +56,17 @@ export function GuidePortraitsPanel({
           {toast.text}
         </p>
       ) : null}
-      {ERAS.map((era) => {
+      {[
+        ...ERAS.map((e) => ({ ...e, season: 1 })),
+        ...ERAS_S2.map((e) => ({ ...e, season: 2 })),
+      ].map((era) => {
         const list = slots.filter((s) => s.era === era.id);
+        if (!list.length) return null;
         return (
           <section key={era.id} className="wf-ops-card" aria-labelledby={`era-${era.id}`}>
             <h2 id={`era-${era.id}`}>
-              {era.id} <small className="wf-muted">· aparece a partir do episódio {era.from}</small>
+              {era.season}ª temporada · {era.id}{' '}
+              <small className="wf-muted">· aparece a partir do episódio {era.from}</small>
             </h2>
             <ul className="wf-portraits">
               {list.map((s) => (

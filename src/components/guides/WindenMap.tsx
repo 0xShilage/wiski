@@ -1,10 +1,11 @@
 'use client';
 import type { KeyboardEvent } from 'react';
-import type { Era, Place } from '@/lib/guides/dark-s1';
+import type { Era, Place } from '@/lib/guides/dark-core';
 
 /**
  * The illustrated map of Winden (2026-11-11): our own drawing, not to scale — forest, river,
- * town, the power plant's cooling towers (a building site in 1953) and the caves. Places are SVG
+ * town, the power plant's cooling towers (a building site in 1953 and 1954, nothing yet in 1921,
+ * cold and empty in 2053) and the caves. Places are SVG
  * buttons; their positions and every colour are attributes or classes (CSP: no inline styles).
  */
 
@@ -113,6 +114,20 @@ function Icon({ kind }: { kind: Place['icon'] }) {
           <path className="wf-wpin__hand" d="M0,0 V-5 M0,0 L4,2" />
         </>
       );
+    case 'church':
+      return (
+        <path
+          className="wf-wpin__icon"
+          d="M-1,-10 H1 V-7 H3 V-5 H1 V-3 L7,2 V9 H-7 V2 L-1,-3 V-5 H-3 V-7 H-1 Z"
+        />
+      );
+    case 'bunker':
+      return (
+        <path
+          className="wf-wpin__icon"
+          d="M-9,8 V0 C-9,-6 -4,-8 0,-8 C4,-8 9,-6 9,0 V8 H3 V2 H-3 V8 Z"
+        />
+      );
   }
 }
 
@@ -189,15 +204,21 @@ export function WindenMap({
         />
       ))}
 
-      {/* the power plant: cooling towers and steam, or the building site in 1953 */}
-      {era === '1953' ? (
+      {/* the power plant: cooling towers and steam; a building site in 1953 and 1954; nothing
+          in 1921; towers without steam, cold, in 2053 */}
+      {era === '1921' ? null : era === '1953' || era === '1954' ? (
         <g className="wf-winden__site" aria-hidden="true">
           <rect x="740" y="220" width="110" height="70" rx="3" className="wf-winden__dig" />
           <path d="M760,300 V170 H840 M820,170 V190" className="wf-winden__crane" />
           <path d="M748,296 h96" className="wf-winden__fence" />
         </g>
       ) : (
-        <g className="wf-winden__plant" aria-hidden="true">
+        <g
+          className={
+            era === '2053' ? 'wf-winden__plant wf-winden__plant--cold' : 'wf-winden__plant'
+          }
+          aria-hidden="true"
+        >
           <path
             className="wf-winden__tower"
             d="M728,300 C738,262 738,236 730,206 H770 C762,236 762,262 772,300 Z"
@@ -207,12 +228,16 @@ export function WindenMap({
             d="M832,300 C842,262 842,236 834,206 H874 C866,236 866,262 876,300 Z"
           />
           <rect className="wf-winden__building" x="770" y="262" width="62" height="38" rx="3" />
-          <g className="wf-winden__steam">
-            <circle cx="750" cy="190" r="16" />
-            <circle cx="764" cy="170" r="20" />
-            <circle cx="854" cy="190" r="16" />
-            <circle cx="868" cy="168" r="21" />
-          </g>
+          {era === '2053' ? (
+            <path d="M716,312 H888" className="wf-winden__fence" />
+          ) : (
+            <g className="wf-winden__steam">
+              <circle cx="750" cy="190" r="16" />
+              <circle cx="764" cy="170" r="20" />
+              <circle cx="854" cy="190" r="16" />
+              <circle cx="868" cy="168" r="21" />
+            </g>
+          )}
         </g>
       )}
 

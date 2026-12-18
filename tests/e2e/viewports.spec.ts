@@ -93,7 +93,7 @@ for (const [w, h] of [
 
     await page.goto('/filmes/a-noite-do-esquilo', { waitUntil: 'networkidle' });
     await noHorizontalScroll(page);
-    const panel = await box(page, '#patrocinar');
+    const panel = await box(page, '#contribuir');
     expect(panel.y + 120).toBeLessThan(h);
     await page.screenshot({ path: `test-results/viewports/detalhe-${w}x${h}.png` });
 

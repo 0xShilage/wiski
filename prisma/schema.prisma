@@ -425,7 +425,8 @@ enum CampaignStatus {
   WATCHED
 }
 
-/// Crowdfunding for one SERIES / FRANCHISE item. Opened by the STREAMER (goal + deadline, step-up).
+/// Crowdfunding for one SERIES / FRANCHISE item, opened by the STREAMER (goal + deadline, step-up),
+/// or for a MOVIE (2026-12-18), opened by its first contribution (goal = the movie's price, no opener).
 /// remainingCents = goal − raised − reserved ≥ 0 (CHECK); conditional decrement prevents overfunding.
 model Campaign {
   id             String         @id @default(uuid(7)) @db.Uuid
@@ -439,7 +440,7 @@ model Campaign {
   extensions     Int            @default(0)
   status         CampaignStatus @default(OPEN)
   openedAt       DateTime       @db.Timestamptz(3)
-  openedById     String         @db.Uuid
+  openedById     String?        @db.Uuid
   fundedAt       DateTime?      @db.Timestamptz(3)
   /// Phase 4: the live session a funded campaign starts in (series may run over several lives)
   sessionId      String?        @db.Uuid
@@ -449,7 +450,7 @@ model Campaign {
   updatedAt      DateTime       @updatedAt @db.Timestamptz(3)
 
   item     CatalogItem    @relation(fields: [itemId], references: [id], onDelete: Restrict)
-  openedBy User           @relation("CampaignOpener", fields: [openedById], references: [id], onDelete: Restrict)
+  openedBy User?          @relation("CampaignOpener", fields: [openedById], references: [id], onDelete: Restrict)
   session  StreamSession? @relation(fields: [sessionId], references: [id], onDelete: Restrict)
   orders   Order[]
   segments LiveSegment[]

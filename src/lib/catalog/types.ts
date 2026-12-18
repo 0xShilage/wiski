@@ -7,7 +7,8 @@ import type { TrailPart } from '../trail';
 export type PublicState = 'ACTIVE' | 'RESERVED' | 'SPONSORED' | 'FUNDED' | 'PAUSED' | 'WATCHED';
 
 export type PublicCampaign = {
-  id: string;
+  /** null: a movie nobody contributed to yet — its campaign opens with the first contribution */
+  id: string | null;
   goalCents: number;
   raisedCents: number;
   remainingCents: number;

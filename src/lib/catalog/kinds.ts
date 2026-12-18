@@ -48,3 +48,12 @@ export const PUBLIC_STATUSES = ['ACTIVE'] as const;
 export const QUEUE_STATUSES = ['SPONSORED', 'FUNDED'] as const;
 /** Every title on a board or in the queue ("Meta total" counts them all). */
 export const BOARD_STATUSES = ['ACTIVE', 'SPONSORED', 'FUNDED'] as const;
+
+/**
+ * What the catalog item becomes when its campaign reaches the goal: a series or franchise is
+ * FUNDED; a movie (crowdfunded since 2026-12-18) is SPONSORED, as when one person paid for it
+ * (the ci_status_kind check keeps FUNDED for campaigns of series and franchises).
+ */
+export function fundedItemStatus(kind: ItemKindCode): 'FUNDED' | 'SPONSORED' {
+  return kind === 'MOVIE' ? 'SPONSORED' : 'FUNDED';
+}

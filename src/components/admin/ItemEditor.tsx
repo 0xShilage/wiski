@@ -369,11 +369,13 @@ export function ItemEditor({
     typedGoalCents && Number.isInteger(typedGoalCents) && typedGoalCents > 0
       ? typedGoalCents
       : (money?.cents ?? null);
+  // a movie (crowdfunded since 2026-12-18): what its vaquinha has free, or its whole goal while
+  // nobody contributed yet (the "Já pago" opens it)
   const paidRoom = !item
     ? null
-    : kind === 'MOVIE'
-      ? status === 'ACTIVE' && !item.reserved
-        ? (item.priceCents ?? null)
+    : kind === 'MOVIE' && !item.campaign
+      ? status === 'ACTIVE' && !item.reserved && item.priceCents
+        ? Math.ceil(item.priceCents / 100) * 100
         : null
       : draftCampaign
         ? draftGoalCents
@@ -389,15 +391,14 @@ export function ItemEditor({
   async function registerPaid() {
     if (!item || !paid || paidRoom === null) return;
     const cents = reaisToCents(paid.amount);
-    const max = kind === 'MOVIE' ? 1_000_000 : paidRoom;
+    const max = paidRoom;
     if (cents === null || !Number.isInteger(cents) || cents < 1 || cents > max) {
       setErrors({ paidAmount: `Informe de R$ 0,01 até ${formatBRL(max)}.` });
       return;
     }
-    const what = kind === 'MOVIE' ? 'patrocínio do filme' : 'contribuição';
     const question = draftCampaign
       ? `Abrir a campanha de “${item.fields.title}” com meta de ${formatBRL(paidRoom)} e registrar ${formatBRL(cents)} como já pago? ${cents === paidRoom ? 'A meta fica batida e o título entra na fila.' : 'O título entra no ar com esse valor arrecadado.'}`
-      : `Registrar ${formatBRL(cents)} de ${what} “${item.fields.title}” como já pago? O título entra na fila.`;
+      : `Registrar ${formatBRL(cents)} de contribuição para “${item.fields.title}” como já pago? ${cents === paidRoom ? 'A meta fica batida e o título entra na fila.' : 'O valor entra na vaquinha.'}`;
     if (!window.confirm(question)) return;
     // a draft series/franchise: its campaign opens first (same goal and deadline as "Abrir campanha")
     const target = draftCampaign ? await openCampaign(false) : item;

@@ -284,12 +284,16 @@ export async function publicQueue(): Promise<FilaEntry[]> {
       take: 200,
     }),
     db().campaign.findMany({
-      where: { status: { in: ['FUNDED', 'SCHEDULED'] }, item: { status: 'FUNDED' } },
+      // a crowdfunded movie's campaign (2026-12-18) leaves the movie SPONSORED
+      where: {
+        status: { in: ['FUNDED', 'SCHEDULED'] },
+        item: { status: { in: ['FUNDED', 'SPONSORED'] } },
+      },
       select: {
         id: true,
         status: true,
         fundedAt: true,
-        session: { select: { startsAt: true, status: true } },
+        session: { select: { startsAt: true, status: true, nowItemId: true } },
         item: { select: filaItemSelect },
         segments: {
           where: { status: { in: ['SCHEDULED', 'PLAYING', 'DONE'] } },
@@ -326,7 +330,12 @@ export async function publicQueue(): Promise<FilaEntry[]> {
     });
   }
   for (const c of campaigns) {
-    const playing = c.segments.some((g) => g.status === 'PLAYING' && g.session.status === 'LIVE');
+    const playing =
+      c.segments.some((g) => g.status === 'PLAYING' && g.session.status === 'LIVE') ||
+      // a movie is booked whole: on screen when the live marks it "Agora assistindo"
+      (c.item.kind === 'MOVIE' &&
+        c.session?.status === 'LIVE' &&
+        c.session.nowItemId === c.item.id);
     const next = c.segments.find((g) => g.status === 'SCHEDULED');
     const done = c.segments.filter((g) => g.status === 'DONE');
     const when = next

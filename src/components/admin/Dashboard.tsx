@@ -186,7 +186,10 @@ export function Dashboard({
           {kind === 'MOVIE' ? (
             <>
               <li className="s-RESERVED">Reservado (Pix pendente)</li>
-              <li className="s-SPONSORED">Patrocinado</li>
+              <li className="s-SPONSORED">Meta atingida</li>
+              {states.has('PAUSED') ? (
+                <li className="s-RESERVED">Pausada (prazo encerrado)</li>
+              ) : null}
             </>
           ) : (
             <>

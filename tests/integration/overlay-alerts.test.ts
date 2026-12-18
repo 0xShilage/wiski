@@ -312,7 +312,7 @@ describe('"Já pago" and "Testar alerta"', () => {
       title: movie.title,
       sponsor: 'Tia Lu',
       amountCents: manual.totalCents,
-      contribution: false,
+      contribution: true, // a movie's "Já pago" is a contribution since 2026-12-18
     });
     expect(chat()).toHaveLength(1);
 

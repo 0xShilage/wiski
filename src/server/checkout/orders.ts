@@ -2,7 +2,8 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import type { CatalogItem, Order, Payment, Prisma, User } from '@/generated/prisma/client';
 import { audit } from '../audit/audit';
-import { campaignState } from '../catalog/campaigns';
+import { movieGoalCents } from '@/lib/catalog/pricing';
+import { campaignState, openMovieCampaignInTx } from '../catalog/campaigns';
 import { db } from '../db';
 import { PG, pgErrorCode } from '../db-errors';
 import { getEnv } from '../env';
@@ -96,6 +97,13 @@ function priceProblem(e: PriceError): HttpError {
 }
 
 export const CheckoutProblems = {
+  /** 2026-12-18: movies are crowdfunded — one person no longer pays a whole movie. */
+  movieCrowdfunded: () =>
+    new HttpError(
+      409,
+      'MOVIE_CROWDFUNDED',
+      'Os filmes agora são uma vaquinha: contribua com qualquer valor a partir de R$ 5 na página do filme.',
+    ),
   closed: (reason: keyof typeof CLOSED_COPY) =>
     new HttpError(503, 'SPONSORSHIPS_CLOSED', CLOSED_COPY[reason], { members: { reason } }),
   movieUnavailable: () =>
@@ -638,7 +646,12 @@ async function finish(
   return respond(buyer, prepared.order.id, body);
 }
 
-/** "Patrocine agora" — one sponsor pays the whole movie (11 §2.1). */
+/**
+ * "Patrocine agora" — one sponsor pays the whole movie (11 §2.1). Since 2026-12-18 movies are
+ * crowdfunded and POST /api/v1/sponsorships answers MOVIE_CROWDFUNDED: this stays for the Pix
+ * orders created before then (they settle, expire and refund through the same code) and for the
+ * tests that cover that code.
+ */
 export async function createMovieOrder(
   buyer: Buyer,
   input: MovieOrderInput,
@@ -774,10 +787,17 @@ export async function createMovieOrder(
   return finish(buyer, buyerKey, prepared, accessToken, now);
 }
 
-/** "Contribuir" — any whole-real amount ≥ R$ 5 towards a series/franchise campaign (11 §2.2). */
+/** Where a contribution goes: a campaign, or a movie (whose campaign it may open, 2026-12-18). */
+export type ContributionTarget = { campaignId: string } | { movieId: string };
+
+/**
+ * "Contribuir" — any whole-real amount ≥ R$ 5 towards a campaign (11 §2.2): a series or
+ * franchise campaign the streamer opened, or a movie's (movies are crowdfunded since 2026-12-18;
+ * the first contribution opens the movie's campaign in the same transaction as its order).
+ */
 export async function createContribution(
   buyer: Buyer,
-  campaignId: string,
+  target: ContributionTarget,
   input: ContributionInput,
   now = new Date(),
 ): Promise<NextResponse> {
@@ -788,25 +808,47 @@ export async function createContribution(
   if (again) return respond(buyer, again.orderId, again.body);
   await buyerRateLimit(buyerKey);
 
-  const campaign = await db().campaign.findUnique({
-    where: { id: campaignId },
-    include: { item: true },
-  });
-  if (!campaign || !['ACTIVE', 'FUNDED'].includes(campaign.item.status)) throw Problems.notFound();
-  const check = checkContribution(rs.config, input.amountCents, campaign.remainingCents);
+  const found =
+    'movieId' in target
+      ? await db().catalogItem.findUnique({
+          where: { id: target.movieId },
+          include: { campaign: true },
+        })
+      : await db()
+          .campaign.findUnique({ where: { id: target.campaignId }, include: { item: true } })
+          .then((c) => (c ? { ...c.item, campaign: c } : null));
+  if (!found || ('movieId' in target && found.kind !== 'MOVIE')) throw Problems.notFound();
+  const { campaign: existing, ...item } = found;
+  if (!['ACTIVE', 'FUNDED', 'SPONSORED'].includes(item.status)) throw Problems.notFound();
+  // a movie nobody contributed to yet: the campaign it would open (goal = its price)
+  const remaining =
+    existing?.remainingCents ?? movieGoalCents(item.runtimeMinutes, item.manualPriceCents);
+  const check = checkContribution(rs.config, input.amountCents, remaining);
   if (!check.ok && check.code === 'AMOUNT_INVALID') throw CheckoutProblems.amountInvalid();
-  if (campaignState(campaign, now) !== 'OPEN' || campaign.item.status !== 'ACTIVE') {
+  if (existing ? campaignState(existing, now) !== 'OPEN' : !movieAvailable(item, now)) {
     throw CheckoutProblems.campaignClosed();
   }
-  if (!check.ok) throw CheckoutProblems.aboveRemaining(campaign.remainingCents);
+  if (item.status !== 'ACTIVE') throw CheckoutProblems.campaignClosed();
+  if (!check.ok) throw CheckoutProblems.aboveRemaining(remaining);
   const accessToken = newAccessToken();
   const amount = check.amountCents;
 
   const prepared = await inTx(async (t) => {
     await lockIp(t, buyer.ipKey);
+    const campaign =
+      existing ??
+      (await openMovieCampaignInTx(
+        t,
+        item,
+        {
+          actor: buyer.user ? { id: buyer.user.id, role: buyer.user.role } : null,
+          requestId: buyer.requestId,
+        },
+        now,
+      ));
     const { order, payment } = await newOrderRows(t, {
       kind: 'CONTRIBUTION',
-      item: campaign.item,
+      item,
       buyer,
       contactEmail,
       buyerKey,

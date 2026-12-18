@@ -51,17 +51,13 @@ export function ManualPaymentForm({ onDone }: { onDone: (text: string, ok: boole
     if (!chosen) return;
     const cents = reaisToCents(amount);
     if (cents === null || !Number.isInteger(cents) || cents < 1 || cents > chosen.maxCents) {
-      setError(
-        chosen.kind === 'MOVIE'
-          ? 'Informe o valor recebido (ex.: 60 ou 59,90).'
-          : `Informe de R$ 0,01 até ${formatBRL(chosen.maxCents)} (o que falta na campanha).`,
-      );
+      setError(`Informe de R$ 0,01 até ${formatBRL(chosen.maxCents)} (o que falta na meta).`);
       return;
     }
-    const what = chosen.kind === 'MOVIE' ? 'patrocínio' : 'contribuição';
+    const fills = cents === chosen.maxCents;
     if (
       !window.confirm(
-        `Registrar ${formatBRL(cents)} de ${what} para “${chosen.title}” como já pago? O título entra na fila.`,
+        `Registrar ${formatBRL(cents)} de contribuição para “${chosen.title}” como já pago? ${fills ? 'A meta fica batida e o título entra na fila.' : 'O valor entra na campanha.'}`,
       )
     )
       return;
@@ -89,7 +85,12 @@ export function ManualPaymentForm({ onDone }: { onDone: (text: string, ok: boole
     setWall(false);
     setList(null);
     setOpen(false);
-    onDone(`Pagamento de “${chosen.title}” registrado: entrou na fila.`, true);
+    onDone(
+      cents === chosen.maxCents
+        ? `Pagamento de “${chosen.title}” registrado: entrou na fila.`
+        : `Pagamento de “${chosen.title}” registrado.`,
+      true,
+    );
   }
 
   if (!open) {
@@ -123,8 +124,9 @@ export function ManualPaymentForm({ onDone }: { onDone: (text: string, ok: boole
         Já pago
       </h2>
       <p className="full wf-muted m-0 text-sm">
-        Para quem pagou fora do site (Pix direto, combinado na live). O filme fica patrocinado ou o
-        valor entra na campanha, e o título vai para a fila. Nenhum e-mail ou alerta é enviado.
+        Para quem pagou fora do site (Pix direto, combinado na live). O valor entra na vaquinha do
+        filme ou na campanha; quando a meta fecha, o título vai para a fila. Nenhum e-mail ou alerta
+        é enviado.
       </p>
       <label className="wf-field full" htmlFor={`${id}-item`}>
         Título
@@ -142,7 +144,7 @@ export function ManualPaymentForm({ onDone }: { onDone: (text: string, ok: boole
                 <option key={c.itemId} value={c.itemId}>
                   {c.slot ? `${String(c.slot).padStart(2, '0')} · ` : ''}
                   {c.title}
-                  {c.kind === 'MOVIE' ? '' : ` (faltam ${formatBRL(c.maxCents)})`}
+                  {` (faltam ${formatBRL(c.maxCents)})`}
                 </option>
               ))}
             </optgroup>
@@ -151,7 +153,7 @@ export function ManualPaymentForm({ onDone }: { onDone: (text: string, ok: boole
       </label>
       {list && !list.length ? (
         <p className="full wf-muted m-0 text-sm">
-          Nenhum título livre: filmes já patrocinados e campanhas completas não aparecem aqui.
+          Nenhum título livre: títulos com a meta batida não aparecem aqui.
         </p>
       ) : null}
       <label className="wf-field" htmlFor={`${id}-amount`}>

@@ -36,6 +36,14 @@ export function movieListPriceCents(
   return manualPriceCents ?? moviePriceCents(runtimeMinutes);
 }
 
+/**
+ * A movie's campaign goal (2026-12-18, movies are crowdfunded): its price, rounded up to whole
+ * reais so that whole-real contributions can reach it exactly.
+ */
+export function movieGoalCents(runtimeMinutes: number, manualPriceCents: number | null): number {
+  return Math.ceil(movieListPriceCents(runtimeMinutes, manualPriceCents) / 100) * 100;
+}
+
 export function seriesGoalCents(seasonCount: number): number {
   if (!Number.isInteger(seasonCount) || seasonCount < 1) throw new RangeError('seasonCount');
   return SEASON_GOAL_CENTS * seasonCount;

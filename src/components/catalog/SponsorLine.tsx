@@ -1,39 +1,37 @@
 import { PontoInk } from '@/components/brand/generated';
 import { IconCheck } from '@/components/ui/icons';
 import type { PublicItem } from '@/lib/catalog/types';
-import {
-  formatBRL,
-  formatRuntime,
-  MOVIE_BASE_UP_TO_MIN,
-  MOVIE_PER_EXTRA_MIN_CENTS,
-} from '@/lib/catalog/pricing';
+import { formatBRL, MIN_CONTRIBUTION_CENTS } from '@/lib/catalog/pricing';
 import Link from 'next/link';
 
-type MovieState = Pick<
-  PublicItem,
-  'slug' | 'state' | 'priceCents' | 'runtimeMinutes' | 'sponsorName' | 'manualPrice'
->;
+type MovieState = Pick<PublicItem, 'slug' | 'state' | 'sponsorName' | 'campaign'>;
 
-/** "Patrocine agora" with its sold / reserved states (design §2, O8); the checkout form is on the detail page. */
+const MIN = formatBRL(MIN_CONTRIBUTION_CENTS).replace(',00', '');
+
+/**
+ * A movie's call to action (design §2, O8). Since 2026-12-18 movies are crowdfunded: "Contribuir"
+ * goes to the vaquinha on the detail page; a movie one sponsor paid before then stays
+ * "Patrocinado".
+ */
 export function SponsorCta({ item, className = '' }: { item: MovieState; className?: string }) {
   if (item.state === 'SPONSORED') {
     return (
       <span className={`wf-btn wf-btn--done ${className}`} aria-disabled="true">
-        Patrocinado <IconCheck />
+        {item.campaign ? 'Meta atingida' : 'Patrocinado'} <IconCheck />
       </span>
     );
   }
-  if (item.state === 'RESERVED') {
+  if (item.state === 'RESERVED' || item.state === 'PAUSED') {
     return (
       <span className={`wf-btn wf-btn--done ${className}`} aria-disabled="true">
-        Reservado
+        {item.state === 'RESERVED' ? 'Reservado' : 'Contribuições pausadas'}
       </span>
     );
   }
   return (
-    <Link href={`/filmes/${item.slug}#patrocinar`} className={`wf-btn wf-btn--neon ${className}`}>
+    <Link href={`/filmes/${item.slug}#contribuir`} className={`wf-btn wf-btn--neon ${className}`}>
       <PontoInk aria-hidden className="size-3" />
-      Patrocine agora
+      Contribuir
     </Link>
   );
 }
@@ -41,7 +39,11 @@ export function SponsorCta({ item, className = '' }: { item: MovieState; classNa
 export function priceLine(item: MovieState): { lead: string; amount: string | null; rest: string } {
   if (item.state === 'SPONSORED') {
     return {
-      lead: item.sponsorName ? `Patrocinado por ${item.sponsorName}` : 'Patrocinado',
+      lead: item.campaign
+        ? 'Meta atingida'
+        : item.sponsorName
+          ? `Patrocinado por ${item.sponsorName}`
+          : 'Patrocinado',
       amount: null,
       rest: ' · entra numa das próximas sessões da live',
     };
@@ -53,26 +55,31 @@ export function priceLine(item: MovieState): { lead: string; amount: string | nu
       rest: ' Se não for concluído em até 35 minutos, ele volta a ficar disponível.',
     };
   }
-  const extra = Math.max(0, item.runtimeMinutes - MOVIE_BASE_UP_TO_MIN);
-  if (item.manualPrice) {
+  const c = item.campaign;
+  if (!c) return { lead: '', amount: null, rest: '' };
+  if (item.state === 'PAUSED') {
     return {
-      lead: 'Patrocínio: ',
-      amount: formatBRL(item.priceCents ?? 0),
-      rest: ' · pago por uma pessoa',
+      lead: 'Vaquinha: ',
+      amount: formatBRL(c.raisedCents),
+      rest: ` de ${formatBRL(c.goalCents)} · prazo encerrado, aguardando prorrogação`,
     };
   }
-  return {
-    lead: 'Patrocínio: ',
-    amount: formatBRL(item.priceCents ?? 0),
-    rest:
-      extra === 0
-        ? ` · pago por uma pessoa · até ${formatRuntime(MOVIE_BASE_UP_TO_MIN)}`
-        : ` · pago por uma pessoa · inclui ${extra} min além de ${formatRuntime(MOVIE_BASE_UP_TO_MIN)} (${formatBRL(MOVIE_PER_EXTRA_MIN_CENTS)}/min)`,
-  };
+  return c.raisedCents > 0
+    ? {
+        lead: 'Vaquinha: ',
+        amount: formatBRL(c.raisedCents),
+        rest: ` de ${formatBRL(c.goalCents)} · qualquer valor a partir de ${MIN}`,
+      }
+    : {
+        lead: 'Vaquinha: meta de ',
+        amount: formatBRL(c.goalCents),
+        rest: ` · qualquer valor a partir de ${MIN}`,
+      };
 }
 
 export function PriceLine({ item, className }: { item: MovieState; className?: string }) {
   const p = priceLine(item);
+  if (!p.lead && !p.amount && !p.rest) return null;
   return (
     <p className={className}>
       {p.lead}

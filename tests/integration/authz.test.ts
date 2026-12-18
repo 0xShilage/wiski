@@ -175,6 +175,11 @@ export const MATRIX: Row[] = [
     body: SAMPLE_CONTRIBUTION,
     headers: { 'idempotency-key': NO_ID, 'x-turnstile-token': 'tok' },
   }),
+  R('/api/v1/movies/[id]/contributions', 'POST', 'public', {
+    params: { id: NO_ID },
+    body: SAMPLE_CONTRIBUTION,
+    headers: { 'idempotency-key': NO_ID, 'x-turnstile-token': 'tok' },
+  }),
   R('/api/v1/campaigns/[id]/events', 'GET', 'public', { params: { id: NO_ID } }),
   R('/api/v1/orders/[code]', 'GET', 'public', {
     params: { code: NO_CODE },

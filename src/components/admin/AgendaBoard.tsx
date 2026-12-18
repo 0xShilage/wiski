@@ -333,8 +333,10 @@ export function AgendaBoard({ initial }: { initial: Data; role: StaffRole }) {
 
   // ── "Mover para outra live" (2026-11-13) ──
   const open = (x: AgendaSession) => x.status === 'PLANNED' || x.status === 'LIVE';
+  /** A series or franchise campaign books parts; a crowdfunded movie (2026-12-18) goes whole. */
+  const inParts = (e: AgendaEntry) => e.kind === 'CAMPAIGN' && e.item?.kind !== 'MOVIE';
   const fits = (e: AgendaEntry, x: AgendaSession) =>
-    x.capacityMinutes - x.bookedMinutes >= (e.kind === 'CAMPAIGN' ? 0 : e.runtimeMinutes);
+    x.capacityMinutes - x.bookedMinutes >= (inParts(e) ? 0 : e.runtimeMinutes);
   /** Scheduled, not on screen, not watched, and there is another live to take it. */
   function movable(e: AgendaEntry, s: AgendaSession) {
     if (!open(s) || e.status !== 'SCHEDULED') return false;
@@ -1042,7 +1044,7 @@ export function AgendaBoard({ initial }: { initial: Data; role: StaffRole }) {
 
   function entryRow(e: AgendaEntry, s: AgendaSession | null, i = 0) {
     if (e.segment && s) return segmentRow(e, s, i);
-    if (!s && e.kind === 'CAMPAIGN') return campaignQueueRow(e);
+    if (!s && inParts(e)) return campaignQueueRow(e);
     const isNow = !!s && !!e.item && s.nowItemId === e.item.id && !s.playing?.segment;
     const done = e.status === 'COMPLETED' || e.status === 'WATCHED';
     return (
@@ -1055,8 +1057,14 @@ export function AgendaBoard({ initial }: { initial: Data; role: StaffRole }) {
         <div className="wf-ops-row__main">
           <span className="wf-ops-row__title">{titleOf(e)}</span>
           <span className="wf-muted text-xs">
-            {e.kind === 'CAMPAIGN' ? 'Campanha inteira' : formatRuntime(e.runtimeMinutes)}
-            {e.sponsor ? ` · ${e.sponsor}` : e.kind === 'ORDER' ? ' · Anônimo' : ''}
+            {inParts(e) ? 'Campanha inteira' : formatRuntime(e.runtimeMinutes)}
+            {e.sponsor
+              ? ` · ${e.sponsor}`
+              : e.kind === 'ORDER'
+                ? ' · Anônimo'
+                : e.kind === 'CAMPAIGN' && !inParts(e)
+                  ? ' · vaquinha · meta atingida'
+                  : ''}
             {e.publicCode ? ` · ${e.publicCode}` : ''}
           </span>
           {e.message ? <span className="text-xs">“{e.message}”</span> : null}

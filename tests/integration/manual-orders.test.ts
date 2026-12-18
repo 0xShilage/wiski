@@ -113,13 +113,18 @@ describe('manual movie price', () => {
 });
 
 describe('"Já pago"', () => {
-  it('movie: SPONSORED with a PAID manual order, no Payment, no MP call; candidates update', async () => {
+  it('movie (crowdfunded since 2026-12-18): a contribution that opens its campaign; the whole goal makes it SPONSORED', async () => {
     const movie = await liveMovie(100);
     const st = await as('STREAMER');
     const before = await hit(candidatesRoute, 'GET', '/api/v1/admin/orders/manual', { who: st });
     expect(before.json.candidates).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ itemId: movie.id, kind: 'MOVIE', defaultCents: 2000 }),
+        expect.objectContaining({
+          itemId: movie.id,
+          kind: 'MOVIE',
+          defaultCents: 2000,
+          maxCents: 2000,
+        }),
       ]),
     );
     const r = await register(st, {
@@ -142,7 +147,23 @@ describe('"Já pago"', () => {
       where: { itemId: movie.id },
       include: { payment: true },
     });
-    expect(o).toMatchObject({ source: 'MANUAL', ipKey: null, payment: null, kind: 'MOVIE' });
+    expect(o).toMatchObject({
+      source: 'MANUAL',
+      ipKey: null,
+      payment: null,
+      kind: 'CONTRIBUTION',
+      runtimeMinutes: null,
+    });
+    const c = await db().campaign.findUniqueOrThrow({ where: { itemId: movie.id } });
+    expect(c).toMatchObject({
+      goalCents: 2000,
+      raisedCents: 2000,
+      remainingCents: 0,
+      supporterCount: 1,
+      status: 'FUNDED',
+      openedById: expect.any(String), // the streamer who registered it
+    });
+    expect(o.campaignId).toBe(c.id);
     expect((await db().catalogItem.findUniqueOrThrow({ where: { id: movie.id } })).status).toBe(
       'SPONSORED',
     );
@@ -150,8 +171,16 @@ describe('"Já pago"', () => {
     const log = await db().auditLog.findFirstOrThrow({
       where: { action: 'order.manual', targetId: o.id },
     });
-    expect(log.metadata).toEqual({ kind: 'MOVIE', totalCents: 2000, named: true, message: true });
+    expect(log.metadata).toEqual({
+      kind: 'CONTRIBUTION',
+      totalCents: 2000,
+      named: true,
+      message: true,
+    });
     expect(JSON.stringify(log.metadata)).not.toContain('Tia Lu');
+    expect(await db().auditLog.count({ where: { action: 'campaign.open', targetId: c.id } })).toBe(
+      1,
+    );
 
     const after = await hit(candidatesRoute, 'GET', '/api/v1/admin/orders/manual', { who: st });
     expect((after.json.candidates as { itemId: string }[]).map((c) => c.itemId)).not.toContain(
@@ -160,8 +189,27 @@ describe('"Já pago"', () => {
     // a second registration of the same movie is refused
     const again = await register(st, { itemId: movie.id });
     expect([again.res.status, again.json.code]).toEqual([409, 'CANNOT_REGISTER']);
-    // and nobody can check out the sponsored movie
-    expect((await sponsor(movieBody(movie.id, legal))).res.status).toBe(409);
+  });
+
+  it('movie: part of the goal leaves its campaign open, listed with what is left', async () => {
+    const movie = await liveMovie(140); // R$ 30
+    const st = await as('STREAMER');
+    expect((await register(st, { itemId: movie.id, amountCents: 1_000 })).res.status).toBe(200);
+    expect(await db().campaign.findUniqueOrThrow({ where: { itemId: movie.id } })).toMatchObject({
+      status: 'OPEN',
+      goalCents: 3_000,
+      raisedCents: 1_000,
+      remainingCents: 2_000,
+    });
+    expect((await db().catalogItem.findUniqueOrThrow({ where: { id: movie.id } })).status).toBe(
+      'ACTIVE',
+    );
+    const list = await hit(candidatesRoute, 'GET', '/api/v1/admin/orders/manual', { who: st });
+    expect(
+      (list.json.candidates as { itemId: string; maxCents: number }[]).filter(
+        (c) => c.itemId === movie.id,
+      ),
+    ).toEqual([expect.objectContaining({ kind: 'MOVIE', defaultCents: 2_000, maxCents: 2_000 })]);
   });
 
   it('a double submit with the same key registers once', async () => {

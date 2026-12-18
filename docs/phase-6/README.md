@@ -1017,3 +1017,27 @@ Iara reported problems with Medo da Chuva, Fallout and Gatos de Rua: some were m
   - The map draws the plant as a building site in 1953 and 1954, leaves it out in 1921, and shows it cold and fenced, with no steam, in 2053.
   - New map icons: church and bunker.
 - **Photos:** Admin › Guia de Winden lists both seasons' slots ("1ª temporada · 2019", …, "2ª temporada · 1921"). Season 2 years never clash with season 1's, so slots stay "<person>:<era>" and the database CHECK is unchanged.
+
+## 73. Movies are crowdfunded (2026-12-18)
+
+- **What:** a movie is no longer paid for by one person. Like a series, it has a campaign ("Vaquinha do filme"), anyone chips in any whole-real amount from R$ 5, and the movie enters the Fila when the goal is hit (Iara's choices: "like series", queue jumps dropped for movies).
+- **The campaign opens with the first contribution**, not when the movie is published, so 50 movies don't all pause on the same day:
+  - goal = the movie's price at that moment (by runtime, or the manual price), rounded up to whole reais (`movieGoalCents`) so whole-real contributions can reach it exactly;
+  - deadline = 30 days from that contribution (`DEFAULT_CAMPAIGN_DAYS`);
+  - it is created in the same transaction as the contribution's order (`openMovieCampaignInTx`, `INSERT … ON CONFLICT DO NOTHING` on the unique `itemId`, so two first contributions at once share one row; only the one that made it audits `campaign.open`). A Pix that then fails to be created leaves the campaign open with nothing raised.
+  - `Campaign.openedById` is now nullable (migration `20261218130000_movie_campaigns`): a campaign opened by a viewer's contribution has no opener; a "Já pago" records the team member.
+  - Before that, the movie's page shows the campaign it would open (`id: null`, the goal, nothing raised, "Faltam 30 dias").
+- **Checkout:**
+  - New route `POST /api/v1/movies/[id]/contributions` (same rules as a campaign contribution: guests, Turnstile, `Idempotency-Key`, never above what is left). `createContribution` takes `{ campaignId } | { movieId }`.
+  - `POST /api/v1/sponsorships` answers **409 `MOVIE_CROWDFUNDED`**. `createMovieOrder` stays for Pix orders created before the change (they still settle, expire and refund the same way) and for the tests; the quote route stays too. The single-payment form (`MovieCheckout`) and its wide layout are gone.
+  - A movie with a single-payment Pix still pending takes no contribution until it expires (`CAMPAIGN_CLOSED`).
+  - Vouchers and queue jumps only ever applied to movie orders, so they no longer apply to anything new.
+- **Goal hit:** the campaign becomes `FUNDED` and the movie `SPONSORED` (the `ci_status_kind` check keeps `FUNDED` for series and franchises; `fundedItemStatus(kind)` in `src/lib/catalog/kinds.ts`). Every place that funds a campaign (payment approval, "Já pago", accepting a NEEDS_ATTENTION order, lowering the goal) uses it, and every place that un-funds one (refund, undoing a "Já pago") reverts `FUNDED` or `SPONSORED` to `ACTIVE`.
+- **Deadline:** a passed deadline pauses it ("Contribuições pausadas"); Iara extends it or lowers the goal in the movie's editor, as for a series.
+- **"Já pago" for a movie** is a contribution now: up to what is left of the goal (the whole goal while nobody contributed, and it opens the campaign). Only the whole goal puts the movie in the Fila.
+- **Fila and Agenda:**
+  - A funded movie is a `CAMPAIGN` entry in the Fila, ordered by `fundedAt` (no tier).
+  - It is booked whole ("Agendar", like a paid movie), not in parts: its runtime counts on the session (`campaignMinutes`, `bookedOn` includes `SCHEDULED`/`WATCHED` movie campaigns), with the same capacity guard; "Tirar da sessão", "Mover para outra live", "Agora assistindo" and "Concluído" work as for a paid movie.
+  - `completeInTx`/`uncompleteInTx` take the campaign branch for a movie with a campaign; "Desmarcar assistido" puts it back as `SPONSORED`, with its campaign `FUNDED`, and gives the live its minutes back.
+  - The public Fila, the title page's queue card, the progress block and "Meta total" count crowdfunded movies.
+- **UI copy:** the movie button is "Contribuir" (→ `#contribuir`); the hero line reads "Vaquinha: meta de R$ 20,00 · qualquer valor a partir de R$ 5", then "R$ 12,00 de R$ 20,00 · …"; a funded movie shows "Meta atingida". Movies one sponsor paid before keep "Patrocinado por …". The quick-amount buttons are 44 px tall on phones.

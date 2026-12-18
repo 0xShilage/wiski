@@ -38,26 +38,26 @@ test('hero: the arrows do not move between slides', async ({ page }) => {
   expect(Math.max(...ys) - Math.min(...ys), ys.join(',')).toBeLessThanOrEqual(2);
 });
 
-test('sponsor: "Gerar Pix" says what is missing instead of staying grey', async ({ page }) => {
+test('vaquinha: "Gerar Pix" says what is missing instead of staying grey', async ({ page }) => {
   await page.goto(MOVIE);
-  const pix = page.locator('#patrocinar button[type="submit"]');
+  const pix = page.locator('#contribuir button[type="submit"]');
   await expect(pix).toBeEnabled();
   await pix.click();
   // a guest: the e-mail first, and the terms
-  const email = page.locator('#patrocinar input[name="email"]');
+  const email = page.locator('#contribuir input[name="email"]');
   await expect(email).toBeFocused();
   await expect(email).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.locator('#patrocinar')).toContainText('Informe o e-mail que recebe o link');
-  await expect(page.locator('#patrocinar')).toContainText('marque que leu e aceita os termos');
+  await expect(page.locator('#contribuir')).toContainText('Informe o e-mail que recebe o link');
+  await expect(page.locator('#contribuir')).toContainText('marque que leu e aceita os termos');
   await expect(email).toHaveAttribute('spellcheck', 'false');
 
   await email.fill('pessoa@example.com');
-  await expect(page.locator('#patrocinar')).not.toContainText('Informe o e-mail que recebe o link');
+  await expect(page.locator('#contribuir')).not.toContainText('Informe o e-mail que recebe o link');
   await pix.click();
-  const legal = page.locator('#patrocinar input[name="legal"]');
+  const legal = page.locator('#contribuir input[name="legal"]');
   await expect(legal).toBeFocused();
   await legal.check();
-  await expect(page.locator('#patrocinar')).not.toContainText('marque que leu e aceita os termos');
+  await expect(page.locator('#contribuir')).not.toContainText('marque que leu e aceita os termos');
   await expect(legal).not.toHaveAttribute('aria-invalid', 'true');
 });
 
@@ -88,7 +88,7 @@ test('touch: 44 px targets on a phone, no hover lift after a tap', async ({ page
   await expect(cta).toHaveCSS('transform', 'none');
 
   await page.goto(MOVIE);
-  await atLeast44('#patrocinar .wf-co__row .wf-btn');
+  await atLeast44('#contribuir .wf-chip-btn');
   await page.goto('/assistidos');
   await atLeast44('.wf-seen__filter a');
 });
@@ -127,7 +127,7 @@ test('look: no caps labels or glow on headings; drawn icons', async ({ page }) =
 
 test('checkout: name and message folded behind one link; the payment line', async ({ page }) => {
   await page.goto(MOVIE);
-  const panel = page.locator('#patrocinar');
+  const panel = page.locator('#contribuir');
   await expect(panel.locator('.wf-co__trust')).toHaveText('Pagamento via Pix pelo Mercado Pago');
   await expect(panel.locator('.wf-co__trust svg')).toHaveCount(1);
   await expect(panel.locator('input[name="nickname"]')).toHaveCount(0);
@@ -159,7 +159,7 @@ test('the payment panel stays lavender: no Christmas glow, no poster accent', as
     await expect(page.locator('html')).toHaveAttribute('data-season', 'natal');
     // the seed movie has a poster palette, so the page itself is accented
     await expect(page.locator('.wf-detail')).toHaveAttribute('data-accented', 'true');
-    const panel = page.locator('#patrocinar');
+    const panel = page.locator('#contribuir');
     await expect(panel).toHaveCSS('border-top-color', 'rgba(169, 157, 224, 0.35)');
     const pix = panel.locator('button[type="submit"]');
     // polled: the glow eases in (box-shadow transition)
@@ -167,11 +167,6 @@ test('the payment panel stays lavender: no Christmas glow, no poster accent', as
       .poll(() => pix.evaluate((el) => getComputedStyle(el).boxShadow))
       .toContain('rgba(169, 157, 224');
     expect(await pix.evaluate((el) => getComputedStyle(el).boxShadow)).not.toContain(
-      'rgba(255, 120, 135',
-    );
-    // the chosen tier's glow too
-    const tier = panel.locator('.wf-tier:has(input:checked)');
-    expect(await tier.evaluate((el) => getComputedStyle(el).boxShadow)).not.toContain(
       'rgba(255, 120, 135',
     );
     await page.waitForTimeout(800); // after the page's fade-in

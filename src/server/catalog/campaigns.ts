@@ -1,7 +1,12 @@
 import 'server-only';
-import { isEpisodic } from '@/lib/catalog/kinds';
-import type { Campaign, CatalogItem } from '@/generated/prisma/client';
-import { DEFAULT_CAMPAIGN_DAYS, franchiseGoalCents, seriesGoalCents } from '@/lib/catalog/pricing';
+import { fundedItemStatus, isEpisodic } from '@/lib/catalog/kinds';
+import type { Campaign, CatalogItem, Prisma } from '@/generated/prisma/client';
+import {
+  DEFAULT_CAMPAIGN_DAYS,
+  franchiseGoalCents,
+  movieGoalCents,
+  seriesGoalCents,
+} from '@/lib/catalog/pricing';
 import { audit } from '../audit/audit';
 import { db } from '../db';
 import { HttpError, Problems } from '../http/problem';
@@ -11,14 +16,20 @@ import { type Actor, CatalogProblems, catalogTx, goLiveInTx, refreshTotalAfter }
  * Crowdfunding campaigns for series and franchises (11 §2.2). A moderator prepares the item;
  * the STREAMER opens it (goal + deadline), extends deadlines and lowers goals — money actions
  * that need the Google step-up on top of the passkey (route options). Contributions are the
- * Phase 2 checkout (src/server/checkout); the money columns carry their CHECKs.
+ * Phase 2 checkout (src/server/checkout); the money columns carry their CHECKs. Movies are
+ * crowdfunded too since 2026-12-18: their campaign opens with the first contribution
+ * (`createContribution`), and extending or lowering it here works the same.
  */
 type Ctx = { actor: Actor; requestId: string | null };
 const DAY = 86_400_000;
 
 export const CampaignProblems = {
   notCampaign: () =>
-    new HttpError(409, 'NOT_A_CAMPAIGN', 'Só séries e franquias têm campanha de contribuições.'),
+    new HttpError(
+      409,
+      'NOT_A_CAMPAIGN',
+      'A campanha de um filme abre sozinha, com a primeira contribuição.',
+    ),
   goalTooLow: (minCents: number) =>
     new HttpError(
       409,
@@ -113,6 +124,52 @@ export async function openCampaign(
   );
 }
 
+/**
+ * A movie's campaign (2026-12-18, movies are crowdfunded): opened by its first contribution —
+ * on the site or a "Já pago" — inside that contribution's transaction, so a campaign never
+ * exists without the money that opened it. Goal = the movie's price at that moment (whole
+ * reais), deadline = the usual 30 days from then. Two first contributions at once both land on
+ * the same row (ON CONFLICT DO NOTHING on the unique itemId); only the one that made it audits.
+ */
+export async function openMovieCampaignInTx(
+  t: Prisma.TransactionClient,
+  item: Pick<CatalogItem, 'id' | 'kind' | 'runtimeMinutes' | 'manualPriceCents'>,
+  opener: { actor: Actor | null; requestId: string | null },
+  now: Date,
+): Promise<Campaign> {
+  if (item.kind !== 'MOVIE') throw CampaignProblems.notCampaign();
+  const goalCents = movieGoalCents(item.runtimeMinutes, item.manualPriceCents);
+  const deadlineAt = new Date(now.getTime() + DEFAULT_CAMPAIGN_DAYS * DAY);
+  const made = await t.campaign.createMany({
+    data: [
+      {
+        itemId: item.id,
+        goalCents,
+        remainingCents: goalCents,
+        deadlineAt,
+        openedAt: now,
+        openedById: opener.actor?.id ?? null,
+      },
+    ],
+    skipDuplicates: true,
+  });
+  const campaign = await t.campaign.findUniqueOrThrow({ where: { itemId: item.id } });
+  if (made.count === 1) {
+    await audit(
+      {
+        action: 'campaign.open',
+        actor: opener.actor,
+        requestId: opener.requestId,
+        targetType: 'Campaign',
+        targetId: campaign.id,
+        metadata: { goalCents, formulaGoalCents: goalCents, deadlineAt: deadlineAt.toISOString() },
+      },
+      t,
+    );
+  }
+  return campaign;
+}
+
 async function campaignOf(itemId: string) {
   const c = await db().campaign.findUnique({ where: { itemId }, include: { item: true } });
   if (!c) throw Problems.notFound();
@@ -184,7 +241,10 @@ export async function lowerGoal(ctx: Ctx, itemId: string, goalCents: number, now
       });
       if (res.count !== 1) throw CatalogProblems.versionConflict(c.version);
       if (funded) {
-        await t.catalogItem.update({ where: { id: itemId }, data: { status: 'FUNDED' } });
+        await t.catalogItem.update({
+          where: { id: itemId },
+          data: { status: fundedItemStatus(c.item.kind) },
+        });
       }
       await audit(
         {

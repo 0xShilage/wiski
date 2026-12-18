@@ -558,3 +558,20 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
   - Cancelling a stale live sends booked orders back to the Fila and takes the COMPLETED order and its WatchEvent off the live.
 - e2e (`agenda-move.spec.ts`): a planned live from 23 days ago shows in the agenda with the note; "Cancelar sessão" removes it. The screenshot was checked.
 - `live`, `agenda-batch` and `session` integration suites pass. Full vitest: 2108 passed.
+
+## Addendum — Aniversários (2026-12-18)
+
+- Unit (`birthdays.test.ts`):
+  - real dates, 29 February included;
+  - days until the next one counted in São Paulo time (also at 23:30, when UTC is already the next day);
+  - 29 February on the 28th in other years;
+  - Portuguese labels.
+- Integration (`birthdays.test.ts`, 8 tests):
+  - set, change and remove, with audit rows;
+  - 30 February, month 13 and a `year` field are refused (422); an unknown username gives 404;
+  - viewers get 404;
+  - the public list is ordered from today in São Paulo and leaves out suspended accounts;
+  - the database CHECK refuses impossible dates;
+  - the LGPD export includes the birthday, and it goes with the account.
+- The authz matrix includes `GET`/`PUT /api/v1/admin/birthdays` (moderator), and the nav lists in the unit and e2e tests include "Aniversários".
+- e2e (`birthdays.spec.ts`): a moderator marks two birthdays (today and in 10 days). An impossible date is caught before sending. The public page shows today's under "Hoje" and the other with its date, on desktop and on a 360 px phone with no sideways scroll. Screenshots checked.

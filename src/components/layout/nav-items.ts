@@ -115,6 +115,13 @@ export const NAV_ITEMS = [
     match: (p: string) => p.startsWith('/apoiadores'),
   },
   {
+    href: '/aniversarios',
+    desktop: 'more',
+    label: 'Aniversários',
+    mobile: 'more',
+    match: (p: string) => p.startsWith('/aniversarios'),
+  },
+  {
     href: '/links',
     desktop: 'more',
     label: 'Links',

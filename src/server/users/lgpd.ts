@@ -45,6 +45,7 @@ export async function exportMyData(user: User, requestId: string | null) {
     bingoCards,
     bingoWins,
     oscarGuesses,
+    birthday,
   ] = await Promise.all([
     db().session.findMany({
       where: { userId: user.id },
@@ -133,6 +134,10 @@ export async function exportMyData(user: User, requestId: string | null) {
       select: { edition: true, category: true, nomineeId: true, createdAt: true, updatedAt: true },
       orderBy: [{ edition: 'desc' }, { category: 'asc' }],
     }),
+    db().birthday.findUnique({
+      where: { userId: user.id },
+      select: { month: true, day: true, updatedAt: true },
+    }),
   ]);
   await audit({
     action: 'user.export',
@@ -176,6 +181,7 @@ export async function exportMyData(user: User, requestId: string | null) {
       wins: bingoWins.map((w) => ({ ...w, day: w.day.toISOString().slice(0, 10) })),
     },
     oscarGuesses,
+    birthday,
     // never the secret or the codes — only whether it is on
     authenticatorApp: {
       enabledAt: user.totpEnabledAt?.toISOString() ?? null,

@@ -5,6 +5,7 @@ import { useId, useRef } from 'react';
 import {
   IconBingo,
   IconBulb,
+  IconCake,
   IconCalendar,
   IconEye,
   IconFilm,
@@ -43,6 +44,7 @@ const ICON: Record<
   '/roleta': IconWheel,
   '/bingo': IconBingo,
   '/emblemas': IconMedal,
+  '/aniversarios': IconCake,
   '/links': IconLink,
   '/perfil': IconUser,
 };

@@ -13,6 +13,7 @@ export type OpsSection =
   | 'assistidos'
   | 'estreias'
   | 'oscar'
+  | 'aniversarios'
   | 'jogos'
   | 'analise'
   | 'overlays'
@@ -48,6 +49,7 @@ const OPS: { id: OpsSection; label: string; badge?: (c: OpsCounts) => number }[]
   { id: 'assistidos', label: 'Assistidos' },
   { id: 'estreias', label: 'Estreias' },
   { id: 'oscar', label: 'Oscar' },
+  { id: 'aniversarios', label: 'Aniversários' },
   { id: 'jogos', label: 'Jogos' },
 ];
 const CHANNEL: { id: OpsSection; label: string; badge?: (c: OpsCounts) => number }[] = [

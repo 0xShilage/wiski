@@ -986,3 +986,19 @@ Iara reported problems with Medo da Chuva, Fallout and Gatos de Rua: some were m
   - Cancelling a live now also takes off it any watch history recorded on it: orders already COMPLETED, campaigns WATCHED, WatchEvents. Each title keeps its watch date, on no live.
 - **Fila:** a funded series or franchise with episodes already watched gets "Já terminou? Marcar o fim". Before, a last part marked with plain "Concluído" (not "Concluído · fim da série") left it in the Fila with no way out there. That is the first Fallout: season 1 watched through E8 on 13 Dec, campaign still FUNDED.
 - **Gatos de Rua** was consistent when checked: marked watched on 15 Dec at 01:26, campaign WATCHED, nothing left in the Fila.
+
+## 71. Aniversários (2026-12-18)
+
+- **What:** Iara's team marks viewers' birthdays, and the community sees the next ones.
+- **Data:** only the day and the month, never the year. They are set and removed only by the team; people can't set their own (Iara's choice).
+- **Admin › Aniversários** (`/admin/aniversarios`, moderators and up):
+  - The team types `@nome`, the day and the month to set or replace a birthday ("Salvar aniversário"), and can take one off ("Tirar").
+  - The list shows everyone with a birthday, next first: "hoje", "amanhã", "em n dias". Suspended accounts are marked as not shown.
+  - API: `GET`/`PUT /api/v1/admin/birthdays`. `PUT {username, date: {month, day}}` sets; `date: null` removes.
+  - Audited as `birthday.set {changed}` and `birthday.remove`, targeting the user.
+  - A day that doesn't exist is refused (422; 29 February is fine), and so is an unknown username (404 `USER_NOT_FOUND`).
+- **Public tab "Aniversários"** (`/aniversarios`, in "Mais" on desktop and phone, cake icon):
+  - Today's birthdays come first, larger, under "Hoje". The rest follow month by month from now for a year: avatar, @nome with its badge, the date, and "amanhã" when it's tomorrow.
+  - Only active accounts with a username are listed.
+  - "Today" is in São Paulo time. 29 February counts on the 28th in years without it.
+- **Data model:** table `Birthday` (`userId` PK, `month`, `day`), with a reviewed CHECK in `20261218120100_birthdays_constraints` that allows only real dates and has no year column. It is in the LGPD export and goes with the account.

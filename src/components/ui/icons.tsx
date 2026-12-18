@@ -150,6 +150,14 @@ export const IconSparkle = ({ className }: P) => (
     <path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z" />
   </svg>
 );
+/** Aniversários (2026-12-18): a layered cake with one candle */
+export const IconCake = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M12 3.5c.9.8 1.3 1.6 1.3 2.3a1.3 1.3 0 0 1-2.6 0c0-.7.4-1.5 1.3-2.3zM12 8.5v2.5" />
+    <path d="M5 11h14v4H5zM4 15h16v5H4z" />
+    <path d="M5 13c1.2 1 2.3 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0" />
+  </svg>
+);
 export const IconTrophy = ({ className }: P) => (
   <svg {...base} className={className}>
     <path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4" />

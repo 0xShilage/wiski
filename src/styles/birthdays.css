@@ -1,0 +1,124 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Aniversários (2026-12-18): the public list of the community's next birthdays (today's first,
+   then month by month) and Admin › Aniversários.
+   ───────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .wf-bday {
+    max-width: calc(760px + 2 * var(--pad));
+    padding-bottom: 64px;
+  }
+  .wf-bday__today,
+  .wf-bday__month {
+    margin-top: 28px;
+  }
+  .wf-bday .wf-h2 {
+    margin: 0;
+  }
+  .wf-bday__month-title::first-letter {
+    text-transform: uppercase;
+  }
+  .wf-bday__list {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .wf-bday__person {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 14px;
+    border: 1px solid var(--line, rgb(255 255 255 / 0.1));
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.03);
+  }
+  .wf-bday__person.is-today {
+    padding: 12px 16px;
+    border-color: rgb(185 169 230 / 0.55);
+    background: rgb(185 169 230 / 0.1);
+  }
+  .wf-bday__name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: inherit;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .wf-bday__name:focus-visible {
+    outline: 2px solid var(--color-lavender);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wf-bday__name:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+  .wf-bday__date {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .wf-bday__person.is-today .wf-bday__date {
+    font-weight: 700;
+    color: var(--color-lavender);
+  }
+  /* phones: the date goes under the name, so a 20-letter name fits */
+  @media (max-width: 560px) {
+    .wf-bday__person {
+      grid-template-columns: auto minmax(0, 1fr);
+      row-gap: 2px;
+    }
+    .wf-bday__person > :first-child {
+      grid-row: span 2;
+    }
+    .wf-bday__date {
+      font-size: 13px;
+    }
+  }
+
+  /* Admin */
+  .wf-bday-admin__row {
+    display: grid;
+    grid-template-columns: minmax(10rem, 1fr) 6rem minmax(9rem, 12rem) auto;
+    align-items: end;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .wf-bday-admin__row .wf-btn {
+    min-height: 44px;
+  }
+  @media (max-width: 760px) {
+    .wf-bday-admin__row {
+      grid-template-columns: 1fr 1fr;
+    }
+    .wf-bday-admin__row .wf-field:first-child,
+    .wf-bday-admin__row .wf-btn {
+      grid-column: 1 / -1;
+    }
+  }
+  .wf-bday-admin__list {
+    display: grid;
+    gap: 6px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .wf-bday-admin__list li {
+    display: grid;
+    grid-template-columns: 32px minmax(8rem, 12rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .wf-bday-admin__name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

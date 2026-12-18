@@ -106,6 +106,7 @@ model User {
   bingoCards         BingoCard[]
   bingoWins          BingoWin[]
   oscarGuesses       OscarGuess[]
+  birthday           Birthday?
   bingoCalls         BingoCall[]         @relation("BingoCaller")
   bingoItemEdits     BingoItem[]         @relation("BingoItemEditor")
 
@@ -1474,4 +1475,18 @@ model OscarGuess {
   @@id([edition, userId, category])
   @@index([edition, category, nomineeId])
   @@index([userId])
+}
+
+/// A viewer's birthday, day and month only (2026-12-18, docs/phase-6/README.md §71): set and
+/// removed by the team in Admin › Aniversários; the public "Aniversários" tab lists the next ones.
+/// The year is never stored.
+model Birthday {
+  userId    String   @id @db.Uuid
+  month     Int
+  day       Int
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([month, day])
 }

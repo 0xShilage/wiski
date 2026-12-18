@@ -396,6 +396,8 @@ export const AUDIT_ACTIONS = {
       winners: z.number().int().min(0).max(40),
     })
     .strict(),
+  'birthday.set': z.object({ changed: z.boolean() }).strict(),
+  'birthday.remove': z.object({}).strict(),
   'popup.update': z
     .object({ active: z.boolean(), renewed: z.boolean(), image: z.boolean() })
     .strict(),

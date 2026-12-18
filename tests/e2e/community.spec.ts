@@ -272,6 +272,7 @@ test('phone: the bar has five tabs + "Mais", which opens Animes, Jogos, Fila, Os
     'Bingo',
     'Emblemas',
     'Apoiadores',
+    'Aniversários',
     'Links',
   ]);
   await page.keyboard.press('Escape');
@@ -305,6 +306,7 @@ test('desktop: "Mais" opens a full-height drawer from the right that fades in, w
     'Bingo',
     'Emblemas',
     'Apoiadores',
+    'Aniversários',
     'Links',
   ]);
   await expect(page.getByRole('list', { name: 'Informações' }).getByRole('link')).toHaveText([

@@ -556,6 +556,10 @@ export const MATRIX: Row[] = [
   }),
   R('/api/v1/admin/roleta/open', 'PUT', 'moderator', { body: { open: true } }),
   R('/api/v1/oscar/guesses', 'PUT', 'user', { body: { category: 'filme', nomineeId: null } }),
+  R('/api/v1/admin/birthdays', 'GET', 'moderator'),
+  R('/api/v1/admin/birthdays', 'PUT', 'moderator', {
+    body: { username: 'ninguem_aqui', date: { month: 2, day: 30 } },
+  }),
   R('/api/v1/bingo', 'GET', 'user'),
   R('/api/v1/bingo/card', 'POST', 'user', { body: {} }),
   R('/api/v1/bingo/events', 'GET', 'public'),

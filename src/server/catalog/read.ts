@@ -3,7 +3,12 @@ import type { Prisma } from '@/generated/prisma/client';
 import type { ItemKind } from '@/generated/prisma/enums';
 import type { PublicItem, PublicState } from '@/lib/catalog/types';
 import { LIVE_STATUSES, PUBLIC_STATUSES, QUEUE_STATUSES } from '@/lib/catalog/kinds';
-import { moviePriceCents, movieListPriceCents } from '@/lib/catalog/pricing';
+import {
+  DEFAULT_CAMPAIGN_DAYS,
+  movieGoalCents,
+  moviePriceCents,
+  movieListPriceCents,
+} from '@/lib/catalog/pricing';
 import { pictureFrom, type Picture } from '@/lib/media';
 import { ensureAccent } from '../media/accent';
 import { ensurePalette } from '../media/palette';
@@ -65,6 +70,24 @@ function sponsorName(row: PublicRow): string | null {
 /** How long a title counts as new after it goes live (2026-12-12): the "Novo" tag. */
 export const NEW_FOR_MS = 7 * 24 * 60 * 60 * 1000;
 
+/**
+ * A live movie nobody contributed to yet (2026-12-18, movies are crowdfunded): the campaign its
+ * first contribution opens — goal = its price, nothing raised, 30 days from that moment.
+ */
+function movieCampaignToBe(row: PublicRow, now: Date): PublicItem['campaign'] {
+  const goalCents = movieGoalCents(row.runtimeMinutes, row.manualPriceCents);
+  return {
+    id: null,
+    goalCents,
+    raisedCents: 0,
+    remainingCents: goalCents,
+    supporterCount: 0,
+    deadlineAt: new Date(now.getTime() + DEFAULT_CAMPAIGN_DAYS * 86_400_000).toISOString(),
+    extensions: 0,
+    state: 'OPEN',
+  };
+}
+
 function toPublic(row: PublicRow, now: Date): PublicItem {
   const campaign = row.campaign
     ? {
@@ -77,7 +100,9 @@ function toPublic(row: PublicRow, now: Date): PublicItem {
         extensions: row.campaign.extensions,
         state: campaignState(row.campaign, now),
       }
-    : null;
+    : row.kind === 'MOVIE' && row.status === 'ACTIVE'
+      ? movieCampaignToBe(row, now)
+      : null;
   let state: PublicState =
     row.status === 'SPONSORED'
       ? 'SPONSORED'

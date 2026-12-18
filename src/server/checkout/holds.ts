@@ -1,5 +1,6 @@
 import 'server-only';
 import type { Order, Prisma } from '@/generated/prisma/client';
+import { fundedItemStatus } from '@/lib/catalog/kinds';
 import { logger } from '../log';
 
 type Tx = Prisma.TransactionClient;
@@ -76,15 +77,19 @@ export async function confirmHolds(t: Tx, o: HoldOrder, now: Date): Promise<Conf
       },
     });
     if (res.count !== 1) return { ok: false, reason: 'hold-lost' };
-    const c = await t.campaign.findUniqueOrThrow({ where: { id: o.campaignId } });
+    const c = await t.campaign.findUniqueOrThrow({
+      where: { id: o.campaignId },
+      include: { item: { select: { kind: true } } },
+    });
     if (c.raisedCents === c.goalCents && c.reservedCents === 0 && c.status === 'OPEN') {
       await t.campaign.update({
         where: { id: c.id },
         data: { status: 'FUNDED', fundedAt: now, version: { increment: 1 } },
       });
+      // a movie's campaign (2026-12-18) makes it SPONSORED; it enters the Fila by fundedAt
       await t.catalogItem.updateMany({
         where: { id: c.itemId, status: 'ACTIVE' },
-        data: { status: 'FUNDED' },
+        data: { status: fundedItemStatus(c.item.kind) },
       });
       funded = true;
     }

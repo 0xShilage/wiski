@@ -24,11 +24,12 @@ const QUICK = [500, 1000, 2000, 5000];
  * (the server enforces it; the form caps and explains). No perks, vouchers or queue jump.
  */
 export function ContributionForm({
-  campaignId,
+  to,
   remainingCents,
   props,
 }: {
-  campaignId: string;
+  /** a campaign, or a movie (2026-12-18: its first contribution opens its campaign) */
+  to: { campaignId: string } | { movieId: string };
   remainingCents: number;
   props: CheckoutProps;
 }) {
@@ -62,7 +63,11 @@ export function ContributionForm({
     }
     setBusy(true);
     setProblem(null);
-    const r = await apiFetch<Created>(`/api/v1/campaigns/${campaignId}/contributions`, {
+    const url =
+      'movieId' in to
+        ? `/api/v1/movies/${to.movieId}/contributions`
+        : `/api/v1/campaigns/${to.campaignId}/contributions`;
+    const r = await apiFetch<Created>(url, {
       method: 'POST',
       headers: { 'idempotency-key': idem.current, 'x-turnstile-token': token },
       body: { amountCents: cents, ...buyerPayload(buyer, props) },

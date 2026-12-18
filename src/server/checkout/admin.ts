@@ -1,15 +1,14 @@
 import 'server-only';
 import type { OrderStatus, Prisma, Role } from '@/generated/prisma/client';
-import { movieListPriceCents } from '@/lib/catalog/pricing';
+import { fundedItemStatus } from '@/lib/catalog/kinds';
+import { movieGoalCents } from '@/lib/catalog/pricing';
 import { audit } from '../audit/audit';
-import { campaignState } from '../catalog/campaigns';
+import { campaignState, openMovieCampaignInTx } from '../catalog/campaigns';
 import { db } from '../db';
 import { pgErrorCode, PG } from '../db-errors';
 import { HttpError, Problems } from '../http/problem';
 import { publicMessage, publicSponsor, sponsorSelect } from '../live/sponsor';
 import { announcePaidOrder, refreshOverlays } from '../overlay/state';
-import { priceMovie } from '../pricing/engine';
-import { type ActiveRuleSet, activeRuleSet } from '../pricing/ruleset';
 import { publishCampaign, publishOrder } from '../realtime/events';
 import { sha256Bytes } from '../security/crypto';
 import { buyerKeyFor, newAccessToken, newPublicCode, normaliseEmail } from './buyer';
@@ -273,7 +272,10 @@ export async function acceptOrder(ctx: Ctx, id: string, expectedVersion: number,
               'A campanha não tem mais espaço para este valor. Reembolse este pedido.',
             );
           }
-          const c = await t.campaign.findUniqueOrThrow({ where: { id: o.campaignId! } });
+          const c = await t.campaign.findUniqueOrThrow({
+            where: { id: o.campaignId! },
+            include: { item: { select: { kind: true } } },
+          });
           if (c.remainingCents === 0 && c.reservedCents === 0) {
             await t.campaign.update({
               where: { id: c.id },
@@ -281,7 +283,7 @@ export async function acceptOrder(ctx: Ctx, id: string, expectedVersion: number,
             });
             await t.catalogItem.updateMany({
               where: { id: c.itemId, status: 'ACTIVE' },
-              data: { status: 'FUNDED' },
+              data: { status: fundedItemStatus(c.item.kind) },
             });
           }
         }
@@ -346,41 +348,19 @@ export const ManualProblems = {
   unavailable: (detail: string) => new HttpError(409, 'CANNOT_REGISTER', detail),
   duplicate: () =>
     new HttpError(409, 'ALREADY_REGISTERED', 'Este pagamento já foi registrado. Atualize a lista.'),
-  noPrices: () =>
-    new HttpError(
-      409,
-      'NO_PRICES',
-      'Cadastre a tabela de preços antes de registrar um filme pago.',
-    ),
 };
 
-function movieDefaultCents(
-  config: ActiveRuleSet['config'] | null,
-  item: { runtimeMinutes: number; manualPriceCents: number | null },
-  now: Date,
-): number {
-  if (config) {
-    try {
-      return priceMovie(
-        config,
-        { runtimeMinutes: item.runtimeMinutes, baseOverrideCents: item.manualPriceCents },
-        { perk: 'NONE', voucher: null, now },
-      ).totalCents;
-    } catch {
-      /* fall through to the list price */
-    }
-  }
-  return movieListPriceCents(item.runtimeMinutes, item.manualPriceCents);
-}
-
-/** What can be registered as paid now: free live movies and open/paused campaigns with room. */
+/**
+ * What can be registered as paid now: open/paused campaigns with room, and live movies nobody
+ * contributed to yet (2026-12-18: a "Já pago" for a movie is a contribution and opens its campaign).
+ */
 export async function manualCandidates(now = new Date()): Promise<ManualCandidate[]> {
-  const rs = await activeRuleSet();
   const [movies, campaigns] = await Promise.all([
     db().catalogItem.findMany({
       where: {
         kind: 'MOVIE',
         status: 'ACTIVE',
+        campaign: null,
         OR: [{ reservedUntil: null }, { reservedUntil: { lt: now } }],
       },
       orderBy: { slot: 'asc' },
@@ -405,8 +385,8 @@ export async function manualCandidates(now = new Date()): Promise<ManualCandidat
       kind: 'MOVIE' as const,
       title: m.title,
       slot: m.slot,
-      defaultCents: movieDefaultCents(rs?.config ?? null, m, now),
-      maxCents: MANUAL_MAX_CENTS,
+      defaultCents: movieGoalCents(m.runtimeMinutes, m.manualPriceCents),
+      maxCents: movieGoalCents(m.runtimeMinutes, m.manualPriceCents),
     })),
     ...campaigns
       .map((c) => ({
@@ -443,50 +423,53 @@ export async function registerManualPayment(
     include: { campaign: true },
   });
   if (!item) throw ManualProblems.unavailable('Título não encontrado. Atualize a lista.');
-  const rs = item.kind === 'MOVIE' ? await activeRuleSet() : null;
-  if (item.kind === 'MOVIE' && !rs) throw ManualProblems.noPrices();
+  if (item.campaign && item.campaign.status !== 'OPEN' && item.campaign.status !== 'PAUSED') {
+    throw ManualProblems.unavailable('A meta deste título já foi atingida. Atualize a lista.');
+  }
 
+  // a movie is a contribution too (2026-12-18): towards its campaign, or the one it opens
   const amount =
     input.amountCents ??
-    (item.kind === 'MOVIE'
-      ? movieDefaultCents(rs!.config, item, now)
-      : (item.campaign?.remainingCents ?? 0));
+    item.campaign?.remainingCents ??
+    (item.kind === 'MOVIE' ? movieGoalCents(item.runtimeMinutes, item.manualPriceCents) : 0);
   if (amount < 1 || amount > MANUAL_MAX_CENTS) {
     throw Problems.validation([{ path: 'amountCents', message: 'Valor inválido.' }]);
   }
   const lines = [
-    {
-      key: item.kind === 'MOVIE' ? 'base' : 'contribution',
-      label: item.kind === 'MOVIE' ? 'Filme' : 'Contribuição',
-      cents: amount,
-    },
+    { key: 'contribution', label: 'Contribuição', cents: amount },
     { key: 'manual', label: 'Pago fora do site', cents: null },
     { key: 'total', label: 'Total', cents: amount },
   ];
 
   let orderId = '';
   let code = '';
+  let campaignId = '';
   for (let attempt = 0; ; attempt++) {
     try {
       await db().$transaction(
         async (t) => {
-          if (item.kind === 'MOVIE') {
-            const res = await t.catalogItem.updateMany({
-              where: {
-                id: item.id,
-                status: 'ACTIVE',
-                OR: [{ reservedUntil: null }, { reservedUntil: { lt: now } }],
-              },
-              data: { status: 'SPONSORED', reservedUntil: null, reservedOrderId: null },
-            });
-            if (res.count !== 1) {
+          {
+            if (
+              item.kind === 'MOVIE' &&
+              !item.campaign &&
+              (item.status !== 'ACTIVE' || (item.reservedUntil && item.reservedUntil >= now))
+            ) {
               throw ManualProblems.unavailable(
                 'Este filme já está reservado ou patrocinado. Atualize a lista.',
               );
             }
-          } else {
-            const c = item.campaign;
+            const c =
+              item.campaign ??
+              (item.kind === 'MOVIE'
+                ? await openMovieCampaignInTx(
+                    t,
+                    item,
+                    { actor: ctx.actor, requestId: ctx.requestId },
+                    now,
+                  )
+                : null);
             if (!c) throw ManualProblems.unavailable('Esta campanha ainda não foi aberta.');
+            campaignId = c.id;
             const res = await t.campaign.updateMany({
               where: {
                 id: c.id,
@@ -513,14 +496,14 @@ export async function registerManualPayment(
               });
               await t.catalogItem.updateMany({
                 where: { id: item.id, status: 'ACTIVE' },
-                data: { status: 'FUNDED' },
+                data: { status: fundedItemStatus(item.kind) },
               });
             }
           }
           const order = await t.order.create({
             data: {
               publicCode: newPublicCode(),
-              kind: item.kind === 'MOVIE' ? 'MOVIE' : 'CONTRIBUTION',
+              kind: 'CONTRIBUTION',
               source: 'MANUAL',
               itemId: item.id,
               userId: null,
@@ -528,9 +511,7 @@ export async function registerManualPayment(
               buyerKey: buyerKeyFor(null, contactEmail),
               ipKey: null,
               accessTokenHash: sha256Bytes(newAccessToken()), // never shown: no order link
-              ...(item.kind === 'MOVIE'
-                ? { runtimeMinutes: item.runtimeMinutes, ruleSetId: rs!.id, rescheduleCount: 0 }
-                : { campaignId: item.campaign!.id }),
+              campaignId,
               breakdown: lines,
               subtotalCents: amount,
               totalCents: amount,
@@ -580,7 +561,7 @@ export async function registerManualPayment(
       throw err;
     }
   }
-  await announceProgress(orderId, code, item.campaign?.id ?? null, 'PAID', now);
+  await announceProgress(orderId, code, campaignId, 'PAID', now);
   // a "Já pago" is a sponsorship too: "Novo patrocínio" on stream and in chat (2026-11-09)
   await announcePaidOrder(orderId);
   return getOrder(ctx.actor.role, orderId);
@@ -653,8 +634,9 @@ export async function undoManualPayment(
         });
         if (res.count !== 1) throw AdminOrderProblems.changed();
         if (wasFunded) {
+          // a movie's funded campaign left it SPONSORED (2026-12-18)
           await t.catalogItem.updateMany({
-            where: { id: c.itemId, status: 'FUNDED' },
+            where: { id: c.itemId, status: { in: ['FUNDED', 'SPONSORED'] } },
             data: { status: 'ACTIVE' },
           });
         }

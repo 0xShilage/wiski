@@ -83,8 +83,13 @@ export function MovieGrid({
                   <p className="wf-muted m-0 text-sm">
                     {[m.year, formatRuntime(m.runtimeMinutes)].filter(Boolean).join(' · ')}
                   </p>
-                  {m.state === 'ACTIVE' && m.priceCents ? (
-                    <p className="wf-movie-grid__price">{formatBRL(m.priceCents)}</p>
+                  {m.state === 'ACTIVE' && m.campaign ? (
+                    // a vaquinha (2026-12-18): what it raised so far, or its goal
+                    <p className="wf-movie-grid__price">
+                      {m.campaign.raisedCents > 0
+                        ? `${formatBRL(m.campaign.raisedCents)} de ${formatBRL(m.campaign.goalCents)}`
+                        : `Meta ${formatBRL(m.campaign.goalCents)}`}
+                    </p>
                   ) : null}
                 </div>
               </Link>

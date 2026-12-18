@@ -21,7 +21,7 @@ const seatY = (row: number) => TOP + row * ROW_PITCH;
  * label and the caption say the same in words. No names on any seat.
  */
 export async function SeatMap({ campaign }: { campaign: PublicCampaign }) {
-  const map = seatMap(campaign, await viewerSeatKey(campaign.id));
+  const map = seatMap(campaign, campaign.id ? await viewerSeatKey(campaign.id) : null);
   const mine = map.seats.some((s) => s.mine);
   const label =
     `Sala de cinema da campanha: ${map.percent}% da meta, ${map.taken} de ${map.total} lugares ` +

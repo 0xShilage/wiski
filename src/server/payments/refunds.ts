@@ -146,8 +146,9 @@ export async function requestRefund(
             },
           });
           if (wasFunded) {
+            // a movie's funded campaign left it SPONSORED (2026-12-18)
             await t.catalogItem.updateMany({
-              where: { id: o.campaign.itemId, status: 'FUNDED' },
+              where: { id: o.campaign.itemId, status: { in: ['FUNDED', 'SPONSORED'] } },
               data: { status: 'ACTIVE' },
             });
           }

@@ -17,5 +17,6 @@ export const POST = route<'public', typeof contributionInput, undefined, { id: s
     turnstile: 'contribute',
     body: contributionInput,
   },
-  async (ctx) => createContribution(buyerFrom(ctx), uuidParam(ctx.params.id), ctx.body),
+  async (ctx) =>
+    createContribution(buyerFrom(ctx), { campaignId: uuidParam(ctx.params.id) }, ctx.body),
 );

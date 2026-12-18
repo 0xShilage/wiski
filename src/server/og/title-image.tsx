@@ -122,8 +122,8 @@ export async function titleOgImage(kind: ItemKind, slug: string): Promise<ImageR
         .join('  ·  ')
     : 'Filmes, séries e maratonas ao vivo com a Iara';
   const line = item
-    ? item.kind === 'MOVIE' && item.state === 'ACTIVE' && item.priceCents
-      ? `Patrocine na live por ${formatBRL(item.priceCents)}`
+    ? item.kind === 'MOVIE' && item.state === 'ACTIVE' && item.campaign
+      ? `Vaquinha na live: meta de ${formatBRL(item.campaign.goalCents)}`
       : item.synopsis.length > 120
         ? `${item.synopsis.slice(0, 117).trimEnd()}…`
         : item.synopsis

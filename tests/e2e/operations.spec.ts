@@ -414,10 +414,10 @@ test('pedidos: the streamer registers a movie as "Já pago" (it enters the queue
     .locator('optgroup[label="Filmes"] option')
     .first()
     .getAttribute('value');
-  const name = (await title.locator(`option[value="${value}"]`).textContent())!.replace(
-    /^\d{2} · /,
-    '',
-  );
+  // "07 · Title (faltam R$ 20,00)": a movie is a vaquinha since 2026-12-18; the default fills it
+  const name = (await title.locator(`option[value="${value}"]`).textContent())!
+    .replace(/^\d{2} · /, '')
+    .replace(/ \(faltam .*\)$/, '');
   await title.selectOption(value!);
   await expect(form.getByLabel('Valor recebido (R$)')).toHaveValue(/^\d+(,\d{2})?$/);
   await form.getByLabel('Nome público (opcional)').fill('Tia Lu');

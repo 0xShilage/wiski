@@ -194,6 +194,13 @@
     font-weight: 600;
     cursor: pointer;
   }
+  /* the quick amounts on a phone: 44 px touch targets (house rule; movies use them since
+     2026-12-18) */
+  @media (max-width: 760px) {
+    .wf-chip-btn {
+      min-height: 44px;
+    }
+  }
   .wf-chip-btn.is-on {
     border-color: var(--color-lavender);
     color: var(--color-ink);

@@ -1,5 +1,6 @@
 import 'server-only';
 import type { Prisma, Role } from '@/generated/prisma/client';
+import { fundedItemStatus } from '@/lib/catalog/kinds';
 import { type Picture, pictureFrom } from '@/lib/media';
 import { audit } from '../audit/audit';
 import { db } from '../db';
@@ -263,19 +264,39 @@ async function returnToQueue(t: Tx, sessionId: string, now: Date): Promise<strin
   return orders.map((o) => o.id);
 }
 
-/** Minutes a session carries: its movies plus its segments that weren't skipped. */
+/**
+ * Minutes a session carries: its movies (paid by one sponsor, or crowdfunded since 2026-12-18)
+ * plus its segments that weren't skipped. A series or franchise campaign books its parts instead.
+ */
 export async function bookedOn(t: Tx, sessionId: string): Promise<number> {
-  const [movies, segments] = await Promise.all([
+  const [movies, crowdfunded, segments] = await Promise.all([
     t.order.aggregate({
       where: { sessionId, kind: 'MOVIE', status: { in: ['SCHEDULED', 'WATCHING', 'COMPLETED'] } },
       _sum: { runtimeMinutes: true },
+    }),
+    t.campaign.findMany({
+      where: { sessionId, status: { in: ['SCHEDULED', 'WATCHED'] }, item: { kind: 'MOVIE' } },
+      select: { item: { select: { runtimeMinutes: true } } },
     }),
     t.liveSegment.aggregate({
       where: { sessionId, status: { in: ['SCHEDULED', 'PLAYING', 'DONE'] } },
       _sum: { minutes: true },
     }),
   ]);
-  return (movies._sum.runtimeMinutes ?? 0) + (segments._sum.minutes ?? 0);
+  return (
+    (movies._sum.runtimeMinutes ?? 0) +
+    crowdfunded.reduce((sum, c) => sum + c.item.runtimeMinutes, 0) +
+    (segments._sum.minutes ?? 0)
+  );
+}
+
+/** Minutes a whole campaign takes on a session: a movie's runtime; a series books parts (0). */
+async function campaignMinutes(t: Tx, campaignId: string): Promise<number> {
+  const c = await t.campaign.findUnique({
+    where: { id: campaignId },
+    select: { item: { select: { kind: true, runtimeMinutes: true } } },
+  });
+  return c?.item.kind === 'MOVIE' ? c.item.runtimeMinutes : 0;
 }
 
 /**
@@ -892,6 +913,20 @@ export async function schedule(ctx: Ctx, target: Target, sessionId: string, now 
     }
     const c = await t.campaign.findUnique({ where: { id: target.id } });
     if (!c) throw Problems.notFound();
+    // a crowdfunded movie (2026-12-18) takes its runtime, with the same capacity guard
+    const minutes = await campaignMinutes(t, c.id);
+    if (minutes > 0) {
+      const room = await t.streamSession.updateMany({
+        where: {
+          id: sessionId,
+          status: { in: ['PLANNED', 'LIVE'] },
+          bookedMinutes: { lte: s.capacityMinutes - minutes },
+          capacityMinutes: s.capacityMinutes,
+        },
+        data: { bookedMinutes: { increment: minutes } },
+      });
+      if (room.count !== 1) throw LiveProblems.full();
+    }
     const res = await t.campaign.updateMany({
       where: { id: c.id, status: 'FUNDED', version: target.expectedVersion },
       data: { status: 'SCHEDULED', sessionId, scheduledAt: now, version: { increment: 1 } },
@@ -904,7 +939,7 @@ export async function schedule(ctx: Ctx, target: Target, sessionId: string, now 
         requestId: ctx.requestId,
         targetType: 'Campaign',
         targetId: c.id,
-        metadata: { sessionId, kind: 'CAMPAIGN', runtimeMinutes: 0 },
+        metadata: { sessionId, kind: 'CAMPAIGN', runtimeMinutes: minutes },
       },
       t,
     );
@@ -951,6 +986,13 @@ export async function unschedule(ctx: Ctx, target: Target, now = new Date()) {
       data: { status: 'FUNDED', sessionId: null, scheduledAt: null, version: { increment: 1 } },
     });
     if (res.count !== 1) throw LiveProblems.changed();
+    const minutes = await campaignMinutes(t, c.id);
+    if (minutes > 0) {
+      await t.streamSession.updateMany({
+        where: { id: c.sessionId, bookedMinutes: { gte: minutes } },
+        data: { bookedMinutes: { decrement: minutes } },
+      });
+    }
     await audit(
       {
         action: 'schedule.remove',
@@ -1065,7 +1107,7 @@ async function movable(
     if (!c) throw Problems.notFound();
     if (c.version !== target.expectedVersion) throw LiveProblems.changed();
     if (c.status !== 'SCHEDULED' || !c.sessionId) throw notHere();
-    return { sessionId: c.sessionId, minutes: 0 };
+    return { sessionId: c.sessionId, minutes: await campaignMinutes(t, c.id) };
   }
   const g = await t.liveSegment.findUnique({ where: { id: target.id } });
   if (!g) throw Problems.notFound();
@@ -1153,7 +1195,8 @@ export async function completeInTx(
     (await t.streamSession.findFirst({ where: { status: 'LIVE' }, select: { id: true } }))?.id ??
     null;
   const touched = new Set<string>();
-  if (item.kind === 'MOVIE') {
+  // a crowdfunded movie (2026-12-18) has a campaign and no order: it takes the campaign branch
+  if (item.kind === 'MOVIE' && !item.campaign) {
     const o = await t.order.findFirst({
       where: { itemId, kind: 'MOVIE', status: { in: ['PAID', 'SCHEDULED', 'WATCHING'] } },
     });
@@ -1175,16 +1218,20 @@ export async function completeInTx(
       orderIds.push(o.id);
     }
   } else if (item.campaign) {
+    const moves = item.campaign.sessionId !== watchedOn;
     await t.campaign.update({
       where: { id: item.campaign.id },
       data: {
         status: 'WATCHED',
-        ...(item.campaign.sessionId !== watchedOn
-          ? { sessionId: watchedOn, scheduledAt: watchedOn ? now : null }
-          : {}),
+        ...(moves ? { sessionId: watchedOn, scheduledAt: watchedOn ? now : null } : {}),
         version: { increment: 1 },
       },
     });
+    // a movie's minutes go with it to the live it was watched on
+    if (moves && item.kind === 'MOVIE') {
+      if (item.campaign.sessionId) touched.add(item.campaign.sessionId);
+      if (watchedOn) touched.add(watchedOn);
+    }
     // its parts (2026-11-04): the one on screen was watched; parts still booked are dropped
     await t.liveSegment.updateMany({
       where: { campaignId: item.campaign.id, status: 'PLAYING' },
@@ -1252,7 +1299,7 @@ export async function uncompleteInTx(
   }
   const orderIds: string[] = [];
   let status: 'ACTIVE' | 'SPONSORED' | 'FUNDED' = 'ACTIVE';
-  if (item.kind === 'MOVIE') {
+  if (item.kind === 'MOVIE' && !item.campaign) {
     const o = await t.order.findFirst({
       where: { itemId, kind: 'MOVIE', status: 'COMPLETED' },
       orderBy: { completedAt: 'desc' },
@@ -1285,7 +1332,14 @@ export async function uncompleteInTx(
       where: { id: item.campaign.id },
       data: { status: 'FUNDED', sessionId: null, scheduledAt: null, version: { increment: 1 } },
     });
-    status = 'FUNDED';
+    // a crowdfunded movie is SPONSORED again, and its live gives its minutes back (2026-12-18)
+    status = fundedItemStatus(item.kind);
+    if (item.kind === 'MOVIE' && item.campaign.sessionId) {
+      await t.streamSession.update({
+        where: { id: item.campaign.sessionId },
+        data: { bookedMinutes: await bookedOn(t, item.campaign.sessionId) },
+      });
+    }
   }
   const res = await t.catalogItem.updateMany({
     where: { id: itemId, status: 'WATCHED', version: expectedVersion },

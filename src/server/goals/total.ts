@@ -6,8 +6,9 @@ import { db } from '../db';
 
 /**
  * "Meta total" (2026-11-01): every current goal on the site added together — each movie on the
- * Filmes board (its price; met once it is sponsored) and each series and franchise (its campaign
- * goal and what it raised, capped at the goal). Watched titles have left the boards and no
+ * Filmes board (its price; met once it is sponsored; since 2026-12-18 its campaign's goal and what
+ * it raised, once someone contributed) and each series and franchise (its campaign goal and what
+ * it raised, capped at the goal). Watched titles have left the boards and no
  * longer count. Like every revenue goal on stream (Q19), only percentages and title counts leave
  * this module: never an amount.
  */
@@ -34,15 +35,17 @@ type Row = {
 /** One title's goal and progress in cents; null when it has no goal yet (nothing to count). */
 export function titleGoal(r: Row): { target: number; current: number; funded: boolean } | null {
   try {
+    // a campaign — a series, a franchise or (2026-12-18) a crowdfunded movie — counts what it raised
+    if (r.campaign) {
+      const target = r.campaign.goalCents;
+      const current = Math.min(r.campaign.raisedCents, target);
+      const funded = r.status === 'FUNDED' || r.status === 'SPONSORED' || current >= target;
+      return { target, current, funded };
+    }
     if (r.kind === 'MOVIE') {
       const target = movieListPriceCents(r.runtimeMinutes, r.manualPriceCents);
       const funded = r.status === 'SPONSORED';
       return { target, current: funded ? target : 0, funded };
-    }
-    if (r.campaign) {
-      const target = r.campaign.goalCents;
-      const current = Math.min(r.campaign.raisedCents, target);
-      return { target, current, funded: r.status === 'FUNDED' || current >= target };
     }
     // no campaign opened yet: the formula goal, nothing raised
     const target = isEpisodic(r.kind)

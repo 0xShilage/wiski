@@ -598,3 +598,21 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
   - each season remembers its own episode;
   - no CSP or hydration errors.
 - The admin photo test now finds the "1ª temporada · 2019" section. Screenshots checked: the phone season switch stays on one line.
+
+## Addendum — movies are crowdfunded (2026-12-18)
+
+- `tests/integration/movie-crowdfunding.test.ts` (10):
+  - the single-payment route answers `MOVIE_CROWDFUNDED`;
+  - a movie nobody contributed to shows the campaign it would open (R$ 29,90 → goal R$ 30);
+  - the first contribution opens the campaign in its transaction (goal, 30 days, no opener, one `campaign.open`); the next ones share it through either route;
+  - six first contributions at once: one campaign, four reserve, two get `AMOUNT_ABOVE_REMAINING`;
+  - amount rules; series and drafts are 404; bad requests open nothing; a pending single-payment Pix blocks;
+  - the goal makes the movie `SPONSORED`, a Fila entry by `fundedAt`, counted in the total goal and the queue card;
+  - a passed deadline pauses it; extending reopens it;
+  - booked whole with its runtime (capacity guard, unschedule gives the minutes back);
+  - "Concluído" watches it on the live; "Desmarcar assistido" puts it back in the Fila as `SPONSORED`.
+- `tests/integration/manual-orders.test.ts`: a movie's "Já pago" is a contribution that opens the campaign; part of the goal leaves it open and listed with what is left.
+- `tests/integration/overlay-alerts.test.ts`: a movie's "Já pago" alert is a contribution.
+- `tests/unit/movie-crowdfunding.test.ts` (3): the goal's rounding, the funded status per kind, the movie line's copy.
+- The checkout tests keep creating single-payment movie orders through the old handler (`tests/support/checkout.ts`), since orders from before the change still settle through that code.
+- e2e: the movie page's vaquinha panel on desktop and phone (`detail-layout`); the design-audit and viewport checks now look at `#contribuir`.

@@ -2,8 +2,8 @@
  * Title pages and the movie grid (2026-12-12):
  * - the background fills the whole window on movies, series, franchises and animes, and stays put
  *   while the page scrolls;
- * - the open Pix checkout: on a large screen a wide, short panel (tiers across the top, three
- *   columns below) with all of it visible at once; two columns at 1440 px; one on a phone;
+ * - a movie's vaquinha panel (2026-12-18, movies are crowdfunded; the wide single-payment
+ *   checkout is gone);
  * - the white "Novo" tag on a movie published less than a week ago.
  */
 import { mkdirSync } from 'node:fs';
@@ -63,69 +63,25 @@ test('the background fills the window on every kind of title page, also after sc
   await page.screenshot({ path: `${SHOTS}/series-${info.project.name}.png` });
 });
 
-test('sponsor panel: wide and short on a large screen, all of it in view without scrolling', async ({
+test('vaquinha panel (2026-12-18): progress, quick amounts and the Pix form, beside the synopsis', async ({
   page,
 }, info) => {
-  test.skip(info.project.name !== 'desktop-1280', 'large screens; the phone has its own test');
-  const [w, h] = [2560, 935];
-  await page.setViewportSize({ width: w, height: h });
   await page.goto(MOVIE, { waitUntil: 'networkidle' });
-  const panel = await rect(page, '#patrocinar');
-  // the right 42 % of the window, out to 28 px from its edge
-  expect(panel.x).toBeGreaterThan(w * 0.55);
-  expect(panel.x + panel.width).toBeLessThanOrEqual(w - 20);
-  expect(panel.width).toBeGreaterThan(w * 0.38);
-  // short: the whole panel, the Pix button included, fits in the window
-  expect(panel.y + panel.height).toBeLessThanOrEqual(h);
-  const pix = await rect(page, '#patrocinar button[type="submit"]');
-  expect(pix.y + pix.height).toBeLessThanOrEqual(h);
-  // the three tiers side by side, then three columns side by side
-  const tiers = page.locator('#patrocinar .wf-tier');
-  const t0 = (await tiers.nth(0).boundingBox())!;
-  const t1 = (await tiers.nth(1).boundingBox())!;
-  expect(Math.abs(t0.y - t1.y)).toBeLessThan(2);
-  const sum = await rect(page, '.wf-co__col--sum');
-  const who = await rect(page, '.wf-co__col--who');
-  const pay = await rect(page, '.wf-co__col--pay');
-  expect(sum.x).toBeLessThan(who.x);
-  expect(who.x).toBeLessThan(pay.x);
-  expect(Math.abs(sum.y - pay.y)).toBeLessThan(2);
-  // the synopsis column keeps a comfortable width
-  expect((await rect(page, '.wf-detail__synopsis')).width).toBeGreaterThan(600);
+  const panel = page.locator('#contribuir');
+  await expect(panel.getByRole('heading', { name: 'Vaquinha do filme' })).toBeVisible();
+  await expect(panel.locator('progress.wf-progress')).toBeVisible();
+  await expect(panel).toContainText('a primeira contribuição abre a vaquinha');
+  // the quick amounts that fit the goal (R$ 5, 10, 20 of R$ 50 for a R$ 20 movie)
+  await expect(panel.locator('.wf-chip-btn').first()).toBeVisible();
+  await expect(panel.locator('button[type="submit"]')).toBeEnabled();
+  const w = info.project.name === 'mobile-360' ? 360 : 1280;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
-  await page.screenshot({ path: `${SHOTS}/checkout-${w}x${h}.png` });
-
-  // a laptop: still beside the synopsis, two by two (tiers | total, then who | Pix)
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.waitForTimeout(200);
-  const p2 = await rect(page, '#patrocinar');
-  const syn = await rect(page, '.wf-detail__synopsis');
-  expect(p2.x).toBeGreaterThan(syn.x + syn.width);
-  const t2 = await rect(page, '.wf-co__tiers');
-  const s2 = await rect(page, '.wf-co__col--sum');
-  const w2 = await rect(page, '.wf-co__col--who');
-  const y2 = await rect(page, '.wf-co__col--pay');
-  expect(s2.x).toBeGreaterThan(t2.x + t2.width);
-  expect(Math.abs(s2.y - t2.y)).toBeLessThan(2);
-  expect(Math.round(w2.x)).toBe(Math.round(t2.x));
-  expect(y2.x).toBeGreaterThan(w2.x + w2.width);
-  expect(Math.abs(y2.y - w2.y)).toBeLessThan(2);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
-  await page.screenshot({ path: `${SHOTS}/checkout-1440x900.png` });
-});
-
-test('sponsor panel on a phone: one column, in the same order', async ({ page }, info) => {
-  test.skip(info.project.name !== 'mobile-360', 'the phone layout');
-  await page.goto(MOVIE);
-  const sum = await rect(page, '.wf-co__col--sum');
-  const who = await rect(page, '.wf-co__col--who');
-  const pay = await rect(page, '.wf-co__col--pay');
-  expect(Math.round(sum.x)).toBe(Math.round(who.x));
-  expect(Math.round(who.x)).toBe(Math.round(pay.x));
-  expect(sum.y).toBeLessThan(who.y);
-  expect(who.y).toBeLessThan(pay.y);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
-  await page.locator('#patrocinar').screenshot({ path: `${SHOTS}/checkout-phone.png` });
+  if (w === 1280) {
+    const p = await rect(page, '#contribuir');
+    const syn = await rect(page, '.wf-detail__synopsis');
+    expect(p.x).toBeGreaterThan(syn.x + syn.width);
+  }
+  await panel.screenshot({ path: `${SHOTS}/vaquinha-${info.project.name}.png` });
 });
 
 test('"Novo": a white tag on movies published less than a week ago, none after', async ({

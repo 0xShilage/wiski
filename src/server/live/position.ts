@@ -12,20 +12,23 @@ export async function titleQueueStatus(
   item: { id: string; kind: 'MOVIE' | 'SERIES' | 'FRANCHISE' | 'ANIME' },
   now = new Date(),
 ): Promise<TitleQueueStatus | null> {
+  const funded = () =>
+    db().campaign.findFirst({
+      where: { itemId: item.id, status: { in: ['FUNDED', 'SCHEDULED'] } },
+      select: { id: true, status: true, sessionId: true },
+    });
+  // a movie: its sponsor's order, or (crowdfunded since 2026-12-18) its funded campaign
   const entry =
     item.kind === 'MOVIE'
-      ? await db().order.findFirst({
+      ? ((await db().order.findFirst({
           where: {
             itemId: item.id,
             kind: 'MOVIE',
             status: { in: ['PAID', 'SCHEDULED', 'WATCHING'] },
           },
           select: { id: true, status: true, sessionId: true },
-        })
-      : await db().campaign.findFirst({
-          where: { itemId: item.id, status: { in: ['FUNDED', 'SCHEDULED'] } },
-          select: { id: true, status: true, sessionId: true },
-        });
+        })) ?? (await funded()))
+      : await funded();
   if (!entry) return null;
 
   // a funded series/franchise watched in parts (2026-11-04): the next part on a live, if booked

@@ -1,23 +1,26 @@
 #!/usr/bin/env node
 /**
  * Page timings and database work per page (2026-12-19, "faster pages"), on the browser-test stack
- * (`npx tsx tests/e2e/support/stack.ts`, after `npm run build`): for every public page, the median
+ * (`npx tsx tests/e2e/support/stack.ts`, after `npm run build`), straight to its app (port 3100,
+ * plain http on loopback; nginx is left out): for every public page, the median
  * and p95 time of `runs` requests in a row, the page size, and the database transactions each
  * request cost. Local stacks only. With the public cache on (E2E_PUBLIC_CACHE_SECONDS=5 when
  * starting the stack), the database column shows one refill spread over the runs.
  *
- *   node scripts/perf/measure-pages.mjs https://localhost:8443 \
+ *   node scripts/perf/measure-pages.mjs http://127.0.0.1:3100 \
  *     postgresql://postgres:postgres@127.0.0.1:54331/wiskiflix 5 before
  *
  * Writes test-results/perf/measure-<label>.json next to the table it prints.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import https from 'node:https';
+import http from 'node:http';
 import pg from 'pg';
 
 const [origin, dbUrl, runsArg = '8', label = 'run'] = process.argv.slice(2);
-if (!origin || !dbUrl || /wiski\.fun/.test(origin)) {
-  throw new Error('usage: measure-pages.mjs <local origin> <admin database URL> [runs] [label]');
+if (!/^http:\/\/(?:127\.0\.0\.1|localhost):\d+$/.test(origin ?? '') || !dbUrl) {
+  throw new Error(
+    'usage: measure-pages.mjs http://127.0.0.1:3100 <admin database URL> [runs] [label] (local app only)',
+  );
 }
 const runs = Number(runsArg);
 const c = new pg.Client({ connectionString: dbUrl });
@@ -67,16 +70,20 @@ const paths = [
   '/perfil',
 ].filter(Boolean);
 
-const agent = new https.Agent({ keepAlive: true, rejectUnauthorized: false });
+const agent = new http.Agent({ keepAlive: true });
 function get(p) {
   return new Promise((resolve, reject) => {
     const t0 = performance.now();
     let bytes = 0;
-    https
-      .get(origin + p, { agent, headers: { 'accept-encoding': 'gzip' } }, (r) => {
-        r.on('data', (d) => (bytes += d.length));
-        r.on('end', () => resolve({ status: r.statusCode, ms: performance.now() - t0, bytes }));
-      })
+    http
+      .get(
+        origin + p,
+        { agent, headers: { 'accept-encoding': 'gzip', 'x-real-ip': '127.0.0.1' } },
+        (r) => {
+          r.on('data', (d) => (bytes += d.length));
+          r.on('end', () => resolve({ status: r.statusCode, ms: performance.now() - t0, bytes }));
+        },
+      )
       .on('error', reject);
   });
 }

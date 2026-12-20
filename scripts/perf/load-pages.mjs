@@ -8,23 +8,21 @@
  *   node scripts/perf/load-pages.mjs http://127.0.0.1:3100 20 10 / /fila /cronograma
  */
 import http from 'node:http';
-import https from 'node:https';
 
 const [origin, cArg = '20', sArg = '10', ...paths] = process.argv.slice(2);
-if (!origin || /wiski\.fun/.test(origin)) throw new Error('local stacks only');
+if (!/^http:\/\/(?:127\.0\.0\.1|localhost):\d+$/.test(origin ?? '')) {
+  throw new Error(
+    'usage: load-pages.mjs http://127.0.0.1:3100 [visitors] [seconds] [paths…] (local app only)',
+  );
+}
 const concurrency = Number(cArg);
 const seconds = Number(sArg);
-const lib = origin.startsWith('https:') ? https : http;
-const agent = new lib.Agent({
-  keepAlive: true,
-  maxSockets: concurrency,
-  rejectUnauthorized: false,
-});
+const agent = new http.Agent({ keepAlive: true, maxSockets: concurrency });
 
 const get = (p) =>
   new Promise((resolve) => {
     const t0 = performance.now();
-    lib
+    http
       .get(
         origin + p,
         { agent, headers: { 'accept-encoding': 'gzip', 'x-real-ip': '127.0.0.1' } },

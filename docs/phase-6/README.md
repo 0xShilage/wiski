@@ -1041,3 +1041,40 @@ Iara reported problems with Medo da Chuva, Fallout and Gatos de Rua: some were m
   - `completeInTx`/`uncompleteInTx` take the campaign branch for a movie with a campaign; "Desmarcar assistido" puts it back as `SPONSORED`, with its campaign `FUNDED`, and gives the live its minutes back.
   - The public Fila, the title page's queue card, the progress block and "Meta total" count crowdfunded movies.
 - **UI copy:** the movie button is "Contribuir" (→ `#contribuir`); the hero line reads "Vaquinha: meta de R$ 20,00 · qualquer valor a partir de R$ 5", then "R$ 12,00 de R$ 20,00 · …"; a funded movie shows "Meta atingida". Movies one sponsor paid before keep "Patrocinado por …". The quick-amount buttons are 44 px tall on phones.
+
+## 74. Faster pages (2026-12-19)
+
+Measured first on the production build with the dev seed (`scripts/perf/measure-pages.mjs`, `scripts/perf/load-pages.mjs`), then changed what the numbers pointed at.
+
+- **What the numbers said:**
+  - One visitor at a time, every public page already answered in 15–50 ms; each request cost 5–35 database round trips. Five of them came on every page from the header and layout (live status ×3, season ×2), and a title page read the title twice (metadata + page, about 13 queries each).
+  - The time goes when visitors arrive together (a raid, a link in chat): 30 at once on the same page took 0.5–1.6 s each.
+  - Every public query already has a usable index (checked with `EXPLAIN (GENERIC_PLAN)` and `enable_seqscan = off` for each query the pages send). The few that scan are on tables of a handful of rows (price rules, legal texts, goals, games), so **no index was added**.
+  - Images were already AVIF + WebP at several widths, lazy below the fold, content-hashed and cached for a year. One leak: the Filmes hero warmed its neighbours' backdrops as WebP at the wrong width, a file the browser then never used.
+  - A slower AVIF encoder (effort 5–7 instead of 3) saves only 2–8 % per file for 4–10× the upload time: kept at 3.
+- **Public data cache** (`src/server/cache/public.ts`, `publicCached`):
+  - The reads that are the same for every visitor stay in memory for `PUBLIC_CACHE_SECONDS` (unset: 5 s in production, off in development and tests). Wrapped: live status and schedule, Fila, Cronograma, releases, season and home popup, the catalog lists and title pages, watched titles and progress, rankings, ratings, open badges, the queue card, the checkout props, the total goal, links, the supporters' wall and the next birthdays.
+  - One load per key at a time: visitors arriving together share one query.
+  - Each caller gets its own copy (`structuredClone`), so nothing a page does to its data reaches the next visitor.
+  - Failures are not kept. A call that pins the clock (a Date argument: tests, jobs) always reads the database.
+  - **Every `audit()` empties it**, at once and again 1 s later (after the surrounding transaction commits). The team sees its own edits immediately; changes made by the worker (payment jobs, deadlines) show within the few seconds.
+  - Within one render the same call is shared even with the cache off (React `cache`): a title page reads its title once.
+  - Not cached: anything about the visitor (session, likes, own suggestions or bingo), and anything a write decides on (checkout reads its own rows).
+  - The browser tests run with it off (`PUBLIC_CACHE_SECONDS=0`), since they edit the database and reload at once; `E2E_PUBLIC_CACHE_SECONDS` turns it on to measure.
+- **Result** (same build, 30 visitors at once for 8 s on each page, straight to the app):
+
+  | page | cache off | cache on (5 s) |
+  |---|---|---|
+  | Filmes `/` | 33 req/s, p95 1 599 ms | 74 req/s, p95 541 ms |
+  | `/fila` | 52 req/s, p95 740 ms | 133 req/s, p95 342 ms |
+  | `/cronograma` | 52 req/s, p95 767 ms | 115 req/s, p95 366 ms |
+  | a title page | 55 req/s, p95 731 ms | 116 req/s, p95 356 ms |
+  | `/ranking` | 48 req/s, p95 743 ms | 137 req/s, p95 297 ms |
+  | `/avaliacoes` | 61 req/s, p95 641 ms | 86 req/s, p95 458 ms |
+
+  Database round trips per request: Filmes 32 → 5, a title page 28 → 3, Cronograma 35 → 11, `/contato` 5 → 0 (measured over 5 requests, so one refill is spread over them).
+- **Images:** the hero warms its neighbours with `<link rel="preload" as="image" type="image/avif">` at the hero's own `sizes` (`HERO_SIZES`), the file the next slide really shows; a browser without AVIF skips the hint.
+- **nginx:**
+  - `/fx/`, `/seasonal/`, `/oscars/` and `/sounds/` (decorations and sounds, answered by the app with `max-age=0`) now get one day of browser cache plus a week of stale-while-revalidate. Their names stay stable when the art changes, so not immutable.
+  - The access log gains `"urt"`, the app's share of each request.
+- **Measuring in production:** `sudo /opt/wiskiflix/scripts/ops/slow-pages.sh [24h|7d] [top]` reads nginx's log and prints, per route (slugs, usernames, order codes and ids grouped), requests, 5xx, p50, p95, max, the app's p95 and the average size. Static files, images and the live streams are left out. Docker keeps about 30 MB of nginx log, so "7d" means as far back as that goes.

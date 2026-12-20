@@ -13,6 +13,7 @@ import { normalizeUsername, USERNAME_PATTERN } from '@/lib/username';
 import { nameBadgeOf, nameBadgeUserSelect } from '../community/name-badge';
 import { db } from '../db';
 import { decodeCursor, encodeCursor } from './cursor';
+import { publicCached } from '@/server/cache/public';
 
 /**
  * Review read models (03 §5.4). Public lists show VISIBLE reviews of authors whose account still
@@ -182,7 +183,7 @@ export async function ratingSummary(itemId: string): Promise<RatingSummary> {
 }
 
 /** { itemId → { count, average10 } } for the watched-titles grid on /avaliacoes. */
-export async function ratingsFor(itemIds: string[]) {
+async function ratingsForFresh(itemIds: string[]) {
   if (!itemIds.length) return new Map<string, { count: number; average10: number }>();
   const groups = await db().review.groupBy({
     by: ['itemId'],
@@ -276,3 +277,6 @@ export async function topReview(itemId: string): Promise<PublicReview | null> {
   });
   return row ? toPublicReview(row) : null;
 }
+
+/** Read from memory for a few seconds (2026-12-19, src/server/cache/public.ts). */
+export const ratingsFor = publicCached('reviews.ratingsFor', ratingsForFresh);

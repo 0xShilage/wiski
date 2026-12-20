@@ -5,9 +5,10 @@ import { getEnv } from '../env';
 import { activeRuleSet } from '../pricing/ruleset';
 import { perkFor } from './orders';
 import { CLOSED_COPY, checkoutStatus, currentLegal } from './status';
+import { publicCached } from '@/server/cache/public';
 
 /** What the checkout forms on the detail pages need (no secrets: the Turnstile site key is public). */
-export async function checkoutProps(): Promise<CheckoutProps> {
+async function checkoutPropsFresh(): Promise<CheckoutProps> {
   const [status, rs, legal, ctx] = await Promise.all([
     checkoutStatus(),
     activeRuleSet(),
@@ -32,3 +33,6 @@ export async function checkoutProps(): Promise<CheckoutProps> {
     contributionMinCents: rs?.config.contributions.minCents ?? 500,
   };
 }
+
+/** Read from memory for a few seconds (2026-12-19, src/server/cache/public.ts). */
+export const checkoutProps = publicCached('checkout.checkoutProps', checkoutPropsFresh);

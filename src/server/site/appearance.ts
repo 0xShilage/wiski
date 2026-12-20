@@ -9,6 +9,7 @@ import { db } from '../db';
 import { Problems } from '../http/problem';
 import { logger } from '../log';
 import { codePointLength, plainText } from '../text/sanitize';
+import { publicCached } from '@/server/cache/public';
 
 /**
  * Appearance (2026-11-10): the seasonal theme and the home pop-up, both in AppSetting rows,
@@ -60,7 +61,7 @@ export function activeTheme(s: SeasonSetting, now = new Date()): Season | null {
 }
 
 /** The theme to paint now, or null (the root layout asks on every page: one primary-key read). */
-export async function currentSeason(now = new Date()): Promise<Season | null> {
+async function currentSeasonFresh(now = new Date()): Promise<Season | null> {
   try {
     return activeTheme(await getSeasonSetting(), now);
   } catch (err) {
@@ -236,7 +237,7 @@ export async function setPopup(ctx: Ctx, input: PopupInput, now = new Date()) {
 }
 
 /** What the home page shows (null = nothing): on, and not past its last day. */
-export async function homePopup(now = new Date()): Promise<HomePopup | null> {
+async function homePopupFresh(now = new Date()): Promise<HomePopup | null> {
   try {
     const s = await getPopupSetting();
     if (!s?.active || !s.title || !s.body) return null;
@@ -259,3 +260,7 @@ export async function homePopup(now = new Date()): Promise<HomePopup | null> {
     return null;
   }
 }
+
+/** Read from memory for a few seconds (2026-12-19, src/server/cache/public.ts). */
+export const currentSeason = publicCached('site.currentSeason', currentSeasonFresh);
+export const homePopup = publicCached('site.homePopup', homePopupFresh);

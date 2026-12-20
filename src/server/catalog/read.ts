@@ -18,6 +18,7 @@ import { campaignState, formulaGoal } from './campaigns';
 import { offStreamBlock, openOrderCount } from './offstream';
 import { missingForPublish } from './service';
 import type { TrailPart } from '@/lib/trail';
+import { publicCached } from '@/server/cache/public';
 
 export type { PublicCampaign, PublicItem, PublicState } from '@/lib/catalog/types';
 
@@ -161,7 +162,7 @@ function toPublic(row: PublicRow, now: Date): PublicItem {
 }
 
 /** Live items of a kind in slot order (the carousel / campaign grid). */
-export async function listPublic(kind: ItemKind, now = new Date()): Promise<PublicItem[]> {
+async function listPublicFresh(kind: ItemKind, now = new Date()): Promise<PublicItem[]> {
   const rows = await db().catalogItem.findMany({
     where: { kind, status: { in: [...PUBLIC_STATUSES] } },
     orderBy: { slot: 'asc' },
@@ -172,7 +173,7 @@ export async function listPublic(kind: ItemKind, now = new Date()): Promise<Publ
 
 /** Detail page: live or already watched — also after the slot was replaced (ARCHIVED), so a
  *  watched title keeps its page and its reviews. */
-export async function getPublic(kind: ItemKind, slug: string, now = new Date()) {
+async function getPublicFresh(kind: ItemKind, slug: string, now = new Date()) {
   const row = await db().catalogItem.findFirst({
     where: {
       kind,
@@ -213,7 +214,7 @@ export async function getPublic(kind: ItemKind, slug: string, now = new Date()) 
 }
 
 /** Watched titles for Avaliações (newest first). */
-export async function listWatched(limit = 24, now = new Date()) {
+async function listWatchedFresh(limit = 24, now = new Date()) {
   const rows = await db().catalogItem.findMany({
     where: { status: { in: ['WATCHED', 'ARCHIVED'] }, watchedAt: { not: null } },
     orderBy: { watchedAt: 'desc' },
@@ -233,7 +234,7 @@ export async function listWatched(limit = 24, now = new Date()) {
  */
 const WATCHED_SEARCH_CAP = 2000;
 
-export async function watchedTitles(
+async function watchedTitlesFresh(
   kind?: ItemKind,
   query?: string | null,
   limit = 120,
@@ -525,3 +526,9 @@ async function trailParts(itemId: string): Promise<TrailPart[]> {
       franchisePosition: r.franchisePosition,
     }));
 }
+
+/** Read from memory for a few seconds (2026-12-19, src/server/cache/public.ts). */
+export const listPublic = publicCached('catalog.listPublic', listPublicFresh);
+export const getPublic = publicCached('catalog.getPublic', getPublicFresh);
+export const listWatched = publicCached('catalog.listWatched', listWatchedFresh);
+export const watchedTitles = publicCached('catalog.watchedTitles', watchedTitlesFresh);

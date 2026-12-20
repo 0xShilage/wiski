@@ -142,6 +142,10 @@ async function main() {
     MEDIA_DIR: mediaDir,
     WIKI_TEST_ORIGIN: wiki.origin,
     LOG_LEVEL: 'warn',
+    // the specs edit the database directly and reload at once: no public-page memory here (the
+    // cache itself is covered by tests/unit/public-cache.test.ts and the integration tests)
+    // (E2E_PUBLIC_CACHE_SECONDS turns it on to measure: scripts/perf/measure-pages.mjs)
+    PUBLIC_CACHE_SECONDS: process.env.E2E_PUBLIC_CACHE_SECONDS ?? '0',
   };
   // R1: the fictional catalogue (scripts/seed-dev.ts) through the real services and media
   // pipeline, so the pages, carousel and dashboard have every state to show.

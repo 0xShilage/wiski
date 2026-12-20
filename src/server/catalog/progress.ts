@@ -1,6 +1,7 @@
 import 'server-only';
 import type { ItemKind } from '@/generated/prisma/client';
 import { db } from '../db';
+import { publicCached } from '@/server/cache/public';
 
 /**
  * The home page's progress block (Phase 6): titles watched on stream, how long they run in total
@@ -17,7 +18,7 @@ export type WatchProgress = {
 const zero = (): PerKind => ({ MOVIE: 0, SERIES: 0, FRANCHISE: 0, ANIME: 0 });
 const sum = (k: PerKind) => k.MOVIE + k.SERIES + k.FRANCHISE;
 
-export async function watchProgress(): Promise<WatchProgress> {
+async function watchProgressFresh(): Promise<WatchProgress> {
   const [watchedRows, movieQueue, campaignQueue] = await Promise.all([
     // watchedAt survives archiving (a replaced slot still counts as watched); titles Iara logged
     // as watched off stream are not part of the live progress
@@ -50,3 +51,6 @@ export async function watchProgress(): Promise<WatchProgress> {
     queued: { total: sum(queued), byKind: queued },
   };
 }
+
+/** Read from memory for a few seconds (2026-12-19, src/server/cache/public.ts). */
+export const watchProgress = publicCached('catalog.watchProgress', watchProgressFresh);

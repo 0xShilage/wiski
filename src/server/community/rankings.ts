@@ -4,6 +4,7 @@ import { db } from '../db';
 import { type NameBadge } from '@/lib/name-badge';
 import { nameBadgeOf, nameBadgeUserSelect } from './name-badge';
 import { countedOrders } from './achievements';
+import { publicCached } from '@/server/cache/public';
 
 /**
  * /ranking (2026-11-04): who sponsored the most movies (with their name shown), who wrote the most
@@ -129,7 +130,7 @@ export async function ranking(
   return rows(groups.map((g) => ({ userId: g.userId, value: g._sum.likeCount ?? 0 })));
 }
 
-export async function rankings(now = new Date()) {
+async function rankingsFresh(now = new Date()) {
   const [sponsorsMonth, sponsorsAll, criticsMonth, criticsAll, likes, bingoMonth, bingoAll] =
     await Promise.all([
       ranking('patrocinadores', 'mes', now),
@@ -147,3 +148,6 @@ export async function rankings(now = new Date()) {
     bingo: { mes: bingoMonth, geral: bingoAll },
   };
 }
+
+/** Read from memory for a few seconds (2026-12-19, src/server/cache/public.ts). */
+export const rankings = publicCached('community.rankings', rankingsFresh);

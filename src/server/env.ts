@@ -118,6 +118,10 @@ export const envSchema = z
     LOG_LEVEL: z
       .enum(['silent', 'fatal', 'error', 'warn', 'info', 'debug', 'trace'])
       .default('info'),
+
+    /** Seconds the public pages' data stays in memory (2026-12-19, src/server/cache/public.ts).
+     *  Unset: 5 in production, 0 (off) in development and tests. */
+    PUBLIC_CACHE_SECONDS: optional(z.coerce.number().int().min(0).max(60)),
   })
   .superRefine((env, ctx) => {
     const issue = (path: string, message: string) =>

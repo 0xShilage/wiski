@@ -13,6 +13,7 @@ import { db } from '../db';
 import { pgErrorCode, PG } from '../db-errors';
 import { HttpError, Problems } from '../http/problem';
 import { codePointLength, plainText } from '../text/sanitize';
+import { publicCached } from '@/server/cache/public';
 
 /**
  * The Links page (Phase 6): the streamer's link-in-bio list. STREAMER edits it in the dashboard;
@@ -56,7 +57,7 @@ function view(l: SocialLink): LinkView {
 }
 
 /** Public page: visible links only. */
-export async function publicLinks(): Promise<LinkView[]> {
+async function publicLinksFresh(): Promise<LinkView[]> {
   const rows = await db().socialLink.findMany({
     where: { visible: true },
     orderBy: { position: 'asc' },
@@ -244,3 +245,6 @@ export async function reorderLinks(ctx: Ctx, ids: string[]): Promise<LinkView[]>
     }),
   );
 }
+
+/** Read from memory for a few seconds (2026-12-19, src/server/cache/public.ts). */
+export const publicLinks = publicCached('links.publicLinks', publicLinksFresh);

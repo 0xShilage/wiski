@@ -7,6 +7,7 @@ import { audit } from '../audit/audit';
 import { db } from '../db';
 import { HttpError, Problems } from '../http/problem';
 import { nameBadgeOf, nameBadgeUserSelect } from './name-badge';
+import { publicCached } from '@/server/cache/public';
 
 /**
  * Birthdays (2026-12-18, docs/phase-6/README.md §71). The team sets a viewer's day and month in
@@ -131,7 +132,7 @@ export type PublicBirthday = {
 };
 
 /** The public tab: everyone listed, from today on, for the next 365 days. */
-export async function upcomingBirthdays(now = new Date()): Promise<PublicBirthday[]> {
+async function upcomingBirthdaysFresh(now = new Date()): Promise<PublicBirthday[]> {
   const rows = await db().birthday.findMany({
     where: { user: { status: 'ACTIVE', username: { not: null } } },
     include: { user: { select: { username: true, avatarKey: true, ...nameBadgeUserSelect } } },
@@ -147,3 +148,9 @@ export async function upcomingBirthdays(now = new Date()): Promise<PublicBirthda
     }))
     .sort((a, b) => a.inDays - b.inDays || a.username.localeCompare(b.username));
 }
+
+/** Read from memory for a few seconds (2026-12-19, src/server/cache/public.ts). */
+export const upcomingBirthdays = publicCached(
+  'community.upcomingBirthdays',
+  upcomingBirthdaysFresh,
+);

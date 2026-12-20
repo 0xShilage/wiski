@@ -41,6 +41,7 @@ for (const [label, path, kind] of [
   ['API', '/api/health', 'api'],
   ['brand asset', '/brand/logo-wiski-lilac.svg', 'static'],
   ['profile picture', '/avatars/perfil-01-128.webp', 'static'],
+  ['decoration', '/oscars/estatueta-dourada.webp', 'static'],
   ['favicon', '/favicon.ico', 'static-app'],
 ] as const) {
   test(`${label} (${path}): every security header exactly once`, async ({ request }) => {
@@ -79,6 +80,22 @@ test('hashed build assets are immutable (cache header once)', async ({ request }
   const { counts } = await headerCounts(request, js);
   expect(counts.get('cache-control')).toEqual(['public, max-age=31536000, immutable']);
   expect(counts.get('x-content-type-options')).toEqual(['nosniff']);
+});
+
+test('decorations and sounds: a day of browser cache, then revalidated in the background (2026-12-19)', async ({
+  request,
+}) => {
+  for (const path of [
+    '/oscars/estatueta-dourada.webp',
+    '/seasonal/aniversario.svg',
+    '/fx/icon-live.png',
+  ]) {
+    const { res, counts } = await headerCounts(request, path);
+    expect(res.status(), path).toBe(200);
+    expect(counts.get('cache-control'), path).toEqual([
+      'public, max-age=86400, stale-while-revalidate=604800',
+    ]);
+  }
 });
 
 test('/api/ready is not reachable from outside the Docker network', async ({ request }) => {

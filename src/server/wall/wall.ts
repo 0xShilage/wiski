@@ -4,6 +4,7 @@ import { type Picture, pictureFrom } from '@/lib/media';
 import { streamSafeName } from '@/lib/stream-safe';
 import { db } from '../db';
 import { publicSponsor, sponsorSelect } from '../live/sponsor';
+import { publicCached } from '@/server/cache/public';
 
 /**
  * Mural de apoiadores (2026-11-09): a thank-you per sponsored title, with the names of the
@@ -26,7 +27,7 @@ export type WallEntry = {
 
 const COUNTED = ['PAID', 'SCHEDULED', 'WATCHING', 'COMPLETED'] as const;
 
-export async function supportersWall(limit = 120): Promise<WallEntry[]> {
+async function supportersWallFresh(limit = 120): Promise<WallEntry[]> {
   const orders = await db().order.findMany({
     where: { wallOptIn: true, showSponsorName: true, status: { in: [...COUNTED] } },
     orderBy: { paidAt: 'desc' },
@@ -69,3 +70,6 @@ export async function supportersWall(limit = 120): Promise<WallEntry[]> {
   }
   return [...byItem.values()];
 }
+
+/** Read from memory for a few seconds (2026-12-19, src/server/cache/public.ts). */
+export const supportersWall = publicCached('wall.supportersWall', supportersWallFresh);

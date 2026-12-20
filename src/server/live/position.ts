@@ -2,13 +2,14 @@ import 'server-only';
 import { placeOnSession, type TitleQueueStatus } from '@/lib/queue-position';
 import { db } from '../db';
 import { entryDone, queue, sessionWithEntries } from './schedule';
+import { publicCached } from '@/server/cache/public';
 
 /**
  * A title page's "Na fila" card (2026-11-04): only facts the public schedule already shows —
  * which live it's booked on, its place among that live's titles, the queue order of paid titles
  * still waiting for a date. Read-only: never changes an order or a session.
  */
-export async function titleQueueStatus(
+async function titleQueueStatusFresh(
   item: { id: string; kind: 'MOVIE' | 'SERIES' | 'FRANCHISE' | 'ANIME' },
   now = new Date(),
 ): Promise<TitleQueueStatus | null> {
@@ -101,3 +102,6 @@ async function placeIn(
     estimatedAt: place.estimatedAt.toISOString(),
   };
 }
+
+/** Read from memory for a few seconds (2026-12-19, src/server/cache/public.ts). */
+export const titleQueueStatus = publicCached('live.titleQueueStatus', titleQueueStatusFresh);

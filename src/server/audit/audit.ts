@@ -6,6 +6,7 @@ import { avatarKeySchema } from '@/lib/avatars';
 import { SEASONS } from '@/lib/season';
 import { USERNAME_PATTERN } from '@/lib/username';
 import { db } from '../db';
+import { invalidatePublicCache } from '@/server/cache/public';
 
 /**
  * Append-only, hash-chained audit log (02 §4, 05 §13). The DB trigger assigns id, time and the
@@ -541,4 +542,8 @@ export async function audit<A extends AuditAction>(
       requestId: entry.requestId ?? null,
     },
   });
+  // every audited change can show on a public page: forget the pages' few seconds of memory now,
+  // and once more after the surrounding transaction has had time to commit (2026-12-19)
+  invalidatePublicCache();
+  setTimeout(invalidatePublicCache, 1_000).unref();
 }

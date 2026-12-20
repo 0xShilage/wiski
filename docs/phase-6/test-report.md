@@ -616,3 +616,10 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 - `tests/unit/movie-crowdfunding.test.ts` (3): the goal's rounding, the funded status per kind, the movie line's copy.
 - The checkout tests keep creating single-payment movie orders through the old handler (`tests/support/checkout.ts`), since orders from before the change still settle through that code.
 - e2e: the movie page's vaquinha panel on desktop and phone (`detail-layout`); the design-audit and viewport checks now look at `#contribuir`.
+
+## Addendum — faster pages (2026-12-19)
+
+- `tests/unit/public-cache.test.ts` (7): the lifetime, keys per argument and the Date bypass, one load for visitors arriving together, a copy per caller (Dates and Maps kept), failures not kept, an audited change empties it even during a load, and the per-render sharing with the cache off.
+- `tests/integration/public-cache.test.ts` (2): against Postgres, a direct write waits for the lifetime while an audited change (a birthday) shows the new title at once on the list and the title page; a pinned clock reads the database.
+- `tests/unit/ops-scripts.test.ts`: `slow-pages.sh` on a sample nginx log (grouping, percentiles, retried upstream times added, static files and streams left out, a bad period refused).
+- Measurements: `scripts/perf/measure-pages.mjs` (per page, one visitor) and `scripts/perf/load-pages.mjs` (30 at once); the numbers are in README §74.

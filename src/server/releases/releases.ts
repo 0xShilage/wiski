@@ -6,6 +6,7 @@ import { audit } from '../audit/audit';
 import { db } from '../db';
 import { Problems } from '../http/problem';
 import { codePointLength, plainText } from '../text/sanitize';
+import { publicCached } from '@/server/cache/public';
 
 /**
  * "Próximas temporadas" (2026-11-01): when the next season of a series comes out, shown on the
@@ -52,7 +53,7 @@ export type PublicRelease = {
 const mediaSelect = { select: { width: true, height: true, variants: true, lqip: true } } as const;
 
 /** Cronograma: from a week ago on, soonest first. */
-export async function publicReleases(now = new Date()): Promise<PublicRelease[]> {
+async function publicReleasesFresh(now = new Date()): Promise<PublicRelease[]> {
   const today = todaySaoPaulo(now);
   const from = new Date(today.getTime() - RELEASE_RECENT_DAYS * 86_400_000);
   const rows = await db().seasonRelease.findMany({
@@ -332,3 +333,6 @@ export async function deleteRelease(ctx: Ctx, id: string): Promise<void> {
     );
   });
 }
+
+/** Read from memory for a few seconds (2026-12-19, src/server/cache/public.ts). */
+export const publicReleases = publicCached('releases.publicReleases', publicReleasesFresh);

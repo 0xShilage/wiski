@@ -3,6 +3,7 @@ import { isEpisodic } from '@/lib/catalog/kinds';
 import { franchiseGoalCents, movieListPriceCents, seriesGoalCents } from '@/lib/catalog/pricing';
 import { BOARD_STATUSES } from '@/lib/catalog/kinds';
 import { db } from '../db';
+import { publicCached } from '@/server/cache/public';
 
 /**
  * "Meta total" (2026-11-01): every current goal on the site added together — each movie on the
@@ -97,7 +98,7 @@ export function sumTotals(rows: Row[]): TotalGoal {
   };
 }
 
-export async function totalGoal(): Promise<TotalGoal> {
+async function totalGoalFresh(): Promise<TotalGoal> {
   const rows = await db().catalogItem.findMany({
     where: { status: { in: [...BOARD_STATUSES] } },
     select: {
@@ -112,3 +113,6 @@ export async function totalGoal(): Promise<TotalGoal> {
   });
   return sumTotals(rows);
 }
+
+/** Read from memory for a few seconds (2026-12-19, src/server/cache/public.ts). */
+export const totalGoal = publicCached('goals.totalGoal', totalGoalFresh);

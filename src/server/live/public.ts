@@ -5,6 +5,7 @@ import { db } from '../db';
 import { DAY_OFF_PUBLIC_HORIZON_DAYS, daysOff } from './daysoff';
 import { entryDone, type QueueEntry, sessionsWithEntries } from './schedule';
 import { publicSponsor, sponsorSelect } from './sponsor';
+import { publicCached } from '@/server/cache/public';
 
 /**
  * "Próximos na live" (11 §3, O7): the next lives and their titles, for everyone. Only public
@@ -65,7 +66,7 @@ function nowLabel(s: {
   return s.nowItem?.title ?? null;
 }
 
-export async function publicSchedule(now = new Date(), take = 4): Promise<PublicSession[]> {
+async function publicScheduleFresh(now = new Date(), take = 4): Promise<PublicSession[]> {
   const sessions = await sessionsWithEntries({
     from: new Date(now.getTime() - 6 * 3_600_000),
     statuses: ['PLANNED', 'LIVE'],
@@ -182,7 +183,7 @@ export async function cronograma(now = new Date()): Promise<CronogramaDay[]> {
  * countdown starts from this same instant, so the server's HTML and the browser's first render
  * agree.
  */
-export async function cronogramaAt(
+async function cronogramaAtFresh(
   now = new Date(),
 ): Promise<{ now: number; days: CronogramaDay[] }> {
   return { now: now.getTime(), days: await cronograma(now) };
@@ -264,7 +265,7 @@ const filaItemSelect = {
 } as const;
 const TIER_ORDER: Record<string, number> = { topo: 0, prioridade: 1 };
 
-export async function publicQueue(): Promise<FilaEntry[]> {
+async function publicQueueFresh(): Promise<FilaEntry[]> {
   const [orders, campaigns] = await Promise.all([
     db().order.findMany({
       where: {
@@ -369,7 +370,7 @@ export async function publicQueue(): Promise<FilaEntry[]> {
 }
 
 /** Is a live session marked "Ao vivo" in Cronograma right now? (home page Twitch block) */
-export async function liveNow(): Promise<boolean> {
+async function liveNowFresh(): Promise<boolean> {
   const s = await db().streamSession.findFirst({ where: { status: 'LIVE' }, select: { id: true } });
   return s !== null;
 }
@@ -381,8 +382,15 @@ export async function liveNow(): Promise<boolean> {
  */
 export type LiveStatus = { live: boolean; now: string | null };
 
-export async function liveStatus(now = new Date()): Promise<LiveStatus> {
+async function liveStatusFresh(now = new Date()): Promise<LiveStatus> {
   if (!(await liveNow())) return { live: false, now: null };
   const [s] = await sessionsWithEntries({ from: now, statuses: ['LIVE'], take: 1 });
   return { live: true, now: s ? nowLabel(s) : null };
 }
+
+/** Read from memory for a few seconds (2026-12-19, src/server/cache/public.ts). */
+export const liveStatus = publicCached('live.liveStatus', liveStatusFresh);
+export const liveNow = publicCached('live.liveNow', liveNowFresh);
+export const publicSchedule = publicCached('live.publicSchedule', publicScheduleFresh);
+export const cronogramaAt = publicCached('live.cronogramaAt', cronogramaAtFresh);
+export const publicQueue = publicCached('live.publicQueue', publicQueueFresh);

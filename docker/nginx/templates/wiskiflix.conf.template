@@ -108,6 +108,16 @@ server {
     proxy_pass http://wf_app;
   }
 
+  # The site's own decorations and sounds (2026-12-19, "faster pages"): the app answers them with
+  # max-age=0, so every visit asked again. Names are stable and do change content now and then
+  # (a new statuette, a new season pattern) → one day, then revalidated in the background.
+  location ~ ^/(?:fx|seasonal|oscars|sounds)/ {
+    include ${WF_SNIPPETS}/security-headers.conf;
+    proxy_hide_header Cache-Control;
+    add_header Cache-Control "public, max-age=86400, stale-while-revalidate=604800" always;
+    proxy_pass http://wf_app;
+  }
+
   # Processed images, straight from MEDIA_DIR (never proxied).
   location /media/ {
     alias ${WF_MEDIA_ROOT}/;

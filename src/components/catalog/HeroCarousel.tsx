@@ -16,6 +16,8 @@ import { PriceLine, SponsorCta } from './SponsorLine';
 import { TrailerButton } from './TrailerButton';
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
+/** The hero backdrop's `sizes`, shared by the <picture> and the warm-up of its neighbours. */
+const HERO_SIZES = '(max-width: 760px) 100vw, 72vw';
 
 /**
  * Filmes hero carousel (11 §3, design §2). Server-rendered with the first movie; this island
@@ -36,6 +38,7 @@ export function HeroCarousel({
   const [announce, setAnnounce] = useState('');
   const track = useRef<HTMLUListElement>(null);
   const swipe = useRef<{ x: number; y: number; id: number } | null>(null);
+  const warmed = useRef(new Set<string>());
   const n = items.length;
   const item = items[Math.min(index, n - 1)]!;
 
@@ -64,14 +67,22 @@ export function HeroCarousel({
     track.current?.scrollTo({ left: 0 });
   }, [index]);
 
-  // Warm the neighbours' backdrops so the next click paints immediately.
+  // Warm the neighbours' backdrops so the next click paints immediately — the same file the
+  // <picture> will pick (2026-12-19): AVIF at the hero's own sizes. It used to warm the WebP at
+  // 72vw, three to five times heavier and never used, since the browser then chose the AVIF.
+  // A browser without AVIF skips the hint (`type`) and loads on click, as before the warm-up.
   useEffect(() => {
     for (const k of [index + 1, index - 1]) {
       const pic = items[((k % n) + n) % n]?.backdrop;
-      if (!pic) continue;
-      const img = new Image();
-      img.sizes = '72vw';
-      img.srcset = pic.webp;
+      if (!pic || warmed.current.has(pic.avif)) continue;
+      warmed.current.add(pic.avif);
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'image';
+      link.type = 'image/avif';
+      link.imageSizes = HERO_SIZES;
+      link.imageSrcset = pic.avif;
+      document.head.appendChild(link);
     }
   }, [index, items, n]);
 
@@ -143,12 +154,7 @@ export function HeroCarousel({
       onKeyDown={onKeyDown}
     >
       <div className="wf-hero__art" key={`art-${item.id}`}>
-        <MediaPicture
-          picture={item.backdrop}
-          alt=""
-          sizes="(max-width: 760px) 100vw, 72vw"
-          priority={index === 0}
-        />
+        <MediaPicture picture={item.backdrop} alt="" sizes={HERO_SIZES} priority={index === 0} />
       </div>
       <div className="wf-hero__shade" aria-hidden="true" />
 

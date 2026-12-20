@@ -18,6 +18,7 @@ import { db } from '../db';
 import { PG, pgErrorCode } from '../db-errors';
 import { HttpError, Problems } from '../http/problem';
 import { plainText } from '../text/sanitize';
+import { publicCached } from '@/server/cache/public';
 
 /**
  * Emblemas (2026-11-12, docs/phase-6/README.md §38): time-limited badges for events. The team
@@ -106,7 +107,7 @@ export async function publicBadges(
 }
 
 /** The badges open right now (the home page's call-out). */
-export async function openBadges(now = new Date()): Promise<BadgeView[]> {
+async function openBadgesFresh(now = new Date()): Promise<BadgeView[]> {
   const rows = await db().badge.findMany({
     where: { startsAt: { lte: now }, endsAt: { gt: now } },
     include: include(null),
@@ -371,3 +372,6 @@ export async function deleteBadge(ctx: Ctx, id: string) {
     throw err;
   }
 }
+
+/** Read from memory for a few seconds (2026-12-19, src/server/cache/public.ts). */
+export const openBadges = publicCached('badges.openBadges', openBadgesFresh);

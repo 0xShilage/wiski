@@ -710,7 +710,7 @@ export function AgendaBoard({
                 id={`${id}-season-${e.id}`}
                 type="number"
                 min={1}
-                max={e.plan?.seasonCount ?? 99}
+                max={99}
                 className="wf-input"
                 value={f.season}
                 onChange={(ev) => set({ season: ev.target.value })}
@@ -743,6 +743,13 @@ export function AgendaBoard({
                 required
               />
             </label>
+            {e.plan?.seasonCount && Number(f.season) > e.plan.seasonCount ? (
+              <p className="wf-hint full m-0">
+                A meta cobre{' '}
+                {e.plan.seasonCount === 1 ? '1 temporada' : `${e.plan.seasonCount} temporadas`}.
+                Esta vai além dela, e pode ser agendada normalmente.
+              </p>
+            ) : null}
           </>
         ) : (
           <label className="wf-field" htmlFor={`${id}-film-${e.id}`}>

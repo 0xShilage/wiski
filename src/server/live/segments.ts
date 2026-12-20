@@ -131,11 +131,7 @@ export async function addPart(ctx: Ctx, input: PartInput) {
           { path: 'episodeFrom', message: 'Informe a temporada e os episódios.' },
         ]);
       }
-      if (item.seasonCount && season > item.seasonCount) {
-        throw Problems.validation([
-          { path: 'season', message: `Esta série tem ${item.seasonCount} temporada(s).` },
-        ]);
-      }
+      // any season (2026-12-20): the goal's season count no longer limits the agenda
       if (to < from) {
         throw Problems.validation([
           { path: 'episodeTo', message: 'O último episódio vem depois do primeiro.' },

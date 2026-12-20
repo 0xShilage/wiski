@@ -649,3 +649,7 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 ## Addendum — live mode notice (2026-12-20)
 
 - `tests/e2e/admin-nav.spec.ts`: in Modo ao vivo, adding an event shows "Evento adicionado: feito." under the live card's items, in the card's column, and the "Atalhos da live" card keeps its place; the event is taken off again.
+
+## Addendum — seasons beyond the goal (2026-12-20)
+
+- `tests/integration/live-segments.test.ts`: a series whose goal covers 1 season books T2 · E1 (200, label "T2 · E1"); the old "season above the count → 422" assertion was removed.

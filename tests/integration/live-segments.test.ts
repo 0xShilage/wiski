@@ -180,6 +180,23 @@ describe('a series watched a few episodes per live', () => {
     expect(logs.at(-1)!.metadata).toEqual({ sessionId: later.id, finish: true });
   });
 
+  it('a season beyond the goal can be booked (2026-12-20)', async () => {
+    const mod = await as('MODERATOR');
+    const { campaign } = await series(1);
+    const s = await makeSession({ capacity: 600 });
+    const r = await post(mod, {
+      action: 'part',
+      campaignId: campaign.id,
+      sessionId: s.id,
+      season: 2,
+      episodeFrom: 1,
+      minutes: 61,
+    });
+    expect(r.res.status).toBe(200);
+    expect(await segment((r.json.segment as { id: string }).id)).toMatchObject({
+      label: 'T2 · E1',
+    });
+  });
   it('refuses what does not fit, the wrong kind of part, and a campaign not funded', async () => {
     const mod = await as('MODERATOR');
     const { campaign } = await series(2);
@@ -197,7 +214,6 @@ describe('a series watched a few episodes per live', () => {
       'SESSION_FULL',
     );
     expect((await part({ film: 1 })).res.status).toBe(422);
-    expect((await part({ season: 3, episodeFrom: 1 })).res.status).toBe(422);
     expect((await part({ season: 1, episodeFrom: 5, episodeTo: 2 })).res.status).toBe(422);
     expect((await part({ season: 1, episodeFrom: 1, unknown: true })).res.status).toBe(422);
     // one episode: "to" defaults to "from"

@@ -3,6 +3,7 @@ import { adminGate } from '@/components/admin/AdminGate';
 import { Dashboard } from '@/components/admin/Dashboard';
 import { adminCounts, getAdmin, listAdmin } from '@/server/catalog/read';
 import { opsCounts } from '@/server/admin/counts';
+import { adminNavState } from '@/server/admin/nav';
 
 export const metadata: Metadata = { title: 'Catálogo' };
 
@@ -31,11 +32,12 @@ export default async function CatalogoPage({ searchParams }: Props) {
       : 'filmes';
   const kind = TIPO[tipo];
   const id = typeof params.item === 'string' && UUID.test(params.item) ? params.item : null;
-  const [items, counts, item, ops] = await Promise.all([
+  const [items, counts, item, ops, nav] = await Promise.all([
     listAdmin(kind),
     adminCounts(),
     id ? getAdmin(id) : Promise.resolve(null),
     opsCounts(),
+    adminNavState(),
   ]);
 
   return (
@@ -46,6 +48,7 @@ export default async function CatalogoPage({ searchParams }: Props) {
       initialItem={item && item.kind === kind ? item : null}
       user={{ username: ctx.user.username ?? 'moderacao', role: ctx.user.role }}
       ops={ops}
+      nav={nav}
     />
   );
 }

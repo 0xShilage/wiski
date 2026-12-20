@@ -334,6 +334,7 @@ export const MATRIX: Row[] = [
     headers: { 'idempotency-key': NO_ID },
   }),
   R('/api/v1/admin/users', 'GET', 'moderator'),
+  R('/api/v1/admin/search', 'GET', 'moderator', { url: '/api/v1/admin/search?q=fall' }),
   R('/api/v1/admin/users/[id]/suspend', 'POST', 'moderator', {
     params: { id: NO_ID },
     body: { days: 1 },

@@ -1,19 +1,16 @@
-import { LIVE_LIMIT } from '@/lib/catalog/pricing';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Logo } from '@/components/brand/Logo';
+import {
+  groupOf,
+  labelOf,
+  type AdminCounts,
+  type AdminGroupId,
+  type AdminSection,
+} from '@/lib/admin/nav';
 import type { Role } from '@/generated/prisma/enums';
-import { OpsNav, type OpsCounts, type OpsSection } from './OpsNav';
-import { RoleTag } from './RoleTag';
+import { AdminNav } from './AdminNav';
 
-const CATALOG = [
-  ['filmes', 'Filmes', 'MOVIE', LIVE_LIMIT.MOVIE],
-  ['series', 'Séries', 'SERIES', LIVE_LIMIT.SERIES],
-  ['franquias', 'Franquias', 'FRANCHISE', LIVE_LIMIT.FRANCHISE],
-  ['animes', 'Animes', 'ANIME', LIVE_LIMIT.ANIME],
-] as const;
-
-/** Dashboard pages other than the catalogue board: sidebar + one content column. */
+/** Dashboard pages other than the catalogue board: the menu + one content column. */
 export function AdminShell({
   active,
   title,
@@ -21,46 +18,47 @@ export function AdminShell({
   user,
   catalog,
   counts,
+  open,
+  hidden,
   children,
 }: {
-  active: OpsSection;
+  active: AdminSection;
   title: string;
   lead?: string;
   user: { username: string | null; role: Role };
   catalog: Record<'MOVIE' | 'SERIES' | 'FRANCHISE' | 'ANIME', number>;
-  counts: OpsCounts;
+  counts: AdminCounts;
+  open: AdminGroupId[];
+  hidden: AdminSection[];
   children: ReactNode;
 }) {
+  const group = groupOf(active);
   return (
     <div className="wf-admin wf-admin--two">
-      <aside className="wf-admin__side" aria-label="Painel">
-        <Link href="/" className="wf-logo" aria-label="Wiski — ver o site">
-          <Logo />
-        </Link>
-        <p className="wf-admin__group">Catálogo</p>
-        <nav className="wf-admin__nav" aria-label="Catálogo">
-          {CATALOG.map(([tipo, label, kind, limit]) => (
-            <Link key={tipo} href={`/admin/catalogo?tipo=${tipo}`} prefetch={false}>
-              {label}
-              <small>
-                {catalog[kind]}/{limit}
-              </small>
-            </Link>
-          ))}
-        </nav>
-        <OpsNav active={active} counts={counts} role={user.role} />
-        <div className="wf-admin__me">
-          <p className="m-0 font-semibold">
-            @{user.username ?? 'moderacao'} <RoleTag role={user.role} />
-          </p>
-          <p className="wf-admin__ok m-0 mt-1">● Verificação em duas etapas ok</p>
-          <Link href="/perfil" className="wf-linkbtn text-xs">
-            Perfil
-          </Link>
-        </div>
-      </aside>
+      <AdminNav
+        active={active}
+        counts={counts}
+        catalog={catalog}
+        open={open}
+        hidden={hidden}
+        user={user}
+      />
       <section className="wf-mod" aria-labelledby="adm-title">
         <div>
+          {active === 'hoje' ? null : (
+            // the way back (2026-12-19): Hoje › group › this page
+            <nav aria-label="Caminho" className="wf-crumbs">
+              <ol>
+                <li>
+                  <Link href="/admin/hoje" prefetch={false}>
+                    Hoje
+                  </Link>
+                </li>
+                {group ? <li>{group.label}</li> : null}
+                <li aria-current="page">{labelOf(active)}</li>
+              </ol>
+            </nav>
+          )}
           <h1 className="wf-h1" id="adm-title">
             {title}
           </h1>

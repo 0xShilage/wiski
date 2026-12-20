@@ -344,7 +344,7 @@ export async function adminCounts() {
     where: { status: { in: [...LIVE_STATUSES] } },
     _count: { _all: true },
   });
-  const out = { MOVIE: 0, SERIES: 0, FRANCHISE: 0 } as Record<ItemKind, number>;
+  const out: Record<ItemKind, number> = { MOVIE: 0, SERIES: 0, FRANCHISE: 0, ANIME: 0 };
   for (const r of rows) out[r.kind] = r._count._all;
   return out;
 }

@@ -1078,3 +1078,30 @@ Measured first on the production build with the dev seed (`scripts/perf/measure-
   - `/fx/`, `/seasonal/`, `/oscars/` and `/sounds/` (decorations and sounds, answered by the app with `max-age=0`) now get one day of browser cache plus a week of stale-while-revalidate. Their names stay stable when the art changes, so not immutable.
   - The access log gains `"urt"`, the app's share of each request.
 - **Measuring in production:** `sudo /opt/wiskiflix/scripts/ops/slow-pages.sh [24h|7d] [top]` reads nginx's log and prints, per route (slugs, usernames, order codes and ids grouped), requests, 5xx, p50, p95, max, the app's p95 and the average size. Static files, images and the live streams are left out. Docker keeps about 30 MB of nginx log, so "7d" means as far back as that goes.
+
+## 75. Admin: navegação nova (2026-12-19)
+
+Iara's request after the mockups on the WSK canvas ("Painel Wiski — navegação nova"): build them, with the money group named "Financeiro".
+
+- **Menu grouped by task** (`src/lib/admin/nav.ts`, `AdminNav`): Hoje, then Live (Modo ao vivo, Agenda, Chat, Overlays, Roleta, Bingo, Subathon), Catálogo (Filmes, Séries, Franquias, Animes with their counts, Assistidos, Estreias, Guia de Winden), Financeiro (Pedidos, Cupons, Metas), Comunidade (Moderação, Sugestões, Pessoas, Aniversários, Emblemas, Contato), Eventos (Oscar, Jogos), Site (Aparência, Links, Media kit, Análise) and Sistema (Configurações, Auditoria).
+  - Each group folds open and closed. A closed group shows its pending count, or what it holds. The group of the page you're on is always open.
+  - Which groups are open is kept in the `__Host-wf-admin-nav` cookie (ids joined by `.`, `-` for none; no cookie: Live, Financeiro and Comunidade). The server reads it (`adminNavState`), so the menu renders the same way and nothing jumps.
+  - Oscar leaves the menu 30 days after the ceremony (`ceremonyAt` of the Oscar board); search still finds it.
+  - It replaces `OpsNav` and the separate catalogue list. Group names are buttons in sentence case: no small-caps labels.
+  - A unit test fails if an `/admin` page is missing from the groups, or listed twice.
+- **Hoje** (`/admin/hoje`; `/admin` now opens it):
+  - "Precisa de você" lists what waits, with one button each: orders needing attention, campaigns about to pause (3 days or less) or paused, reviews to moderate, suggestions, Roleta prizes and unread contact messages.
+  - Next to it: the live that's on, or the next one, with its booked time and titles, plus the Fila count and the oldest wait.
+  - Read-only (`todayOverview`); every button opens the section that acts.
+  - The new badge `campaigns` joins the others (`opsCounts`); the Hoje badge is their total.
+- **Quick search** (`AdminSearch`, Ctrl+K or ⌘K, or the search button):
+  - Sections by name, group or keyword, matched in the browser without accents.
+  - Titles (original title too) and people by `@username`, from `GET /api/v1/admin/search?q=` (moderator, `RL.admin`, in the authz matrix).
+  - Arrows choose, Enter opens. A title opens its editor (`/admin/catalogo?tipo=…&item=…`); a person opens Pessoas filtered (`/admin/pessoas?q=…`, new).
+- **Modo ao vivo** (`/admin/ao-vivo`): the live that's on (else the next one) with the Agenda's own buttons (start, "Agora assistindo", "Concluído"…), the shortcuts (Roleta, Bingo, Overlays, Agenda) and the chat panel. `AgendaBoard liveOnly` hides the new-session form, the Fila and the days off.
+- **The way back:** every page under the menu shows "Hoje › group › page" above its title.
+- **Tablet and phone:**
+  - Below 1200 px the sidebar becomes a bar (logo, search, "Menu"), and "Menu" opens every section in a side sheet.
+  - At 760 px and below, a bar at the bottom holds Hoje, Agenda, Pedidos, Moderação (with their counts) and "Mais", which opens the same sheet. Buttons are 44 px tall.
+- **Fix found on the way:** the catalogue counts had no Animes entry, so the menu read "/20". `adminCounts` now starts every kind at 0.
+- **Not in this release:** searching orders by code (the Pedidos board has no code filter yet), and actions inside the search (like "Marcar como assistido", from the mockup), so nothing changes without the section's own confirmation.

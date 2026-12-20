@@ -623,3 +623,14 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 - `tests/integration/public-cache.test.ts` (2): against Postgres, a direct write waits for the lifetime while an audited change (a birthday) shows the new title at once on the list and the title page; a pinned clock reads the database.
 - `tests/unit/ops-scripts.test.ts`: `slow-pages.sh` on a sample nginx log (grouping, percentiles, retried upstream times added, static files and streams left out, a bad period refused).
 - Measurements: `scripts/perf/measure-pages.mjs` (per page, one visitor) and `scripts/perf/load-pages.mjs` (30 at once); the numbers are in README §74.
+
+## Addendum — admin navegação nova (2026-12-19)
+
+- `tests/unit/admin-nav.test.ts` (4): every `/admin` page is in exactly one group (Hoje apart), the seven group names, the cookie value (defaults, none, junk ignored), section search without accents or case, and the Hoje total.
+- `tests/integration/admin-today.test.ts` (3): campaigns pausing within 3 days or paused are counted and listed; far ones aren't. The live that's on wins over the next planned one. The search finds titles (original title too) and people by `@username`.
+- `tests/integration/authz.test.ts`: `GET /api/v1/admin/search` row.
+- `tests/e2e/admin-nav.spec.ts`:
+  - desktop: `/admin` → Hoje; groups fold, and stay folded after a reload; a page's group is open; the breadcrumb goes back to Hoje; Ctrl+K finds Pedidos by "pix" and a title, and Enter opens its editor;
+  - live mode: the live and the chat, with no new-session form and no Fila;
+  - phone: the bottom bar (44 px, no sideways scroll), and "Mais" opens every section, where Financeiro › Cupons navigates.
+- `tests/e2e/chat.spec.ts`: the current page is now checked in the breadcrumb, since the phone menu lives in "Mais".

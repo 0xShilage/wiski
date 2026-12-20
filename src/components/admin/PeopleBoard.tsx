@@ -47,9 +47,18 @@ function roleMoves(actor: StaffRole, current: RoleName, name: string): Move[] {
  * longer); the streamer also changes roles, VIP and — since 2026-11-04 — clears the checkout
  * counters of someone who hit the hourly order limit ("Liberar pedidos"). Every action is audited.
  */
-export function PeopleBoard({ initial, role }: { initial: Page; role: StaffRole }) {
+export function PeopleBoard({
+  initial,
+  role,
+  initialQuery = '',
+}: {
+  initial: Page;
+  role: StaffRole;
+  /** ?q= from the quick search (2026-12-19) */
+  initialQuery?: string;
+}) {
   const id = useId();
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(initialQuery);
   const [filter, setFilter] = useState<Filter>('all');
   const [page, setPage] = useState(initial);
   const [busy, setBusy] = useState(false);

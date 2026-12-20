@@ -201,6 +201,8 @@ export const usersQuery = z
     after: before,
   })
   .strict();
+/** GET /api/v1/admin/search?q= (2026-12-19, the panel's quick search). */
+export const adminSearchQuery = z.object({ q: z.string().trim().min(1).max(60) }).strict();
 export const suspendInput = z.object({ days: z.int().min(1).max(3650).nullable() }).strict();
 export const roleInput = z
   .object({ role: z.enum(['USER', 'MODERATOR', 'SUPER_MODERATOR']) })

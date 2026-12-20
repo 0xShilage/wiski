@@ -1,19 +1,21 @@
 'use client';
-import Link from 'next/link';
 import { useCallback, useState } from 'react';
-import { Logo } from '@/components/brand/Logo';
 import { IconPlus } from '@/components/ui/icons';
 import { adminFetch } from '@/lib/passkey-client';
 import { BulkAdd } from './BulkAdd';
 import { ItemEditor } from './ItemEditor';
-import { OpsNav, type OpsCounts } from './OpsNav';
+import { AdminNav } from './AdminNav';
+import {
+  ADMIN_GROUPS_OPEN_BY_DEFAULT,
+  type AdminCounts,
+  type AdminGroupId,
+  type AdminSection,
+} from '@/lib/admin/nav';
 import { SlotBoard } from './SlotBoard';
-import { type AdminItem, type AdminListItem, KIND_UI, type Kind, LIMIT, tileState } from './types';
+import { type AdminItem, type AdminListItem, KIND_UI, type Kind, tileState } from './types';
 import type { StaffRole } from '@/lib/roles';
-import { RoleTag } from './RoleTag';
 
 type Counts = Record<Kind, number>;
-const KINDS: Kind[] = ['MOVIE', 'SERIES', 'FRANCHISE', 'ANIME'];
 
 /**
  * /admin/catalogo (11 §4, design §4): sidebar with the live counts, the slot board and the editor.
@@ -25,15 +27,18 @@ export function Dashboard({
   initialCounts,
   initialItem,
   user,
-  ops = { waiting: 0, attention: 0, unread: 0, suggestions: 0, roleta: 0 },
+  ops = { waiting: 0, attention: 0, unread: 0, suggestions: 0, roleta: 0, campaigns: 0 },
+  nav = { open: [...ADMIN_GROUPS_OPEN_BY_DEFAULT], hidden: [] },
 }: {
   initialKind: Kind;
   initialItems: AdminListItem[];
   initialCounts: Counts;
   initialItem: AdminItem | null;
   user: { username: string; role: StaffRole | 'USER' };
-  /** sidebar badges (moderation, orders, contact) */
-  ops?: OpsCounts;
+  /** the menu's badges (moderation, orders, contact…) */
+  ops?: AdminCounts;
+  /** the menu's open groups and sections out of season (2026-12-19) */
+  nav?: { open: AdminGroupId[]; hidden: AdminSection[] };
 }) {
   const [kind, setKind] = useState<Kind>(initialKind);
   const [items, setItems] = useState(initialItems);
@@ -122,40 +127,16 @@ export function Dashboard({
 
   return (
     <div className="wf-admin">
-      <aside className="wf-admin__side" aria-label="Painel">
-        <Link href="/" className="wf-logo" aria-label="Wiski — ver o site">
-          <Logo />
-        </Link>
-        <p className="wf-admin__group">Catálogo</p>
-        <nav className="wf-admin__nav" aria-label="Catálogo">
-          {KINDS.map((k) => (
-            <a
-              key={k}
-              href={`/admin/catalogo?tipo=${KIND_UI[k].tipo}`}
-              aria-current={k === kind ? 'page' : undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                void switchKind(k);
-              }}
-            >
-              {KIND_UI[k].many}
-              <small>
-                {counts[k]}/{LIMIT[k]}
-              </small>
-            </a>
-          ))}
-        </nav>
-        <OpsNav counts={ops} role={user.role} />
-        <div className="wf-admin__me">
-          <p className="m-0 font-semibold">
-            @{user.username} <RoleTag role={user.role} />
-          </p>
-          <p className="wf-admin__ok m-0 mt-1">● Verificação em duas etapas ok</p>
-          <Link href="/perfil" className="wf-linkbtn text-xs">
-            Perfil
-          </Link>
-        </div>
-      </aside>
+      <AdminNav
+        active="catalogo"
+        counts={ops}
+        catalog={counts}
+        open={nav.open}
+        hidden={nav.hidden}
+        user={user}
+        catalogKind={kind}
+        onCatalogKind={(k) => void switchKind(k)}
+      />
 
       <section className="wf-admin__board" aria-labelledby="board-title">
         <div className="wf-admin__head">

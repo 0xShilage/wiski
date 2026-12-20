@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
       { source: '/entrar', destination: '/perfil', statusCode: 301 },
       { source: '/conta', destination: '/perfil', statusCode: 301 },
       { source: '/conta/sessoes', destination: '/perfil/sessoes', statusCode: 301 },
-      { source: '/admin', destination: '/admin/catalogo', statusCode: 307 },
+      { source: '/admin', destination: '/admin/hoje', statusCode: 307 },
       // 2026-11-01: Termos de uso and Privacidade are one text now (src/content/legal/privacy.ts)
       { source: '/termos', destination: '/privacidade', statusCode: 308 },
     ];

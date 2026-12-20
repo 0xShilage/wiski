@@ -33,41 +33,6 @@
   .wf-admin__side .wf-logo svg {
     height: 34px;
   }
-  .wf-admin__group {
-    margin: 14px 10px 6px;
-    font-size: 11px;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--fg-70);
-  }
-  .wf-admin__nav a,
-  .wf-admin__nav span {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 12px;
-    border-radius: 8px;
-    color: rgb(229 221 237 / 0.88);
-    text-decoration: none;
-    font-size: 16px;
-  }
-  .wf-admin__nav a:hover {
-    background: var(--color-surface-2);
-  }
-  .wf-admin__nav a[aria-current='page'] {
-    background: var(--color-surface-3);
-    color: #fff;
-    box-shadow: inset 2px 0 0 var(--color-lavender);
-  }
-  .wf-admin__nav small {
-    font-size: 12px;
-    color: var(--fg-70);
-    font-variant-numeric: tabular-nums;
-  }
-  .wf-admin__nav span[aria-disabled='true'] {
-    color: rgb(229 221 237 / 0.7);
-    cursor: default;
-  }
   .wf-admin__me {
     margin-top: auto;
     padding: 14px 10px 0;
@@ -788,24 +753,6 @@
     }
     .wf-admin__side .wf-logo {
       margin: 0 8px 0 0;
-    }
-    .wf-admin__group,
-    .wf-admin__nav--ops span[aria-disabled='true'] {
-      display: none;
-    }
-    .wf-admin__nav {
-      display: flex;
-      flex-wrap: wrap; /* Animes and Jogos (2026-11-09): more links than one row */
-      gap: 4px;
-      min-width: 0;
-    }
-    .wf-admin__nav a small {
-      margin-left: 8px;
-    }
-    .wf-admin__me {
-      margin: 0 0 0 auto;
-      padding: 0;
-      border: 0;
     }
   }
   @media (max-width: 899px) {

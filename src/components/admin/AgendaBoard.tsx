@@ -123,7 +123,16 @@ function guessMinutes(e: AgendaEntry, p: { from: number; to: number; film: numbe
  * 2026-11-13: an entry that hasn't started moves straight to another live ("Mover para…", or
  * dragged onto the other live's card), and "Dias sem live" marks days off for the Cronograma.
  */
-export function AgendaBoard({ initial }: { initial: Data; role: StaffRole }) {
+export function AgendaBoard({
+  initial,
+  liveOnly = false,
+}: {
+  initial: Data;
+  role: StaffRole;
+  /** Admin › Modo ao vivo (2026-12-19): only the live that's on (else the next one), no forms,
+   *  no Fila — the same buttons and API as here */
+  liveOnly?: boolean;
+}) {
   const id = useId();
   const [data, setData] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -153,6 +162,15 @@ export function AgendaBoard({ initial }: { initial: Data; role: StaffRole }) {
   }));
 
   const upcoming = data.sessions.filter((s) => s.status === 'PLANNED' || s.status === 'LIVE');
+  const onAir = data.sessions.filter((s) => s.status === 'LIVE');
+  const shown = liveOnly
+    ? onAir.length
+      ? onAir
+      : upcoming
+          .filter((s) => !s.stale)
+          .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
+          .slice(0, 1)
+    : data.sessions;
 
   async function reload() {
     const r = await adminFetch<Data>('/api/v1/admin/live');
@@ -1158,120 +1176,128 @@ export function AgendaBoard({ initial }: { initial: Data; role: StaffRole }) {
         </p>
       ) : null}
 
-      <form
-        className="wf-ops-card"
-        onSubmit={(ev) => {
-          ev.preventDefault();
-          void run('Sessão criada', '/api/v1/admin/sessions', 'POST', {
-            startsAt: fromLocalInput(form.startsAt),
-            capacityMinutes: Number(form.capacity),
-            publicNote: form.note || null,
-          });
-        }}
-      >
-        <h2>Nova sessão</h2>
-        <div className="wf-ops-form">
-          <label className="wf-field" htmlFor={`${id}-start`}>
-            <span>Começa em (horário de Brasília)</span>
-            <input
-              id={`${id}-start`}
-              type="datetime-local"
-              className="wf-input"
-              value={form.startsAt}
-              onChange={(e) => setForm({ ...form, startsAt: e.target.value })}
-              required
-            />
-          </label>
-          <label className="wf-field" htmlFor={`${id}-cap`}>
-            <span>Capacidade (minutos)</span>
-            <input
-              id={`${id}-cap`}
-              type="number"
-              min={15}
-              max={1440}
-              className="wf-input"
-              value={form.capacity}
-              onChange={(e) => setForm({ ...form, capacity: e.target.value })}
-              required
-            />
-          </label>
-          <label className="wf-field" htmlFor={`${id}-note`}>
-            <span>Aviso público (opcional)</span>
-            <input
-              id={`${id}-note`}
-              className="wf-input"
-              maxLength={140}
-              value={form.note}
-              onChange={(e) => setForm({ ...form, note: e.target.value })}
-            />
-          </label>
-          <button type="submit" className="wf-btn wf-btn--neon" disabled={busy}>
-            Criar sessão
-          </button>
-        </div>
-      </form>
+      {liveOnly ? null : (
+        <form
+          className="wf-ops-card"
+          onSubmit={(ev) => {
+            ev.preventDefault();
+            void run('Sessão criada', '/api/v1/admin/sessions', 'POST', {
+              startsAt: fromLocalInput(form.startsAt),
+              capacityMinutes: Number(form.capacity),
+              publicNote: form.note || null,
+            });
+          }}
+        >
+          <h2>Nova sessão</h2>
+          <div className="wf-ops-form">
+            <label className="wf-field" htmlFor={`${id}-start`}>
+              <span>Começa em (horário de Brasília)</span>
+              <input
+                id={`${id}-start`}
+                type="datetime-local"
+                className="wf-input"
+                value={form.startsAt}
+                onChange={(e) => setForm({ ...form, startsAt: e.target.value })}
+                required
+              />
+            </label>
+            <label className="wf-field" htmlFor={`${id}-cap`}>
+              <span>Capacidade (minutos)</span>
+              <input
+                id={`${id}-cap`}
+                type="number"
+                min={15}
+                max={1440}
+                className="wf-input"
+                value={form.capacity}
+                onChange={(e) => setForm({ ...form, capacity: e.target.value })}
+                required
+              />
+            </label>
+            <label className="wf-field" htmlFor={`${id}-note`}>
+              <span>Aviso público (opcional)</span>
+              <input
+                id={`${id}-note`}
+                className="wf-input"
+                maxLength={140}
+                value={form.note}
+                onChange={(e) => setForm({ ...form, note: e.target.value })}
+              />
+            </label>
+            <button type="submit" className="wf-btn wf-btn--neon" disabled={busy}>
+              Criar sessão
+            </button>
+          </div>
+        </form>
+      )}
 
-      <div className="wf-ops-grid">
-        <section className="wf-ops-card" aria-labelledby={`${id}-q`}>
-          <h2 id={`${id}-q`}>Fila ({data.queue.length})</h2>
-          <p className="wf-muted text-xs">
-            Filmes pagos e campanhas com meta atingida, na ordem: Topo da fila, Prioridade e depois
-            por data de pagamento. Séries entram aos poucos (alguns episódios por live) e franquias
-            um filme por vez: elas ficam aqui até você marcar o fim.
-          </p>
-          {data.queue.length ? (
-            <div className="wf-ops-sort">
-              <label className="wf-field wf-ops-search" htmlFor={`${id}-find`}>
-                <span className="sr-only">Buscar na fila</span>
-                <input
-                  id={`${id}-find`}
-                  type="search"
-                  className="wf-input"
-                  placeholder="Buscar por título, nome ou código…"
-                  autoComplete="off"
-                  spellCheck={false}
-                  maxLength={60}
-                  value={find}
-                  onChange={(e) => setFind(e.target.value)}
-                />
-              </label>
-              <label className="wf-field wf-field--inline" htmlFor={`${id}-sort`}>
-                <span>Ordenar</span>
-                <select
-                  id={`${id}-sort`}
-                  className="wf-input"
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value as QueueSort)}
-                >
-                  <option value="fila">Ordem da fila</option>
-                  <option value="az">Título A → Z</option>
-                  <option value="za">Título Z → A</option>
-                </select>
-              </label>
-            </div>
-          ) : null}
-          {data.queue.length ? (
-            found.length ? (
-              <ul className="wf-ops-list">{found.map((e) => entryRow(e, null))}</ul>
+      <div className={liveOnly ? 'grid gap-4' : 'wf-ops-grid'}>
+        {liveOnly ? null : (
+          <section className="wf-ops-card" aria-labelledby={`${id}-q`}>
+            <h2 id={`${id}-q`}>Fila ({data.queue.length})</h2>
+            <p className="wf-muted text-xs">
+              Filmes pagos e campanhas com meta atingida, na ordem: Topo da fila, Prioridade e
+              depois por data de pagamento. Séries entram aos poucos (alguns episódios por live) e
+              franquias um filme por vez: elas ficam aqui até você marcar o fim.
+            </p>
+            {data.queue.length ? (
+              <div className="wf-ops-sort">
+                <label className="wf-field wf-ops-search" htmlFor={`${id}-find`}>
+                  <span className="sr-only">Buscar na fila</span>
+                  <input
+                    id={`${id}-find`}
+                    type="search"
+                    className="wf-input"
+                    placeholder="Buscar por título, nome ou código…"
+                    autoComplete="off"
+                    spellCheck={false}
+                    maxLength={60}
+                    value={find}
+                    onChange={(e) => setFind(e.target.value)}
+                  />
+                </label>
+                <label className="wf-field wf-field--inline" htmlFor={`${id}-sort`}>
+                  <span>Ordenar</span>
+                  <select
+                    id={`${id}-sort`}
+                    className="wf-input"
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value as QueueSort)}
+                  >
+                    <option value="fila">Ordem da fila</option>
+                    <option value="az">Título A → Z</option>
+                    <option value="za">Título Z → A</option>
+                  </select>
+                </label>
+              </div>
+            ) : null}
+            {data.queue.length ? (
+              found.length ? (
+                <ul className="wf-ops-list">{found.map((e) => entryRow(e, null))}</ul>
+              ) : (
+                <p className="wf-muted text-sm" role="status">
+                  Nada na fila com “{find.trim()}”.
+                </p>
+              )
             ) : (
-              <p className="wf-muted text-sm" role="status">
-                Nada na fila com “{find.trim()}”.
-              </p>
-            )
-          ) : (
-            <p className="wf-muted">Nada na fila.</p>
-          )}
-        </section>
+              <p className="wf-muted">Nada na fila.</p>
+            )}
+          </section>
+        )}
 
         <div className="grid gap-4">
-          {daysOffCard()}
-          {data.sessions.length ? null : <p className="wf-muted">Nenhuma sessão ainda.</p>}
-          {upcoming.length > 1 ? (
+          {liveOnly ? null : daysOffCard()}
+          {shown.length ? null : (
+            <p className="wf-muted">
+              {liveOnly ? 'Nenhuma live no ar nem marcada.' : 'Nenhuma sessão ainda.'}
+            </p>
+          )}
+          {!liveOnly && upcoming.length > 1 ? (
             <p className="wf-muted text-xs">
               Arraste um item para outra live para mudar o dia dele, ou use “Mover para…” no item.
             </p>
           ) : null}
-          {past.length ? (
+          {!liveOnly && past.length ? (
             <div className="wf-ops-actions">
               <button
                 type="button"
@@ -1295,7 +1321,7 @@ export function AgendaBoard({ initial }: { initial: Data; role: StaffRole }) {
               </button>
             </div>
           ) : null}
-          {data.sessions.map((s) => (
+          {shown.map((s) => (
             <section
               key={s.id}
               className={[

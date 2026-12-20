@@ -67,7 +67,7 @@ test('set up the authenticator, keep the recovery codes, open the panel', async 
   ).toBeVisible();
 
   await page.goto('/admin/catalogo');
-  await expect(page.getByText('● Verificação em duas etapas ok')).toBeVisible();
+  await expect(page.getByText('Verificação em duas etapas ok')).toBeVisible();
 
   // another browser, same account: asked for a code; a recovery code works once
   const other = await browser.newContext({ ignoreHTTPSErrors: true });
@@ -88,7 +88,7 @@ test('set up the authenticator, keep the recovery codes, open the panel', async 
   await p2.getByLabel(/Código de recuperação/).fill(firstRecovery);
   await p2.getByRole('button', { name: 'Confirmar' }).click();
   await expect(p2.getByText(/Código de recuperação usado. Restam 5/)).toBeVisible();
-  await expect(p2.getByText('● Verificação em duas etapas ok')).toBeVisible({ timeout: 10_000 });
+  await expect(p2.getByText('Verificação em duas etapas ok')).toBeVisible({ timeout: 10_000 });
   await other.close();
 });
 

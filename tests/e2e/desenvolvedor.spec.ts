@@ -12,7 +12,7 @@ mkdirSync(SHOTS, { recursive: true });
 
 async function find(page: Page, username: string) {
   await page.getByLabel('Nome de usuário').fill(username);
-  await page.getByRole('button', { name: 'Buscar' }).click();
+  await page.getByRole('button', { name: 'Buscar', exact: true }).click();
   const row = page.locator('.wf-ops-row', { hasText: `@${username}` });
   await expect(row).toHaveCount(1);
   return row;

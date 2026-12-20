@@ -30,12 +30,18 @@ function failureText(f: { provider: 'elevenlabs' | 'google'; code: string; statu
   const eleven: Record<string, string> = {
     quota_exceeded: 'os créditos do mês da ElevenLabs acabaram',
     invalid_api_key: 'a ElevenLabs recusou a chave',
-    missing_permissions: 'falta permissão na chave da ElevenLabs',
+    missing_permissions:
+      'falta permissão na chave da ElevenLabs (“Text to Speech” para a voz, “Voices: read” para a lista)',
+    payment_required:
+      'a voz escolhida exige um plano pago da ElevenLabs (no plano gratuito, use uma voz padrão ou criada com “Voice Design”)',
+    api_key_id_used_as_api_key:
+      'foi colada a identificação da chave, não a chave (a chave começa com sk_ e só aparece ao ser criada)',
     voice_not_found: 'a voz escolhida não existe mais na conta da ElevenLabs',
     detected_unusual_activity: 'a ElevenLabs bloqueou o plano gratuito por atividade incomum',
     no_voices: 'não há vozes na conta da ElevenLabs',
     http_401: 'a ElevenLabs recusou a chave',
-    http_402: 'essa voz ou recurso exige um plano pago da ElevenLabs',
+    http_402:
+      'a voz escolhida exige um plano pago da ElevenLabs (no plano gratuito, use uma voz padrão ou criada com “Voice Design”)',
     http_429: 'a ElevenLabs pediu para esperar (muitos pedidos)',
   };
   const google: Record<string, string> = {
@@ -227,8 +233,7 @@ export function AlertSettingsPanel({
             {elevenVoices && !elevenVoices.ok ? (
               <p className="wf-hint wf-hint--err full m-0">
                 Não consegui listar as vozes da conta da ElevenLabs (
-                {failureText({ provider: 'elevenlabs', code: elevenVoices.code, status: 0 })}). A
-                chave precisa da permissão “Voices: read”.
+                {failureText({ provider: 'elevenlabs', code: elevenVoices.code, status: 0 })}).
               </p>
             ) : (
               <p className="wf-hint full m-0">

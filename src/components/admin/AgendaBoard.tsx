@@ -1168,13 +1168,16 @@ export function AgendaBoard({
     );
   }
 
+  const toastLine = toast ? (
+    <p role="status" className={toast.ok ? 'wf-toast wf-toast--ok' : 'wf-toast wf-toast--err'}>
+      {toast.text}
+    </p>
+  ) : null;
+
   return (
     <>
-      {toast ? (
-        <p role="status" className={toast.ok ? 'wf-toast wf-toast--ok' : 'wf-toast wf-toast--err'}>
-          {toast.text}
-        </p>
-      ) : null}
+      {/* live mode: below the live card, so its buttons never move under the pointer */}
+      {liveOnly ? null : toastLine}
 
       {liveOnly ? null : (
         <form
@@ -1485,6 +1488,7 @@ export function AgendaBoard({
           ))}
         </div>
       </div>
+      {liveOnly ? toastLine : null}
     </>
   );
 }

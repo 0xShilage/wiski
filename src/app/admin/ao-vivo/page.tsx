@@ -45,7 +45,10 @@ export default async function AoVivoPage() {
     >
       <div className="wf-onair">
         <div className="wf-onair__main">
-          <AgendaBoard initial={initial} role={staffRole(p.ctx.user.role)} liveOnly />
+          {/* one grid cell, so a notice from the board never takes a column of its own */}
+          <div className="grid min-w-0 gap-4">
+            <AgendaBoard initial={initial} role={staffRole(p.ctx.user.role)} liveOnly />
+          </div>
           <section className="wf-ops-card" aria-labelledby="onair-more">
             <h2 id="onair-more">Atalhos da live</h2>
             <p className="wf-muted text-sm">

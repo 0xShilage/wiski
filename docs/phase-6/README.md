@@ -1105,6 +1105,7 @@ Iara's request after the mockups on the WSK canvas ("Painel Wiski — navegaçã
   - At 760 px and below, a bar at the bottom holds Hoje, Agenda, Pedidos, Moderação (with their counts) and "Mais", which opens the same sheet. Buttons are 44 px tall.
 - **Fix found on the way:** the catalogue counts had no Animes entry, so the menu read "/20". `adminCounts` now starts every kind at 0.
 - **Not in this release:** searching orders by code (the Pedidos board has no code filter yet), and actions inside the search (like "Marcar como assistido", from the mockup), so nothing changes without the section's own confirmation.
+- **Fix (2026-12-20):** in Modo ao vivo, a notice from the live card ("Agora na live: feito.") was a cell of its own in the page grid, so it took the left column and pushed the card right and the shortcuts down. The board is now one grid cell, and in live mode the notice shows under the card, so its buttons never move under the pointer.
 
 ## 76. Alert voice: ElevenLabs (2026-12-20)
 
@@ -1116,6 +1117,6 @@ The OBS alert voice went quiet after the Google Cloud refund. Cloud Text-to-Spee
   - Model: "Mais natural" (`eleven_multilingual_v2`, 1 credit per character, reads the language from the text) or "Econômica" (`eleven_flash_v2_5`, half the credits, sent with `language_code: 'pt'`).
   - The Google voice menu stays as "Voz reserva (Google)" when both keys are set.
   - Settings saved before this change get the defaults (automatic voice, Multilingual v2).
-- **Why it went quiet:** the last failure (provider, ElevenLabs' own code such as `quota_exceeded`, or the HTTP status) is kept in Redis for 7 days and shown in pt-BR in Admin › Overlays. It also shows when Google read the alert instead. It clears when the first provider works again. The logs keep `tts failed` / `tts failed, fallback used` with the same fields.
+- **Why it went quiet:** the last failure (provider, ElevenLabs' own code such as `quota_exceeded`, or the HTTP status) is kept in Redis for 7 days and shown in pt-BR in Admin › Overlays. It also shows when Google read the alert instead. It clears when the first provider works again. Clear pt-BR messages (2026-12-20, #147) for the cases met while setting it up: `payment_required` (a Voice Library voice on the free plan), `api_key_id_used_as_api_key` (the key's ID pasted instead of the `sk_` key) and `missing_permissions` (which permission does what). The logs keep `tts failed` / `tts failed, fallback used` with the same fields.
 - **Setup:** create an API key at elevenlabs.io (Developers → API keys) with "Text to Speech" access and "Voices: read". Put it in `/etc/wiskiflix/app.env` as `ELEVENLABS_API_KEY`, restart with `scripts/ops/compose.sh up -d`, choose the voice in Admin › Overlays and press "Testar alerta". The key stays on the server (`check:bundle-secrets` lists it).
 - **Licensing:** ElevenLabs' free plan (10,000 credits a month) is non-commercial and needs attribution. Sponsor alerts on a monetized stream need a paid plan (Starter or above).

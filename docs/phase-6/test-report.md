@@ -645,3 +645,7 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
   - The Google-failing case now also checks that the dashboard reports `http_429`.
 - `tests/integration/authz.test.ts`: the alerts PUT body carries the new fields.
 - e2e: the Overlays page passes the accessibility, layout and CSP checks on desktop and phone.
+
+## Addendum — live mode notice (2026-12-20)
+
+- `tests/e2e/admin-nav.spec.ts`: in Modo ao vivo, adding an event shows "Evento adicionado: feito." under the live card's items, in the card's column, and the "Atalhos da live" card keeps its place; the event is taken off again.

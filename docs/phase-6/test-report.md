@@ -634,3 +634,14 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
   - live mode: the live and the chat, with no new-session form and no Fila;
   - phone: the bottom bar (44 px, no sideways scroll), and "Mais" opens every section, where Financeiro › Cupons navigates.
 - `tests/e2e/chat.spec.ts`: the current page is now checked in the breadcrumb, since the phone menu lives in "Mais".
+
+## Addendum — alert voice: ElevenLabs (2026-12-20)
+
+- `tests/integration/overlay-alerts.test.ts` (4 new, 13 in all):
+  - ElevenLabs is used first, with the key in a header (never the URL), the first voice of the account and the Multilingual model; Google isn't called.
+  - A chosen voice and the Flash model (with `language_code: 'pt'`) are saved, audited and used by "Testar alerta"; a malformed voice id is refused (422).
+  - Out of credits (`quota_exceeded`): Google reads the alert and the dashboard reports the ElevenLabs failure; with ElevenLabs alone the alert goes out with the chime only; the next success clears the notice.
+  - The account's voices are listed with gender and accent, bad ids skipped, cached; a key without "Voices: read" reports `missing_permissions`.
+  - The Google-failing case now also checks that the dashboard reports `http_429`.
+- `tests/integration/authz.test.ts`: the alerts PUT body carries the new fields.
+- e2e: the Overlays page passes the accessibility, layout and CSP checks on desktop and phone.

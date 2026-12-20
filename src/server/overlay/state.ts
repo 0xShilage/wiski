@@ -224,7 +224,7 @@ export async function testSponsorshipAlert(now = new Date()): Promise<{ voice: b
   };
   let voice = false;
   if (settings.voice && settings.voiceReady) {
-    const mp3 = await synthesize(spokenLine(sample), settings.voiceName);
+    const mp3 = await synthesize(spokenLine(sample), settings);
     voice = !!mp3 && (await storeVoice(sponsorshipId(now, nonce), mp3));
   }
   const e = sponsorshipEvent(sample.title, sample.sponsor, now, nonce, {
@@ -269,7 +269,7 @@ export async function announcePaidOrder(orderId: string, now = new Date()): Prom
     if (settings.voice && settings.voiceReady) {
       const mp3 = await synthesize(
         spokenLine({ sponsor, title: o.item.title, message: message?.spoken ?? null, ...amount }),
-        settings.voiceName,
+        settings,
       );
       voice = !!mp3 && (await storeVoice(sponsorshipId(now, nonce), mp3));
     }

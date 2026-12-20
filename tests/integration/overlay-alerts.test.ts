@@ -15,7 +15,7 @@ import { POST as sessionRoute } from '@/app/api/v1/overlay/session/route';
 import { GET as ttsRoute } from '@/app/api/v1/overlay/tts/route';
 import { db } from '@/server/db';
 import { resetEnvCache } from '@/server/env';
-import { chatLine, spokenLine } from '@/server/overlay/alerts';
+import { chatLine, elevenVoices, spokenLine } from '@/server/overlay/alerts';
 import { overlayChannel } from '@/server/overlay/publish';
 import { announcePaidOrder } from '@/server/overlay/state';
 import { redis } from '@/server/redis';
@@ -40,6 +40,7 @@ beforeEach(async () => {
   await db().appSetting.deleteMany({ where: { key: 'alerts' } });
   const keys = await redis().keys('wf:se:said:*');
   if (keys.length) await redis().del(...keys);
+  await redis().del('wf:tts:last-failure', 'wf:tts:eleven-voices');
   resetSlots();
   sent = [];
   vi.stubEnv('GOOGLE_TTS_API_KEY', KEY);
@@ -222,7 +223,13 @@ describe('the voice', () => {
     const before = await logged();
     const put = await hit(alertsPut, 'PUT', '/api/v1/admin/alerts', {
       who: st,
-      body: { voice: false, voiceName: 'pt-BR-Neural2-B', chat: false },
+      body: {
+        voice: false,
+        voiceName: 'pt-BR-Neural2-B',
+        elevenVoiceId: null,
+        elevenModel: 'eleven_multilingual_v2',
+        chat: false,
+      },
     });
     expect(put.res.status).toBe(200);
     const { order } = await paidMovie({ title: 'Mudo' });
@@ -234,12 +241,24 @@ describe('the voice', () => {
 
     await hit(alertsPut, 'PUT', '', {
       who: st,
-      body: { voice: true, voiceName: 'pt-BR-Neural2-B', chat: true },
+      body: {
+        voice: true,
+        voiceName: 'pt-BR-Neural2-B',
+        elevenVoiceId: null,
+        elevenModel: 'eleven_multilingual_v2',
+        chat: true,
+      },
     });
     vi.stubGlobal('fetch', async () => new Response('quota', { status: 429 }));
     const other = await paidMovie({ title: 'Google fora' });
     const [f] = await alerts(() => announcePaidOrder(other.order.id));
     expect(f).toMatchObject({ title: 'Google fora', voice: false });
+    // the dashboard says why (2026-12-20)
+    const r = await hit(alertsGet, 'GET', '/api/v1/admin/alerts', { who: st });
+    expect(r.json.alerts).toMatchObject({
+      provider: 'google',
+      lastVoiceFailure: { provider: 'google', code: 'http_429', status: 429, fellBack: false },
+    });
   });
 
   it('without the Google key: no voice; the dashboard says so', async () => {
@@ -327,5 +346,153 @@ describe('"Já pago" and "Testar alerta"', () => {
       voice: true,
     });
     expect(chat()).toHaveLength(1);
+  });
+});
+
+describe('ElevenLabs (2026-12-20)', () => {
+  const ELEVEN = `sk_${'a'.repeat(48)}`;
+  const DORA = 'DoraBrasil0000000001';
+  const ALEX = 'AlexBrasil0000000002';
+  let elevenStatus = 200;
+  let elevenError: Record<string, unknown> = {};
+
+  beforeEach(() => {
+    vi.stubEnv('ELEVENLABS_API_KEY', ELEVEN);
+    resetEnvCache();
+    elevenStatus = 200;
+    elevenError = {};
+    vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => {
+      const u = String(url);
+      sent.push({
+        url: u,
+        body: JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>,
+        headers: new Headers(init?.headers),
+      });
+      if (u === 'https://api.elevenlabs.io/v1/voices') {
+        return Response.json({
+          voices: [
+            { voice_id: DORA, name: 'Dora', labels: { gender: 'female', accent: 'brazilian' } },
+            { voice_id: ALEX, name: 'Alex', labels: {} },
+            { voice_id: 'bad id', name: 'Broken' },
+          ],
+        });
+      }
+      if (u.startsWith('https://api.elevenlabs.io/v1/text-to-speech/')) {
+        if (elevenStatus !== 200) return Response.json(elevenError, { status: elevenStatus });
+        return new Response(new Uint8Array(MP3), { headers: { 'content-type': 'audio/mpeg' } });
+      }
+      if (u.startsWith('https://texttospeech.googleapis.com/')) {
+        return Response.json({ audioContent: MP3.toString('base64') });
+      }
+      if (u.startsWith('https://api.streamelements.com/')) return Response.json({ ok: true });
+      return Response.json({ success: true });
+    });
+  });
+
+  const eleven = () => sent.filter((s) => s.url.includes('/v1/text-to-speech/'));
+  const failure = async () =>
+    (await hit(alertsGet, 'GET', '/api/v1/admin/alerts', { who: await as('MODERATOR') })).json
+      .alerts as Record<string, unknown>;
+
+  it('used first: the key in a header, the first voice of the account, Google untouched', async () => {
+    const { order } = await paidMovie({ guestName: 'Tia Lu', title: 'Duna' });
+    await db().order.update({ where: { id: order.id }, data: { displayNameStatus: 'APPROVED' } });
+    const [e] = await alerts(() => announcePaidOrder(order.id));
+    expect(e).toMatchObject({ title: 'Duna', voice: true });
+    const [tts] = eleven();
+    expect(tts!.url).toBe(
+      `https://api.elevenlabs.io/v1/text-to-speech/${DORA}?output_format=mp3_44100_128`,
+    );
+    expect(tts!.url).not.toContain(ELEVEN);
+    expect(tts!.headers.get('xi-api-key')).toBe(ELEVEN);
+    expect(tts!.body).toEqual({
+      text: 'Tia Lu patrocinou Duna com 20 reais!',
+      model_id: 'eleven_multilingual_v2',
+    });
+    expect(google()).toHaveLength(0);
+    expect(await failure()).toMatchObject({
+      voiceReady: true,
+      provider: 'elevenlabs',
+      fallback: true,
+      elevenVoiceId: null,
+      elevenModel: 'eleven_multilingual_v2',
+      lastVoiceFailure: null,
+    });
+  });
+
+  it('a chosen voice and the Flash model (language pt); a malformed voice id is refused', async () => {
+    const st = await as('STREAMER');
+    const base = { voice: true, voiceName: 'pt-BR-Neural2-A', chat: false };
+    const bad = await hit(alertsPut, 'PUT', '/api/v1/admin/alerts', {
+      who: st,
+      body: { ...base, elevenVoiceId: '../../etc', elevenModel: 'eleven_flash_v2_5' },
+    });
+    expect(bad.res.status).toBe(422);
+    const put = await hit(alertsPut, 'PUT', '/api/v1/admin/alerts', {
+      who: st,
+      body: { ...base, elevenVoiceId: ALEX, elevenModel: 'eleven_flash_v2_5' },
+    });
+    expect(put.res.status).toBe(200);
+    const test = await alerts(() =>
+      hit(alertsTest, 'POST', '/api/v1/admin/alerts/test', { who: st }),
+    );
+    expect(test[0]).toMatchObject({ voice: true });
+    expect(eleven()[0]!.url).toContain(`/text-to-speech/${ALEX}?`);
+    expect(eleven()[0]!.body).toMatchObject({ model_id: 'eleven_flash_v2_5', language_code: 'pt' });
+    const audit = await db().auditLog.findFirstOrThrow({
+      where: { action: 'alerts.update' },
+      orderBy: { id: 'desc' },
+    });
+    expect(audit.metadata).toMatchObject({ elevenVoiceId: ALEX, elevenModel: 'eleven_flash_v2_5' });
+  });
+
+  it('out of credits: Google reads it, and the dashboard says ElevenLabs failed', async () => {
+    elevenStatus = 401;
+    elevenError = { detail: { status: 'quota_exceeded', message: 'no credits' } };
+    const { order } = await paidMovie({ title: 'Sem créditos' });
+    const [e] = await alerts(() => announcePaidOrder(order.id));
+    expect(e).toMatchObject({ voice: true });
+    expect(google()).toHaveLength(1);
+    expect((await failure()).lastVoiceFailure).toMatchObject({
+      provider: 'elevenlabs',
+      code: 'quota_exceeded',
+      status: 401,
+      fellBack: true,
+    });
+
+    // ElevenLabs alone: the chime only; the next success clears the notice
+    vi.stubEnv('GOOGLE_TTS_API_KEY', '');
+    resetEnvCache();
+    const alone = await paidMovie({ title: 'Só ElevenLabs' });
+    const [f] = await alerts(() => announcePaidOrder(alone.order.id));
+    expect(f).toMatchObject({ voice: false });
+    expect((await failure()).lastVoiceFailure).toMatchObject({ fellBack: false });
+    elevenStatus = 200;
+    const back = await paidMovie({ title: 'Voltou' });
+    const [g] = await alerts(() => announcePaidOrder(back.order.id));
+    expect(g).toMatchObject({ voice: true });
+    expect((await failure()).lastVoiceFailure).toBeNull();
+  });
+
+  it('lists the account voices for the menu, cached; a key without permission says so', async () => {
+    const first = await elevenVoices();
+    expect(first).toEqual({
+      ok: true,
+      voices: [
+        { id: DORA, label: 'Dora (feminina, brazilian)' },
+        { id: ALEX, label: 'Alex' },
+      ],
+    });
+    expect(sent.filter((s) => s.url.endsWith('/v1/voices'))[0]!.headers.get('xi-api-key')).toBe(
+      ELEVEN,
+    );
+    await elevenVoices();
+    expect(sent.filter((s) => s.url.endsWith('/v1/voices'))).toHaveLength(1);
+
+    await redis().del('wf:tts:eleven-voices');
+    vi.stubGlobal('fetch', async () =>
+      Response.json({ detail: { status: 'missing_permissions' } }, { status: 401 }),
+    );
+    expect(await elevenVoices()).toEqual({ ok: false, code: 'missing_permissions' });
   });
 });

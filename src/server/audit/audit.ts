@@ -407,6 +407,11 @@ export const AUDIT_ACTIONS = {
     .object({
       voice: z.boolean(),
       voiceName: z.string().regex(/^pt-BR-[A-Za-z0-9-]{1,40}$/),
+      elevenVoiceId: z
+        .string()
+        .regex(/^[a-z0-9]{20}$/i)
+        .nullable(),
+      elevenModel: z.enum(['eleven_multilingual_v2', 'eleven_flash_v2_5']),
       chat: z.boolean(),
     })
     .strict(),

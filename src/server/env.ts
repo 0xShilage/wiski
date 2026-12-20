@@ -94,6 +94,13 @@ export const envSchema = z
       z.string().regex(/^AIza[\w-]{35}$/, 'must be a Google Cloud API key (AIza…)'),
     ),
 
+    /** "Novo patrocínio" voice, ElevenLabs (2026-12-20): an ElevenLabs API key with Text to
+     *  Speech access (and Voices read, for the voice menu). Takes precedence over Google; Google,
+     *  when set, is the fallback when ElevenLabs fails. */
+    ELEVENLABS_API_KEY: optional(
+      z.string().regex(/^(sk_)?[A-Za-z0-9]{32,64}$/, 'must be an ElevenLabs API key (sk_…)'),
+    ),
+
     /** Processed images (11 §5). Production: the Docker volume /var/lib/wiski/media, served by
      *  nginx at /media/. Development/test default: <cwd>/.media (served by the app). */
     MEDIA_DIR: optional(

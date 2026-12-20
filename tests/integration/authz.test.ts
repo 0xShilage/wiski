@@ -465,7 +465,13 @@ export const MATRIX: Row[] = [
   R('/api/v1/admin/games/[id]', 'DELETE', 'moderator', { params: { id: NO_ID } }),
   R('/api/v1/admin/alerts', 'GET', 'moderator'),
   R('/api/v1/admin/alerts', 'PUT', 'moderator', {
-    body: { voice: true, voiceName: 'pt-BR-Neural2-A', chat: true },
+    body: {
+      voice: true,
+      voiceName: 'pt-BR-Neural2-A',
+      elevenVoiceId: null,
+      elevenModel: 'eleven_multilingual_v2',
+      chat: true,
+    },
   }),
   R('/api/v1/admin/alerts/test', 'POST', 'moderator'),
   R('/api/v1/admin/chat', 'GET', 'moderator'),

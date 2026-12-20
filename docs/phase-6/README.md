@@ -1120,3 +1120,11 @@ The OBS alert voice went quiet after the Google Cloud refund. Cloud Text-to-Spee
 - **Why it went quiet:** the last failure (provider, ElevenLabs' own code such as `quota_exceeded`, or the HTTP status) is kept in Redis for 7 days and shown in pt-BR in Admin › Overlays. It also shows when Google read the alert instead. It clears when the first provider works again. Clear pt-BR messages (2026-12-20, #147) for the cases met while setting it up: `payment_required` (a Voice Library voice on the free plan), `api_key_id_used_as_api_key` (the key's ID pasted instead of the `sk_` key) and `missing_permissions` (which permission does what). The logs keep `tts failed` / `tts failed, fallback used` with the same fields.
 - **Setup:** create an API key at elevenlabs.io (Developers → API keys) with "Text to Speech" access and "Voices: read". Put it in `/etc/wiskiflix/app.env` as `ELEVENLABS_API_KEY`, restart with `scripts/ops/compose.sh up -d`, choose the voice in Admin › Overlays and press "Testar alerta". The key stays on the server (`check:bundle-secrets` lists it).
 - **Licensing:** ElevenLabs' free plan (10,000 credits a month) is non-commercial and needs attribution. Sponsor alerts on a monetized stream need a paid plan (Starter or above).
+
+## 77. Seasons beyond the goal (2026-12-20)
+
+The agenda used to refuse a season above the series' "Nº de temporadas (meta)" (Dark had 1, so T2 · E1 couldn't be booked). To keep the system simpler, the user asked for the agenda to accept any season:
+
+- `src/server/live/segments.ts` no longer checks the season against `seasonCount` (the input still limits it to 1–99).
+- In the agenda's "Agendar episódios" form, the season field goes up to 99. When the chosen season is above the goal's count, a hint says so ("A meta cobre 1 temporada. Esta vai além dela, e pode ser agendada normalmente.") without blocking.
+- `seasonCount` still only feeds the goal formula when a campaign opens.

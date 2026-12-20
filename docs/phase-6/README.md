@@ -1105,6 +1105,7 @@ Iara's request after the mockups on the WSK canvas ("Painel Wiski — navegaçã
   - At 760 px and below, a bar at the bottom holds Hoje, Agenda, Pedidos, Moderação (with their counts) and "Mais", which opens the same sheet. Buttons are 44 px tall.
 - **Fix found on the way:** the catalogue counts had no Animes entry, so the menu read "/20". `adminCounts` now starts every kind at 0.
 - **Not in this release:** searching orders by code (the Pedidos board has no code filter yet), and actions inside the search (like "Marcar como assistido", from the mockup), so nothing changes without the section's own confirmation.
+- **Fix (2026-12-20):** in Modo ao vivo, a notice from the live card ("Agora na live: feito.") was a cell of its own in the page grid, so it took the left column and pushed the card right and the shortcuts down. The board is now one grid cell, and in live mode the notice shows under the card, so its buttons never move under the pointer.
 
 ## 76. Alert voice: ElevenLabs (2026-12-20)
 

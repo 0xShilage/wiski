@@ -89,6 +89,35 @@ test('live mode: the live, its buttons and the chat on one page', async ({ brows
   await ctx.close();
 });
 
+test('live mode: a notice shows under the live card and moves nothing sideways', async ({
+  browser,
+}, info) => {
+  test.skip(info.project.name === 'mobile-360', 'desktop layout');
+  const { ctx, page } = await staff(browser, { width: 1352, height: 900 });
+  await page.goto('/admin/ao-vivo');
+  const shortcuts = page.getByRole('heading', { name: 'Atalhos da live' });
+  const before = (await shortcuts.boundingBox())!;
+  await page.getByRole('button', { name: 'Adicionar evento' }).first().click();
+  const form = page.getByRole('form', { name: /Novo evento/ });
+  await form.getByLabel('Nome do evento').fill('Aviso no modo ao vivo');
+  await form.getByLabel('Duração (minutos)').fill('15');
+  await form.getByRole('button', { name: 'Adicionar evento' }).click();
+  const notice = page.getByText('Evento adicionado: feito.');
+  await expect(notice).toBeVisible();
+  const row = page.locator('li', { hasText: 'Aviso no modo ao vivo' }).first();
+  const noticeBox = (await notice.boundingBox())!;
+  const rowBox = (await row.boundingBox())!;
+  // below the live card's items, in the same column
+  expect(noticeBox.y).toBeGreaterThan(rowBox.y + rowBox.height);
+  expect(Math.abs(noticeBox.x - rowBox.x)).toBeLessThan(80);
+  // the shortcuts card keeps its column
+  expect(Math.abs((await shortcuts.boundingBox())!.x - before.x)).toBeLessThan(2);
+  await page.screenshot({ path: `${SHOTS}/ao-vivo-aviso.png`, fullPage: true });
+  await row.getByRole('button', { name: 'Tirar da sessão' }).click();
+  await expect(page.getByText('Tirado da sessão: feito.')).toBeVisible();
+  await ctx.close();
+});
+
 test('phone: bottom bar, "Mais" opens every section, no sideways scroll', async ({
   browser,
 }, info) => {

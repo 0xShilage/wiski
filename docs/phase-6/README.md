@@ -1105,3 +1105,17 @@ Iara's request after the mockups on the WSK canvas ("Painel Wiski — navegaçã
   - At 760 px and below, a bar at the bottom holds Hoje, Agenda, Pedidos, Moderação (with their counts) and "Mais", which opens the same sheet. Buttons are 44 px tall.
 - **Fix found on the way:** the catalogue counts had no Animes entry, so the menu read "/20". `adminCounts` now starts every kind at 0.
 - **Not in this release:** searching orders by code (the Pedidos board has no code filter yet), and actions inside the search (like "Marcar como assistido", from the mockup), so nothing changes without the section's own confirmation.
+
+## 76. Alert voice: ElevenLabs (2026-12-20)
+
+The OBS alert voice went quiet after the Google Cloud refund. Cloud Text-to-Speech needs billing linked even inside the free tier, so Google answered with an error and only the chime played. The user asked to switch to ElevenLabs.
+
+- **ElevenLabs first** (`src/server/overlay/alerts.ts`, `synthesize`): with `ELEVENLABS_API_KEY` set, the voice comes from `POST https://api.elevenlabs.io/v1/text-to-speech/{voice}` (`xi-api-key` header, MP3 44.1 kHz 128 kbps, 8 s timeout). Google (`GOOGLE_TTS_API_KEY`) becomes the fallback when ElevenLabs is unset or fails. Both unset: chime only, as before.
+- **Voice and model** (Admin › Overlays, saved with the alert settings and audited):
+  - The voice menu lists the voices in the ElevenLabs account (`elevenVoices`, `GET /v1/voices`, cached 10 minutes in Redis), so a Brazilian voice added under "My Voices" or made with Voice Design shows up. "Automática" uses the first voice of the account. On the free plan, Voice Library voices can't be used through the API.
+  - Model: "Mais natural" (`eleven_multilingual_v2`, 1 credit per character, reads the language from the text) or "Econômica" (`eleven_flash_v2_5`, half the credits, sent with `language_code: 'pt'`).
+  - The Google voice menu stays as "Voz reserva (Google)" when both keys are set.
+  - Settings saved before this change get the defaults (automatic voice, Multilingual v2).
+- **Why it went quiet:** the last failure (provider, ElevenLabs' own code such as `quota_exceeded`, or the HTTP status) is kept in Redis for 7 days and shown in pt-BR in Admin › Overlays. It also shows when Google read the alert instead. It clears when the first provider works again. The logs keep `tts failed` / `tts failed, fallback used` with the same fields.
+- **Setup:** create an API key at elevenlabs.io (Developers → API keys) with "Text to Speech" access and "Voices: read". Put it in `/etc/wiskiflix/app.env` as `ELEVENLABS_API_KEY`, restart with `scripts/ops/compose.sh up -d`, choose the voice in Admin › Overlays and press "Testar alerta". The key stays on the server (`check:bundle-secrets` lists it).
+- **Licensing:** ElevenLabs' free plan (10,000 credits a month) is non-commercial and needs attribution. Sponsor alerts on a monetized stream need a paid plan (Starter or above).

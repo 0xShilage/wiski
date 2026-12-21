@@ -473,7 +473,7 @@ test('assistidos: "Vistos fora da live" on the same wall after the live ones, an
 
 test('cronograma: posters next to the titles and "Próximas temporadas" from the dashboard', async ({
   page,
-}) => {
+}, info) => {
   await page.goto('/cronograma');
   const thumb = page.locator('.wf-cron__thumb img').first();
   await expect(thumb).toHaveAttribute('src', /^\/media\//);
@@ -490,6 +490,20 @@ test('cronograma: posters next to the titles and "Próximas temporadas" from the
   const mare = panel.locator('div.wf-rel__row').filter({ hasText: 'Maré Alta' });
   await expect(mare).toContainText(`Previsão: ${new Date().getUTCFullYear() + 1}`);
   await expect(mare.locator('.wf-rel__thumb img')).toHaveAttribute('src', /^\/media\//);
+
+  // wide screens (2026-12-21): its title level with the first date, its card with the first live's
+  if (info.project.name === 'desktop-1280') {
+    const top = async (sel: string) => (await page.locator(sel).first().boundingBox())!.y;
+    expect(await top('.wf-cron__aside-title')).toBeCloseTo(await top('.wf-cron__date'), 0);
+    expect(await top('.wf-cron__aside-card')).toBeCloseTo(
+      await top('.wf-cron__day > :is(.wf-cron__session, .wf-cron__off)'),
+      0,
+    );
+  }
+  await page.locator('.wf-cron__layout').scrollIntoViewIfNeeded();
+  await page.locator('.wf-cron__layout').screenshot({
+    path: `test-results/cronograma-colunas-${info.project.name}.png`,
+  });
 });
 
 test('estreias: a moderator adds a release and it shows on the Cronograma', async ({

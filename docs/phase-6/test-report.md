@@ -664,3 +664,7 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
   - keyboard and reduced motion change the format at once, with the focus kept;
   - at seven window sizes (780 to 3440 px) the switch doesn't touch the hero's text, the menu or the rail.
 - Updated for the grid no longer sitting below the carousel (`openGrid` in `support/pages.ts`): community, community-catalog, premium-feel, premium-look, showcase, detail-layout and design-audit.
+
+## Addendum — Cronograma columns (2026-12-21)
+
+- `tests/e2e/community.spec.ts`: on desktop, the "Próximas temporadas" title and the first date share the same top, and so do its card and the first live's card.

@@ -14,8 +14,10 @@ import { formatBRL, formatRuntime } from '@/lib/catalog/pricing';
 import { CatalogFilterBar, useCatalogFilter } from './CatalogFilterBar';
 
 /**
- * "Filmes disponíveis" (2026-11-02), just below the home carousel: every movie that can be
- * sponsored right now, all at once (the carousel shows a few at a time). A movie someone is paying
+ * "Filmes disponíveis" (2026-11-02): every movie that can be sponsored right now, all at once
+ * (the carousel shows a few at a time). Since 2026-12-21 it takes the carousel's place when the
+ * visitor picks "Grade" (HomeFormats); its posters ask for the same files as the carousel's, so
+ * switching fetches none of them twice. A movie someone is paying
  * for (Pix pending) stays listed as "Reservado"; sponsored and watched ones leave the grid.
  * Filters and sort (2026-11-04): busca, gênero, duração, ordem — kept in the address.
  * A movie published less than a week ago wears a white "Novo" tag on its poster (2026-12-12).
@@ -62,13 +64,13 @@ export function MovieGrid({
                 prefetch={false}
                 data-tilt
               >
-                <div className="wf-scard__poster">
+                <div className="wf-scard__poster" data-film={m.id}>
                   {/* the poster morphs into the title page (2026-11-14) */}
                   <ViewTransition name={`poster-${m.id}`} share="wf-morph" default="none">
                     <MediaPicture
                       picture={m.poster}
                       alt=""
-                      sizes="(max-width: 760px) 50vw, (max-width: 1440px) 17vw, 220px"
+                      sizes="(max-width: 760px) 50vw, 220px"
                     />
                   </ViewTransition>
                   {m.state === 'RESERVED' ? (

@@ -653,3 +653,14 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 ## Addendum — seasons beyond the goal (2026-12-20)
 
 - `tests/integration/live-segments.test.ts`: a series whose goal covers 1 season books T2 · E1 (200, label "T2 · E1"); the old "season above the count → 422" assertion was removed.
+
+## Addendum — home page: carousel or grid (2026-12-21)
+
+- `tests/unit/home-view.test.ts` (4): what opens first (cookie, unknown values, filtered links), distance around the endless carousel, a copy's position and crop and the way back, what is on the screen.
+- `tests/e2e/home-formats.spec.ts` (5, desktop and phone):
+  - the switch swaps the formats without a single request, doesn't move by a pixel, adds no sideways scroll, leaves no copies behind, and the grid's posters are loaded when it lands; no CSP or hydration message;
+  - the choice survives Back, a reload and is in the server's HTML;
+  - four quick presses mid-flight end in the right format, with the carousel on the same movie;
+  - keyboard and reduced motion change the format at once, with the focus kept;
+  - at seven window sizes (780 to 3440 px) the switch doesn't touch the hero's text, the menu or the rail.
+- Updated for the grid no longer sitting below the carousel (`openGrid` in `support/pages.ts`): community, community-catalog, premium-feel, premium-look, showcase, detail-layout and design-audit.

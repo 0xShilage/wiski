@@ -1,0 +1,181 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   The home page's two formats and their switch (2026-12-21): the hero carousel or the grid of
+   every available movie, one at a time. The switch sits at the same place in both, under the
+   header's right end (phones: on the logo's row). While switching, copies of the posters fly in
+   .wf-fly over the two formats; their geometry comes from HomeFormats.tsx.
+   ───────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .wf-home-formats {
+    --switch-top: calc(var(--header-top) + 60px);
+    position: relative;
+  }
+  .wf-viewswitch__bar {
+    position: absolute;
+    inset: var(--switch-top) 0 auto;
+    /* over the header's own box, which spans the logo's whole row on phones */
+    z-index: 31;
+    max-width: var(--stage);
+    margin-inline: auto;
+    padding-inline: var(--pad);
+    display: flex;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+  .wf-viewswitch {
+    --opt: 126px;
+    position: relative;
+    display: flex;
+    padding: 4px;
+    border: 1px solid rgb(229 221 237 / 0.34);
+    border-radius: 14px;
+    background: rgb(27 18 37 / 0.82);
+    pointer-events: auto;
+  }
+  /* the lavender piece that slides under the chosen format */
+  .wf-viewswitch::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: var(--opt);
+    height: 44px;
+    border-radius: 10px;
+    background: var(--color-lavender);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.35),
+      var(--glow-sm);
+  }
+  .wf-viewswitch[data-view='grade']::before {
+    transform: translateX(var(--opt));
+  }
+  .wf-viewswitch__opt {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: var(--opt);
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--color-lilac);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .wf-viewswitch__opt[aria-pressed='true'] {
+    color: var(--color-ink);
+  }
+  .wf-viewswitch__opt svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wf-viewswitch__opt[aria-pressed='false']:hover {
+      color: #fff;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wf-viewswitch::before {
+      transition: transform 380ms cubic-bezier(0.32, 0.72, 0.12, 1);
+    }
+    .wf-viewswitch__opt {
+      transition: color 90ms linear 70ms;
+    }
+  }
+
+  /* the grid starts level with the switch and uses the header's margins */
+  .wf-home-formats__pane--grade .wf-movie-grid {
+    max-width: var(--stage);
+    padding-top: calc(var(--switch-top) + 4px);
+  }
+
+  /* ── while switching ── */
+  .wf-home-formats.is-switching {
+    overflow: clip;
+  }
+  .wf-home-formats__pane.is-entering {
+    position: relative;
+    z-index: 1;
+  }
+  .wf-home-formats__pane.is-leaving {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 0;
+    pointer-events: none;
+  }
+  /* the copies stand in for these */
+  .wf-home-formats__pane.is-leaving :is(.wf-rail, .wf-scard__poster) {
+    visibility: hidden;
+  }
+  .wf-fly {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .wf-fly:empty {
+    display: none;
+  }
+  .wf-fly__poster {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+  .wf-fly__poster.is-front {
+    z-index: 1;
+  }
+  .wf-fly__ring {
+    position: absolute;
+    border-radius: 12px;
+    outline: 2px solid var(--color-lavender);
+    box-shadow: var(--glow);
+  }
+  .wf-fly__clip,
+  .wf-fly__veil {
+    position: absolute;
+    inset: 0;
+  }
+  .wf-fly__clip img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .wf-fly__veil {
+    background:
+      linear-gradient(180deg, rgb(27 18 37 / 0) 55%, rgb(27 18 37 / 0.85) 100%), var(--veil);
+  }
+
+  /* icons only where the hero's text would reach the switch */
+  @media (max-width: 1000px) {
+    .wf-viewswitch {
+      --opt: 52px;
+    }
+    .wf-viewswitch__opt span {
+      display: none;
+    }
+  }
+  @media (max-width: 760px) {
+    .wf-home-formats {
+      --switch-top: calc(9px + var(--live-h, 0px));
+    }
+    .wf-viewswitch__bar {
+      padding-inline: 20px;
+    }
+    .wf-home-formats__pane--grade .wf-movie-grid {
+      padding-top: calc(88px + var(--live-h, 0px));
+    }
+    /* two posters side by side, also on the narrowest phones */
+    .wf-home-formats__pane--grade .wf-grid--movies {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+}

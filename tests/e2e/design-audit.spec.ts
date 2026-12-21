@@ -9,6 +9,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { withDb } from './support/seed';
+import { openGrid } from './support/pages';
 
 mkdirSync('test-results/design-audit', { recursive: true });
 
@@ -74,7 +75,6 @@ test('touch: 44 px targets on a phone, no hover lift after a tap', async ({ page
   };
   await page.goto('/');
   await atLeast44('.wf-hero__controls .wf-iconbtn');
-  await atLeast44('.wf-filters__select');
   // the small "Ver mais" link: its invisible hit area reaches 44 px
   const more = await page.locator('.wf-hero__more').evaluate((el) => {
     const r = el.getBoundingClientRect();
@@ -86,6 +86,9 @@ test('touch: 44 px targets on a phone, no hover lift after a tap', async ({ page
   const cta = page.locator('.wf-hero__ctas .wf-btn--neon').first();
   await cta.hover();
   await expect(cta).toHaveCSS('transform', 'none');
+  await atLeast44('.wf-viewswitch__opt');
+  await openGrid(page);
+  await atLeast44('.wf-filters__select');
 
   await page.goto(MOVIE);
   await atLeast44('#contribuir .wf-chip-btn');

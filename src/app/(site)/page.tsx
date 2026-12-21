@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { BadgeCallout } from '@/components/badges/BadgeCallout';
 import { RecapCallout } from '@/components/recap/RecapCallout';
 import { Mascote } from '@/components/brand/Mascote';
-import { HeroCarousel } from '@/components/catalog/HeroCarousel';
-import { MovieGrid } from '@/components/catalog/MovieGrid';
+import { HomeFormats } from '@/components/catalog/HomeFormats';
 import { ProgressBlock } from '@/components/live/ProgressBlock';
 import { TwitchLive } from '@/components/live/TwitchLive';
 import { UpNext } from '@/components/live/UpNext';
 import { HomePopup } from '@/components/site/HomePopup';
-import { parseFilter } from '@/lib/catalog/filter';
+import { isFiltering, parseFilter } from '@/lib/catalog/filter';
+import { HOME_VIEW_COOKIE, initialHomeView } from '@/lib/catalog/home-view';
 import { defaultRecapYear, isRecapSeason } from '@/lib/recap';
 import { openBadges } from '@/server/badges/badges';
 import { watchProgress } from '@/server/catalog/progress';
@@ -24,8 +25,9 @@ export const metadata: Metadata = {
 };
 
 /**
- * `/` = Filmes (O9): the hero carousel with the live movies in slot order, every available movie
- * at once (2026-11-02; filters and sort 2026-11-04), the next lives, the progress block (Phase 6) and — while a live is "Ao
+ * `/` = Filmes (O9): the hero carousel with the live movies in slot order or every available
+ * movie at once (2026-11-02; filters and sort 2026-11-04) — one or the other, with a switch the
+ * visitor's browser remembers (2026-12-21) —, the next lives, the progress block (Phase 6) and — while a live is "Ao
  * vivo" in Cronograma — the Twitch player (click to load). 2026-11-10: the home pop-up, once per
  * visitor each time it is switched on (Admin › Aparência).
  */
@@ -33,7 +35,8 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export default async function FilmesPage({ searchParams }: Props) {
   const initialFilter = parseFilter(await searchParams, 'movies');
-  const [movies, sessions, progress, live, popup, emblems] = await Promise.all([
+  const [jar, movies, sessions, progress, live, popup, emblems] = await Promise.all([
+    cookies(),
     listPublic('MOVIE'),
     publicSchedule(),
     watchProgress(),
@@ -46,7 +49,14 @@ export default async function FilmesPage({ searchParams }: Props) {
     <>
       <h1 className="sr-only">Filmes — patrocine o próximo filme da live</h1>
       {movies.length ? (
-        <HeroCarousel items={movies} />
+        <HomeFormats
+          items={movies}
+          initialFilter={initialFilter}
+          initialView={initialHomeView(
+            jar.get(HOME_VIEW_COOKIE)?.value,
+            isFiltering(initialFilter),
+          )}
+        />
       ) : (
         <section className="wf-hero wf-hero--empty" aria-label="Filmes">
           <div className="wf-hero__stage">
@@ -67,7 +77,6 @@ export default async function FilmesPage({ searchParams }: Props) {
       )}
       {isRecapSeason(now) ? <RecapCallout year={defaultRecapYear(now)} home /> : null}
       <BadgeCallout badges={emblems} />
-      <MovieGrid items={movies} initialFilter={initialFilter} />
       <UpNext sessions={sessions} />
       <ProgressBlock progress={progress} />
       {live ? <TwitchLive parent={new URL(getEnv().APP_ORIGIN).hostname} /> : null}

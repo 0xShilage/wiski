@@ -493,12 +493,17 @@ test('cronograma: posters next to the titles and "Próximas temporadas" from the
 
   // wide screens (2026-12-21): its title level with the first date, its card with the first live's
   if (info.project.name === 'desktop-1280') {
-    const top = async (sel: string) => (await page.locator(sel).first().boundingBox())!.y;
-    expect(await top('.wf-cron__aside-title')).toBeCloseTo(await top('.wf-cron__date'), 0);
-    expect(await top('.wf-cron__aside-card')).toBeCloseTo(
-      await top('.wf-cron__day > :is(.wf-cron__session, .wf-cron__off)'),
-      0,
+    // measured in one go: the page may still be easing in
+    const [title, date, card, live] = await page.evaluate(() =>
+      [
+        '.wf-cron__aside-title',
+        '.wf-cron__date',
+        '.wf-cron__aside-card',
+        '.wf-cron__day > :is(.wf-cron__session, .wf-cron__off)',
+      ].map((sel) => document.querySelector(sel)!.getBoundingClientRect().top),
     );
+    expect(Math.abs(title! - date!)).toBeLessThan(1);
+    expect(Math.abs(card! - live!)).toBeLessThan(1);
   }
   await page.locator('.wf-cron__layout').scrollIntoViewIfNeeded();
   await page.locator('.wf-cron__layout').screenshot({

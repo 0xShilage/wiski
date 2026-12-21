@@ -193,3 +193,18 @@ export const IconSearch = ({ className }: P) => (
     <path d="M15.5 15.5L20.5 20.5" />
   </svg>
 );
+/** The home page's formats (2026-12-21): the carousel (one poster in front) and the grid. */
+export const IconCarousel = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <rect x="8" y="4" width="8" height="16" rx="2" />
+    <path d="M4.5 7H4a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 4 17h.5M19.5 7h.5a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 20 17h-.5" />
+  </svg>
+);
+export const IconGrid = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <rect x="4" y="4" width="6.5" height="6.5" rx="1.6" />
+    <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" />
+    <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" />
+    <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" />
+  </svg>
+);

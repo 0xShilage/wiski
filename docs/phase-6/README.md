@@ -1128,3 +1128,15 @@ The agenda used to refuse a season above the series' "Nº de temporadas (meta)" 
 - `src/server/live/segments.ts` no longer checks the season against `seasonCount` (the input still limits it to 1–99).
 - In the agenda's "Agendar episódios" form, the season field goes up to 99. When the chosen season is above the goal's count, a hint says so ("A meta cobre 1 temporada. Esta vai além dela, e pode ser agendada normalmente.") without blocking.
 - `seasonCount` still only feeds the goal formula when a campaign opens.
+
+## 78. Home page: carousel or grid (2026-12-21)
+
+The user asked for a button that switches the home page between its two formats with a smooth animation and no loading, approved the sketch (WSK, "Wiskiflix homepage view switch") and said to build it.
+
+- **One format at a time** (`HomeFormats`): the hero carousel, or "Filmes disponíveis" (the grid used to sit below the carousel). The switch, "Carrossel | Grade", sits at the same place in both: under the header's right end; on phones, icons only, on the logo's row. Up to 1000 px wide it shows the icons only, so it never reaches the hero's text.
+- **What opens first** (`initialHomeView`, `src/lib/catalog/home-view.ts`): the carousel; then the visitor's last choice, kept in the `__Host-wf_home_view` cookie (`carrossel` or `grade`, one year, nothing personal) and read by the server, so nothing flips after the page arrives. A link with a filter or sort (`/?genero=…`) always opens the grid.
+- **The animation:** both formats are in the HTML. On a switch, copies of the posters fly from their place in one format to their place in the other (`transform` and `clip-path` only, 640 ms, leaving 22 ms apart from the current movie outwards), the rest cross-fades, and the real cards take over underneath. A movie that isn't on the rail comes from (or goes) just past its nearest edge. Pressing the switch mid-flight turns the posters around from where they are. The carousel keeps its movie. With reduced motion the format just changes.
+- **No loading:** the other format's first posters (18 in the grid; the whole rail, the backdrop and the logo for the carousel) are fetched once the page is idle, or when the pointer or the focus reaches the switch if the visitor saves data. The grid's posters now ask for the same files as the carousel's (`sizes` 220 px), so most are already there. While the grid shows, the carousel doesn't fetch its big images early.
+- **CSP:** styles go through the CSSOM and the Web Animations API; no `style` attributes.
+- **Layout:** the grid uses the header's margins (up to `--stage`) and always two columns on phones.
+- The Retrospectiva and emblem callouts stay after whichever format is showing.

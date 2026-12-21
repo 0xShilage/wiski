@@ -5,6 +5,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { seedUser, signIn, withDb } from './support/seed';
+import { openGrid } from './support/pages';
 
 const SHOTS = 'test-results/showcase';
 mkdirSync(SHOTS, { recursive: true });
@@ -27,6 +28,7 @@ test('tilt: a catalog card leans toward the mouse and settles back (never on tou
   page,
 }, info) => {
   await page.goto('/');
+  await openGrid(page);
   const card = page.locator('.wf-scard[data-tilt]').first();
   await card.scrollIntoViewIfNeeded();
   const box = (await card.boundingBox())!;

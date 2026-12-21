@@ -1,3 +1,5 @@
+import { expect, type Page } from '@playwright/test';
+
 /** Every page (Phase 1 + R1 + Phases 3–4 + 6), as visited by the CSP / a11y / layout specs. */
 export type PageCase = {
   name: string;
@@ -104,3 +106,10 @@ export const PAGES: PageCase[] = [
   // 2026-11-22: Visto em live / fora da live
   { name: 'assistidos-admin', path: '/admin/assistidos', auth: 'admin', shell: false },
 ];
+
+/** The home page opens on the carousel; the list of movies is one press away (2026-12-21). */
+export async function openGrid(page: Page) {
+  await page.getByRole('button', { name: 'Ver em grade' }).click();
+  await expect(page.locator('.wf-movie-grid')).toBeVisible();
+  await expect(page.locator('.wf-home-formats.is-switching')).toHaveCount(0);
+}

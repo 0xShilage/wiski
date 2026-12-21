@@ -28,11 +28,14 @@ export function HeroCarousel({
   items,
   label = 'Filmes para patrocinar',
   preview = false,
+  active = true,
 }: {
   items: PublicItem[];
   label?: string;
   /** dashboard "Ver como visitante": links inert */
   preview?: boolean;
+  /** false while the home page shows the grid (2026-12-21): no big image is fetched early */
+  active?: boolean;
 }) {
   const [index, setIndex] = useState(0);
   const [announce, setAnnounce] = useState('');
@@ -72,6 +75,7 @@ export function HeroCarousel({
   // 72vw, three to five times heavier and never used, since the browser then chose the AVIF.
   // A browser without AVIF skips the hint (`type`) and loads on click, as before the warm-up.
   useEffect(() => {
+    if (!active) return;
     for (const k of [index + 1, index - 1]) {
       const pic = items[((k % n) + n) % n]?.backdrop;
       if (!pic || warmed.current.has(pic.avif)) continue;
@@ -84,7 +88,7 @@ export function HeroCarousel({
       link.imageSrcset = pic.avif;
       document.head.appendChild(link);
     }
-  }, [index, items, n]);
+  }, [active, index, items, n]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -118,6 +122,7 @@ export function HeroCarousel({
       <button
         type="button"
         className="wf-card"
+        data-film={it.id}
         aria-current={i === index ? 'true' : undefined}
         aria-label={`${it.title}${it.state === 'SPONSORED' ? ', patrocinado' : it.state === 'RESERVED' ? ', reservado' : ''}`}
         tabIndex={i === index ? 0 : -1}
@@ -154,7 +159,12 @@ export function HeroCarousel({
       onKeyDown={onKeyDown}
     >
       <div className="wf-hero__art" key={`art-${item.id}`}>
-        <MediaPicture picture={item.backdrop} alt="" sizes={HERO_SIZES} priority={index === 0} />
+        <MediaPicture
+          picture={item.backdrop}
+          alt=""
+          sizes={HERO_SIZES}
+          priority={active && index === 0}
+        />
       </div>
       <div className="wf-hero__shade" aria-hidden="true" />
 
@@ -173,7 +183,7 @@ export function HeroCarousel({
                   picture={item.logo}
                   alt={item.title}
                   sizes="470px"
-                  priority={index === 0}
+                  priority={active && index === 0}
                 />
               </span>
             ) : (

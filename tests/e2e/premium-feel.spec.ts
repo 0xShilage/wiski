@@ -5,6 +5,7 @@
  */
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { openGrid } from './support/pages';
 
 const SHOTS = 'test-results/premium';
 mkdirSync(SHOTS, { recursive: true });
@@ -35,6 +36,7 @@ test('resting on a movie fetches its page; the click morphs the poster into it',
   });
   await page.goto('/');
   await page.waitForLoadState('networkidle');
+  await openGrid(page);
   const card = page.locator('.wf-movie-grid .wf-scard').first();
   const href = (await card.getAttribute('href'))!;
   const fetched = page.waitForRequest(

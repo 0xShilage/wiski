@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 import { seedUser, signIn, withDb } from './support/seed';
+import { openGrid } from './support/pages';
 
 test.describe.configure({ mode: 'serial' });
 const DIR = join(process.cwd(), 'test-results', 'fixtures');
@@ -34,7 +35,7 @@ test('home: "Nosso progresso" with totals and the per-kind split', async ({ page
   );
 });
 
-test('home: "Filmes disponíveis" lists every sponsorable movie below the carousel', async ({
+test('home: "Filmes disponíveis" lists every sponsorable movie in the carousel\'s place', async ({
   page,
 }) => {
   const expected = await withDb(async (c) => {
@@ -45,6 +46,7 @@ test('home: "Filmes disponíveis" lists every sponsorable movie below the carous
     return Number(r.rows[0]!.n);
   });
   await page.goto('/');
+  await openGrid(page);
   const grid = page.getByRole('region', { name: 'Filmes disponíveis' });
   await grid.scrollIntoViewIfNeeded();
   await expect(grid).toBeVisible();
@@ -56,14 +58,14 @@ test('home: "Filmes disponíveis" lists every sponsorable movie below the carous
   const first = cards.first().getByRole('link');
   await expect(first).toHaveAttribute('href', /^\/filmes\/[\w-]+$/);
   await expect(first).toContainText(/R\$\s?\d/);
-  // below the carousel, above "Próximos na live" / "Nosso progresso"
+  // instead of the carousel (2026-12-21), above "Próximos na live" / "Nosso progresso"
   const order = await page.evaluate(() =>
-    ['.wf-hero', '.wf-movie-grid', '.wf-progress-block'].map(
+    ['.wf-movie-grid', '.wf-progress-block'].map(
       (s) => document.querySelector(s)?.getBoundingClientRect().top ?? -1,
     ),
   );
   expect(order[0]).toBeLessThan(order[1]!);
-  expect(order[1]).toBeLessThan(order[2]!);
+  await expect(page.locator('.wf-hero')).toBeHidden();
   // 2026-11-03: the grid ends with 23 px of room before the next section
   expect(
     await page.locator('.wf-movie-grid').evaluate((el) => getComputedStyle(el).paddingBottom),

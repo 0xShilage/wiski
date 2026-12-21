@@ -5,6 +5,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { seedUser, signIn, withDb } from './support/seed';
+import { openGrid } from './support/pages';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -12,6 +13,7 @@ test('home grid: search, duration and sort narrow the list and stay in the addre
   page,
 }) => {
   await page.goto('/');
+  await openGrid(page);
   const grid = page.getByRole('region', { name: 'Filmes disponíveis' });
   await grid.scrollIntoViewIfNeeded();
   const cards = grid.getByRole('listitem');
@@ -42,8 +44,10 @@ test('home grid: search, duration and sort narrow the list and stay in the addre
     );
   expect(prices).toEqual([...prices].sort((a, b) => a - b));
 
-  // a shared link opens with the same filter
+  // a shared link opens with the same filter — on the list, even for a carousel visitor
+  await page.getByRole('button', { name: 'Ver em carrossel' }).click();
   await page.goto('/?duracao=mais-120');
+  await expect(page.locator('.wf-hero')).toBeHidden();
   await expect(page.getByLabel('Duração')).toHaveValue('mais-120');
 });
 

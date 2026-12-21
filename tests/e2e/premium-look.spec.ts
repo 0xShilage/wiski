@@ -6,6 +6,7 @@
  */
 import { mkdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { openGrid } from './support/pages';
 
 const SHOTS = 'test-results/premium-look';
 mkdirSync(SHOTS, { recursive: true });
@@ -20,6 +21,7 @@ test('typography and quiet labels; no grain, no mouse light, no velvet', async (
   await page.mouse.move(400, 300);
   await page.mouse.move(640, 360, { steps: 6 });
   await expect(page.locator('.wf-flashlight')).toHaveCount(0);
+  await openGrid(page);
   const card = page.locator('.wf-movie-grid .wf-scard').first();
   await expect(card).toBeVisible();
   const h1 = page.locator('h1').first();

@@ -9,6 +9,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { withDb } from './support/seed';
+import { openGrid } from './support/pages';
 
 const SHOTS = 'test-results/detail-layout';
 mkdirSync(SHOTS, { recursive: true });
@@ -114,6 +115,7 @@ test('"Novo": a white tag on movies published less than a week ago, none after',
   });
   try {
     await page.goto('/');
+    await openGrid(page);
     const card = (slug: string) => page.locator(`.wf-movie-grid a[href="/filmes/${slug}"]`);
     const tag = card('a-noite-do-esquilo').locator('.wf-novo');
     await expect(tag).toHaveText('Novo');

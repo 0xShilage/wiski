@@ -1,6 +1,7 @@
 /** Campaign seat map (2026-11-11): how money becomes seats. */
 import { describe, expect, it } from 'vitest';
-import { SEAT_COLS, SEAT_ROWS, SEAT_WAVES, seatMap, seatOrder } from '@/lib/seat-map';
+import { firstAmount, quickAmounts } from '@/lib/checkout/amounts';
+import { previewSeats, SEAT_COLS, SEAT_ROWS, SEAT_WAVES, seatMap, seatOrder } from '@/lib/seat-map';
 
 const TOTAL = SEAT_ROWS * SEAT_COLS;
 const camp = (
@@ -79,5 +80,52 @@ describe('seatMap', () => {
       [0, 1],
     ]);
     expect(m.seats.every((s) => s.wave >= 0 && s.wave < SEAT_WAVES)).toBe(true);
+  });
+});
+
+describe('previewSeats (2026-12-22): the seats an amount would light', () => {
+  const lit = (raised: number, goal: number, amount: number) => {
+    const c = camp(raised, goal);
+    const m = seatMap(c);
+    return { m, keys: previewSeats(m, amount, c) };
+  };
+  it('goes by the same proportion as the map, on free seats, best first', () => {
+    const { m, keys } = lit(1_000, 3_000, 1_000);
+    expect(m.taken).toBe(TOTAL / 3);
+    expect(keys.size).toBe(TOTAL / 3);
+    for (const s of m.seats) if (keys.has(`${s.row}:${s.col}`)) expect(s.state).toBe('free');
+    const [first] = keys;
+    const next = seatOrder()[m.taken]!;
+    expect(first).toBe(`${next.row}:${next.col}`);
+  });
+  it('fills the room only with the amount that closes the goal', () => {
+    expect(lit(0, 2_000, 2_000).keys.size).toBe(TOTAL);
+    expect(lit(0, 2_050, 2_000).keys.size).toBeLessThan(TOTAL);
+  });
+  it('at least one seat for a real amount, none for nothing', () => {
+    expect(lit(0, 1_000_000, 500).keys.size).toBe(1);
+    expect(lit(0, 2_000, 0).keys.size).toBe(0);
+    expect(lit(0, 2_000, Number.NaN).keys.size).toBe(0);
+  });
+});
+
+describe('quickAmounts (2026-12-22)', () => {
+  it('R$ 5, R$ 10 and the one that closes the goal, when it is within reach', () => {
+    expect(quickAmounts(2_000, 500)).toEqual([500, 1000, 2000]);
+    expect(quickAmounts(3_100, 500)).toEqual([500, 1000, 3100]);
+    expect(quickAmounts(1_000, 500)).toEqual([500, 1000]);
+    expect(quickAmounts(750, 500)).toEqual([500, 700]);
+    expect(quickAmounts(500, 500)).toEqual([500]);
+    expect(quickAmounts(30_000, 500)).toEqual([500, 1000, 2000]);
+    expect(quickAmounts(499, 500)).toEqual([]);
+  });
+  it('never offers more than what is left, and opens on R$ 10 or less', () => {
+    for (let left = 500; left < 12_000; left += 50) {
+      const q = quickAmounts(left, 500);
+      expect(Math.max(...q)).toBeLessThanOrEqual(left);
+      expect(q.every((v) => v % 100 === 0)).toBe(true);
+      expect(new Set(q).size).toBe(q.length);
+      expect(firstAmount(q)).toBeLessThanOrEqual(1000);
+    }
   });
 });

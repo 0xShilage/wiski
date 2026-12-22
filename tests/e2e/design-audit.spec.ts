@@ -9,7 +9,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { withDb } from './support/seed';
-import { openGrid } from './support/pages';
+import { openGrid, payStep2 } from './support/pages';
 
 mkdirSync('test-results/design-audit', { recursive: true });
 
@@ -41,7 +41,8 @@ test('hero: the arrows do not move between slides', async ({ page }) => {
 
 test('vaquinha: "Gerar Pix" says what is missing instead of staying grey', async ({ page }) => {
   await page.goto(MOVIE);
-  const pix = page.locator('#contribuir button[type="submit"]');
+  await payStep2(page);
+  const pix = page.getByRole('button', { name: /^Gerar Pix de R\$/ });
   await expect(pix).toBeEnabled();
   await pix.click();
   // a guest: the e-mail first, and the terms
@@ -91,7 +92,9 @@ test('touch: 44 px targets on a phone, no hover lift after a tap', async ({ page
   await atLeast44('.wf-filters__select');
 
   await page.goto(MOVIE);
-  await atLeast44('#contribuir .wf-chip-btn');
+  await atLeast44('#contribuir .wf-pay__amount');
+  await payStep2(page);
+  await atLeast44('#contribuir .wf-pay__link, #contribuir .wf-pay__check');
   await page.goto('/assistidos');
   await atLeast44('.wf-seen__filter a');
 });
@@ -130,17 +133,24 @@ test('look: no caps labels or glow on headings; drawn icons', async ({ page }) =
 
 test('checkout: name and message folded behind one link; the payment line', async ({ page }) => {
   await page.goto(MOVIE);
+  await payStep2(page);
   const panel = page.locator('#contribuir');
   await expect(panel.locator('.wf-co__trust')).toHaveText('Pagamento via Pix pelo Mercado Pago');
   await expect(panel.locator('.wf-co__trust svg')).toHaveCount(1);
-  await expect(panel.locator('input[name="nickname"]')).toHaveCount(0);
-  await expect(panel.locator('textarea[name="message"]')).toHaveCount(0);
-  const more = panel.getByRole('button', { name: /Adicionar nome e mensagem/ });
+  await expect(panel.locator('input[name="nickname"]')).toBeHidden();
+  await expect(panel.locator('textarea[name="message"]')).toBeHidden();
+  // folded, but how the person will show up is said (2026-12-22)
+  await expect(panel).toContainText('Você aparece na live como Anônimo.');
+  const more = panel.getByRole('button', { name: 'Mudar nome, mensagem e anonimato' });
   await expect(more).toHaveAttribute('aria-expanded', 'false');
   await more.click();
   await expect(panel.locator('input[name="nickname"]')).toBeFocused();
   await expect(panel.locator('textarea[name="message"]')).toBeVisible();
-  await expect(more).toHaveCount(0);
+  await panel.locator('input[name="nickname"]').fill('Lia');
+  await expect(panel).toContainText('Você aparece na live como Lia.');
+  await panel.getByRole('checkbox', { name: 'Contribuir como anônimo' }).check();
+  await expect(panel).toContainText('Você não aparece na live.');
+  await expect(panel.getByRole('checkbox', { name: /mural/ })).toBeDisabled();
 });
 
 test('the payment panel stays lavender: no Christmas glow, no poster accent', async ({

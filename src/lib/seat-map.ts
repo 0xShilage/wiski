@@ -89,3 +89,28 @@ export function seatMap(
     for (let col = 0; col < cols; col++) seats.push(byPos.get(`${row}:${col}`)!);
   return { seats, total, taken, held, percent };
 }
+
+/**
+ * The free seats an amount would light up (2026-12-22), best first, as `row:col` keys: the payment
+ * panel shows them in gold while the person chooses. All of them only when the amount reaches the
+ * goal, and at least one otherwise, by the same proportion as the map itself.
+ */
+export function previewSeats(
+  map: SeatMap,
+  amountCents: number,
+  c: Pick<PublicCampaign, 'goalCents' | 'remainingCents'>,
+  rows = SEAT_ROWS,
+  cols = SEAT_COLS,
+): ReadonlySet<string> {
+  const free = new Set(map.seats.filter((s) => s.state === 'free').map((s) => `${s.row}:${s.col}`));
+  if (!(amountCents > 0) || !free.size) return new Set();
+  const fills = amountCents >= c.remainingCents;
+  const share = Math.round((amountCents / Math.max(1, c.goalCents)) * map.total);
+  const n = fills ? free.size : Math.max(1, Math.min(share, free.size - 1));
+  return new Set(
+    seatOrder(rows, cols)
+      .map(({ row, col }) => `${row}:${col}`)
+      .filter((k) => free.has(k))
+      .slice(0, n),
+  );
+}

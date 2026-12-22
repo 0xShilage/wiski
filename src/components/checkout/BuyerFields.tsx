@@ -1,19 +1,17 @@
 'use client';
-import { useEffect, useId, useRef, useState } from 'react';
-import { IconPlus } from '@/components/ui/icons';
+import { useId } from 'react';
 import type { CheckoutProps } from '@/lib/checkout/types';
 
 /**
- * Buyer part shared by both checkout forms (03 §5.3, Q10, Q16): contact e-mail for guests (the
- * order link and receipt), an optional public name for guests (shown only after moderation), the
- * "anônimo" choice, an optional message for the stream (shown at once; moderators can hide it), and acceptance of the legal
- * texts.
+ * Who the payment is for (03 §5.3, Q10, Q16), in parts: the e-mail (guests only: the order link and
+ * the receipt go there), the legal acceptance, and the extras, folded: name and message for the
+ * live, "anônimo" and the supporters' wall. Moderation can hide names and messages.
  */
 export type BuyerState = {
   email: string;
   displayName: string;
   anonymous: boolean;
-  /** "Quero aparecer no mural de apoiadores" (2026-11-09), off by default */
+  /** "Aparecer no mural de apoiadores" (2026-11-09), off by default */
   wall: boolean;
   message: string;
   accepted: boolean;
@@ -46,139 +44,117 @@ type PartProps = {
   errors: Record<string, string>;
 };
 
-/**
- * The fields in parts (2026-12-12), so the checkout can lay them out in columns: who
- * the order is for, the optional name and message (folded, ExtrasFields), and the choices plus
- * the legal acceptance.
- */
-export function ContactFields({ props, value, onChange, errors }: PartProps) {
+/** Guests type an e-mail; signed-in people see which account the order goes to. */
+export function ContactField({ props, value, onChange, errors }: PartProps) {
   const id = useId();
-  const set = <K extends keyof BuyerState>(k: K, v: BuyerState[K]) =>
-    onChange({ ...value, [k]: v });
-  return (
-    <div className="wf-co__buyer">
-      {props.signedIn ? (
-        <p className="wf-co__muted">
-          Pedido na sua conta <b>{props.signedIn.email}</b>. O comprovante e o link do pedido ficam
-          em Perfil.
-        </p>
-      ) : (
-        <>
-          <label className="wf-field" htmlFor={`${id}-email`}>
-            <span>E-mail para o pedido</span>
-            <input
-              id={`${id}-email`}
-              className="wf-input"
-              type="email"
-              name="email"
-              spellCheck={false}
-              autoComplete="email"
-              inputMode="email"
-              required
-              maxLength={254}
-              value={value.email}
-              onChange={(e) => set('email', e.target.value)}
-              aria-invalid={errors.contactEmail ? 'true' : undefined}
-              aria-describedby={`${id}-email-hint`}
-            />
-            <span
-              id={`${id}-email-hint`}
-              className={errors.contactEmail ? 'wf-hint wf-hint--err' : 'wf-hint'}
-            >
-              {errors.contactEmail ?? 'Usamos só para o link do pedido. Não precisa de login.'}
-            </span>
-          </label>
-        </>
-      )}
-    </div>
-  );
-}
-
-/** "Seu nome na live" for guests (signed-in people use their account's name). */
-export function NameField({ value, onChange, errors }: PartProps) {
-  const id = useId();
-  const set = <K extends keyof BuyerState>(k: K, v: BuyerState[K]) =>
-    onChange({ ...value, [k]: v });
-  return (
-    <div className="wf-co__buyer">
-      <label className="wf-field" htmlFor={`${id}-name`}>
-        <span>Seu nome na live (opcional)</span>
-        <input
-          id={`${id}-name`}
-          className="wf-input"
-          type="text"
-          name="nickname"
-          maxLength={24}
-          autoComplete="nickname"
-          value={value.displayName}
-          onChange={(e) => set('displayName', e.target.value)}
-          aria-invalid={errors.displayName ? 'true' : undefined}
-          aria-describedby={`${id}-name-hint`}
-        />
-        <span
-          id={`${id}-name-hint`}
-          className={errors.displayName ? 'wf-hint wf-hint--err' : 'wf-hint'}
-        >
-          {errors.displayName ??
-            'Aparece na live junto com o filme. Sem nome: “Anônimo”. A moderação pode ocultar nomes ofensivos.'}
-        </span>
-      </label>
-    </div>
-  );
-}
-
-/**
- * The optional name and message, folded behind one link (2026-12-12, revenue-centric-design:
- * every visible field costs conversions). Open from the start when either has a value or an
- * error; opening moves the focus to the first field.
- */
-export function ExtrasFields(p: PartProps) {
-  const { props, value, errors } = p;
-  const has = Boolean(value.displayName || value.message || errors.displayName || errors.message);
-  const [open, setOpen] = useState(false);
-  const wantFocus = useRef(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open || !wantFocus.current) return;
-    wantFocus.current = false;
-    box.current?.querySelector<HTMLElement>('input, textarea')?.focus();
-  }, [open]);
-  if (!open && !has) {
+  if (props.signedIn) {
     return (
-      <button
-        type="button"
-        className="wf-co__more"
-        aria-expanded="false"
-        onClick={() => {
-          wantFocus.current = true;
-          setOpen(true);
-        }}
-      >
-        <IconPlus className="wf-ico" />
-        <span>
-          {props.signedIn ? 'Adicionar mensagem para a live' : 'Adicionar nome e mensagem'}{' '}
-          <span className="wf-co__muted">(opcional)</span>
-        </span>
-      </button>
+      <p className="wf-pay__account">
+        Pedido na conta <b>{props.signedIn.email}</b>
+      </p>
     );
   }
   return (
-    <div ref={box} className="wf-co__buyer">
-      {props.signedIn ? null : <NameField {...p} />}
-      <MessageField {...p} />
+    <label className="wf-field" htmlFor={`${id}-email`}>
+      <span>Seu e-mail</span>
+      <input
+        id={`${id}-email`}
+        className="wf-input"
+        type="email"
+        name="email"
+        spellCheck={false}
+        autoComplete="email"
+        inputMode="email"
+        required
+        maxLength={254}
+        value={value.email}
+        onChange={(e) => onChange({ ...value, email: e.target.value })}
+        aria-invalid={errors.contactEmail ? 'true' : undefined}
+        aria-describedby={errors.contactEmail ? `${id}-email-err` : undefined}
+      />
+      {errors.contactEmail ? (
+        <span id={`${id}-email-err`} className="wf-hint wf-hint--err">
+          {errors.contactEmail}
+        </span>
+      ) : null}
+    </label>
+  );
+}
+
+export function LegalField({ value, onChange, errors }: PartProps) {
+  const id = useId();
+  return (
+    <div>
+      <label className="wf-check wf-pay__check">
+        <input
+          type="checkbox"
+          name="legal"
+          required
+          checked={value.accepted}
+          onChange={(e) => onChange({ ...value, accepted: e.target.checked })}
+          aria-invalid={errors.legal ? 'true' : undefined}
+          aria-describedby={errors.legal ? `${id}-legal-err` : undefined}
+        />
+        <span>
+          Li e aceito os{' '}
+          <a href="/privacidade" target="_blank" rel="noopener">
+            termos e a privacidade
+          </a>{' '}
+          e o{' '}
+          <a href="/reembolso" target="_blank" rel="noopener">
+            termo de reembolso
+          </a>
+        </span>
+      </label>
+      {errors.legal ? (
+        <p id={`${id}-legal-err`} className="wf-hint wf-hint--err">
+          {errors.legal}
+        </p>
+      ) : null}
     </div>
   );
 }
 
-export function MessageField({ value, onChange, errors }: PartProps) {
+/** How the person shows up on the live, in one line: what the folded extras are set to. */
+export function appearance(b: BuyerState, props: CheckoutProps): string {
+  if (b.anonymous) return 'Você não aparece na live.';
+  if (props.signedIn) return 'Seu @ aparece na live.';
+  const name = b.displayName.trim();
+  return name ? `Você aparece na live como ${name}.` : 'Você aparece na live como Anônimo.';
+}
+
+/** Name (guests), message, "anônimo" and the wall: open from the "Mudar" button (PayPanel). */
+export function ExtrasFields({ props, value, onChange, errors }: PartProps) {
   const id = useId();
   const set = <K extends keyof BuyerState>(k: K, v: BuyerState[K]) =>
     onChange({ ...value, [k]: v });
   return (
-    <div className="wf-co__buyer">
+    <>
+      {props.signedIn ? null : (
+        <label className="wf-field" htmlFor={`${id}-name`}>
+          <span>Seu nome na live</span>
+          <input
+            id={`${id}-name`}
+            className="wf-input"
+            type="text"
+            name="nickname"
+            maxLength={24}
+            autoComplete="nickname"
+            value={value.displayName}
+            onChange={(e) => set('displayName', e.target.value)}
+            aria-invalid={errors.displayName ? 'true' : undefined}
+            aria-describedby={errors.displayName ? `${id}-name-err` : undefined}
+          />
+          {errors.displayName ? (
+            <span id={`${id}-name-err`} className="wf-hint wf-hint--err">
+              {errors.displayName}
+            </span>
+          ) : null}
+        </label>
+      )}
       <label className="wf-field" htmlFor={`${id}-msg`}>
         <span className="wf-field__row">
-          <span>Mensagem para a live (opcional)</span>
+          <span>Mensagem para a live</span>
           <span className="wf-co__muted">{[...value.message].length}/140</span>
         </span>
         <textarea
@@ -190,74 +166,39 @@ export function MessageField({ value, onChange, errors }: PartProps) {
           value={value.message}
           onChange={(e) => set('message', e.target.value)}
           aria-invalid={errors.message ? 'true' : undefined}
-          aria-describedby={`${id}-msg-hint`}
+          aria-describedby={errors.message ? `${id}-msg-err` : undefined}
         />
-        <span id={`${id}-msg-hint`} className={errors.message ? 'wf-hint wf-hint--err' : 'wf-hint'}>
-          {errors.message ??
-            'Aparece na live quando o filme passar. A moderação pode ocultar mensagens ofensivas.'}
-        </span>
+        {errors.message ? (
+          <span id={`${id}-msg-err`} className="wf-hint wf-hint--err">
+            {errors.message}
+          </span>
+        ) : null}
       </label>
-    </div>
-  );
-}
-
-export function ConsentFields({ value, onChange, errors }: PartProps) {
-  const id = useId();
-  const set = <K extends keyof BuyerState>(k: K, v: BuyerState[K]) =>
-    onChange({ ...value, [k]: v });
-  return (
-    <div className="wf-co__buyer">
-      <label className="wf-check">
+      <label className="wf-check wf-pay__check">
         <input
           type="checkbox"
+          name="anonymous"
           checked={value.anonymous}
           onChange={(e) => set('anonymous', e.target.checked)}
         />
-        <span>Patrocinar anonimamente (seu nome não aparece no site nem na live)</span>
+        <span>Contribuir como anônimo</span>
       </label>
-      <label className="wf-check">
+      <label className="wf-check wf-pay__check">
         <input
           type="checkbox"
+          name="wall"
           checked={value.wall && !value.anonymous}
           disabled={value.anonymous}
           onChange={(e) => set('wall', e.target.checked)}
         />
         <span>
-          Quero aparecer no{' '}
+          Aparecer no{' '}
           <a href="/apoiadores" target="_blank" rel="noopener">
             mural de apoiadores
-          </a>{' '}
-          com meu nome (opcional)
+          </a>
         </span>
       </label>
-      <label className="wf-check">
-        <input
-          type="checkbox"
-          name="legal"
-          required
-          checked={value.accepted}
-          onChange={(e) => set('accepted', e.target.checked)}
-          aria-invalid={errors.legal ? 'true' : undefined}
-          aria-describedby={errors.legal ? `${id}-legal-err` : undefined}
-        />
-        <span>
-          Li e aceito os{' '}
-          <a href="/privacidade" target="_blank" rel="noopener">
-            Termos de uso e a Política de privacidade
-          </a>{' '}
-          e a{' '}
-          <a href="/reembolso" target="_blank" rel="noopener">
-            Termo de reembolso
-          </a>{' '}
-          (reembolso só nos casos previstos no termo).
-        </span>
-      </label>
-      {errors.legal ? (
-        <p id={`${id}-legal-err`} className="wf-hint wf-hint--err">
-          {errors.legal}
-        </p>
-      ) : null}
-    </div>
+    </>
   );
 }
 

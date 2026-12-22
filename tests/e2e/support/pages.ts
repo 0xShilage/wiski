@@ -113,3 +113,13 @@ export async function openGrid(page: Page) {
   await expect(page.locator('.wf-movie-grid')).toBeVisible();
   await expect(page.locator('.wf-home-formats.is-switching')).toHaveCount(0);
 }
+
+/** The payment panel's second step (2026-12-22): the amount already chosen, then "Continuar". */
+export async function payStep2(page: Page) {
+  const panel = page.locator('#contribuir');
+  await expect(async () => {
+    const next = panel.getByRole('button', { name: 'Continuar' });
+    if (await next.count()) await next.click({ timeout: 1_000 });
+    await expect(panel.locator('input[name="legal"]')).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+}

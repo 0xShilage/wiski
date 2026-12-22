@@ -688,3 +688,9 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 
 - `tests/e2e/catalog-tabs.spec.ts`: the sub-tabs move between the four pages with "Catálogo" lit in the menu; they fit beside the logo and the menu from 761 to 1920 px, and under the logo on phones, always above the page's content, with no sideways scroll.
 - Updated for the shorter menu: community, design-match, viewports.
+
+## Addendum — "Encha a sala" (2026-12-22)
+
+- `tests/unit/seat-map.test.ts`: `previewSeats` (same proportion as the map, free seats only, a full room only when the goal closes) and `quickAmounts` (never above what is left, whole reais, no repeats).
+- `tests/e2e/pay-panel.spec.ts`: seats per amount, "Outro" with a wrong and a right value, "Trocar" keeps the amount, the exact request sent, and a refused message opening its folded field.
+- Updated: design-audit (missing fields, folded extras, 44 px targets), theater, detail-layout.

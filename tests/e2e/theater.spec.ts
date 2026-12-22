@@ -37,7 +37,9 @@ test('seat map: the campaign as a cinema, seats in proportion to the goal', asyn
   expect(Number(taken)).toBeLessThan(60);
   // what is drawn is what is said
   await expect(room.locator('use.wf-seat--taken')).toHaveCount(Number(taken));
-  await expect(page.locator('.wf-seatmap__caption')).toContainText(`Sala ${pct}% cheia`);
+  expect(Number(pct)).toBeGreaterThan(0);
+  // the chosen amount lights free seats only, never a taken one (2026-12-22)
+  await expect(room.locator('.wf-seat--preview')).not.toHaveCount(0);
   // a visitor who didn't contribute has no seat of their own
   await expect(room.locator('.wf-seat--mine')).toHaveCount(0);
   await page.waitForTimeout(900); // the seats' entrance

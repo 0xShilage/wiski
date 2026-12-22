@@ -14,16 +14,6 @@
     color: var(--fg-70);
   }
   /* under "Gerar Pix" (2026-12-12): who handles the payment, with a padlock */
-  .wf-co__trust {
-    margin: 0;
-    text-align: center;
-    text-wrap: balance;
-    font-size: 13px;
-    color: var(--fg-70);
-  }
-  .wf-co__trust .wf-ico {
-    margin-right: 4px;
-  }
   .wf-co__row {
     display: flex;
     gap: 8px;
@@ -32,9 +22,6 @@
   .wf-co__row .wf-btn {
     width: auto;
     flex: none;
-  }
-  .wf-co__msg {
-    min-height: 64px;
   }
   .wf-co__error {
     border-radius: 10px;
@@ -181,101 +168,116 @@
     visibility: hidden;
   }
 
-  /* ── "Encha a sala" (2026-12-22): the open payment on a title's page, in two short steps. The
-     page's own image shows through the panel. One column at every size: the room, then the form. ── */
-  .wf-detail[data-pay='wide'] .wf-panel--pay {
-    padding: clamp(22px, 2.4vw, 40px);
-    border-radius: 20px;
-    background: rgb(20 12 29 / 0.78);
+  /* ── "Encha a sala" (2026-12-22): the open payment on a title's page. A small card with the little
+     cinema, the amounts and one button (PayPanel); the rest is in a window, a sheet on phones; and
+     the phone's small bar once the card's button was scrolled past. ── */
+  .wf-detail[data-pay='card'] .wf-panel--pay {
+    padding: 22px;
+    border-radius: 18px;
+    background: rgb(20 12 29 / 0.84);
     box-shadow: none;
   }
-  .wf-pay {
+  .wf-pay,
+  .wf-pay__form {
     display: grid;
-    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
   .wf-pay__head {
     display: flex;
-    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 4px 20px;
+    gap: 4px 12px;
   }
   .wf-panel .wf-pay__head h2 {
     margin: 0;
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(32px, 1.2vw + 18px, 44px);
-    line-height: 1;
+    font-size: 30px;
+    line-height: 1.05;
     text-transform: uppercase;
+    white-space: nowrap;
+    outline: none;
   }
   .wf-pay__head p {
     margin: 0;
-    font-size: 16px;
+    font-size: 14px;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
-  .wf-pay__head b {
+  .wf-pay__head p b {
     font-weight: 600;
     color: #fff;
   }
   .wf-pay__room {
+    display: block;
     width: 100%;
-    max-width: 460px;
+    max-width: 236px;
+    height: auto;
     margin-inline: auto;
-  }
-  /* the second step asks for typing: the room makes way */
-  .wf-pay[data-step='2'] .wf-pay__room {
-    max-width: 300px;
+    overflow: visible;
   }
   .wf-pay .wf-seat {
     transition: fill var(--dur-hover) var(--ease-out);
+    filter: none;
   }
   .wf-pay .wf-seat--free {
-    fill: rgb(229 221 237 / 0.17);
+    fill: rgb(229 221 237 / 0.2);
   }
   .wf-pay .wf-seat--preview {
     fill: #ffd27a;
-    filter: drop-shadow(0 0 4px rgb(255 210 122 / 0.6));
   }
-  .wf-pay__form {
-    display: grid;
-    gap: 14px;
-    align-content: start;
-    min-width: 0;
+  .wf-pay .wf-seat--mine {
+    fill: #f7f2fb;
+  }
+  .wf-pay__bar {
+    display: flex;
+    gap: 4px;
+  }
+  .wf-pay__bar span {
+    flex: 1;
+    height: 12px;
+    border-radius: 3px 3px 2px 2px;
+    background: rgb(229 221 237 / 0.2);
+    transition: background-color var(--dur-hover) var(--ease-out);
+  }
+  .wf-pay__bar .is-taken {
+    background: var(--color-lavender);
+  }
+  .wf-pay__bar .is-held {
+    background: rgb(169 157 224 / 0.5);
+  }
+  .wf-pay__bar .is-preview {
+    background: #ffd27a;
   }
   .wf-panel .wf-pay__form .wf-btn {
-    /* about half the panel on a computer, all of it on a phone (2026-12-22) */
-    width: min(100%, 384px);
-    min-height: 56px;
-    margin: 0 auto;
-    font-size: 17px;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    margin: 0;
+    padding-inline: 12px;
+    font-size: 16px;
   }
   .wf-pay__line {
     margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0 14px;
-    min-height: 44px;
-    font-size: 17px;
+    min-height: 21px;
+    font-size: 15px;
     line-height: 1.4;
     text-align: center;
+    text-wrap: balance;
     color: #f7f2fb;
   }
-  .wf-pay[data-step='1'] .wf-pay__line {
-    display: block;
-    align-content: center;
+  .wf-pay__line b,
+  .wf-paydlg h2 b {
+    font-weight: inherit;
+    color: #ffd27a;
   }
   .wf-pay__line b {
     font-weight: 600;
-    color: #ffd27a;
-  }
-  .wf-pay__line--quiet {
-    font-size: 14px;
-    color: var(--color-lilac);
   }
   .wf-pay__link {
-    min-height: 44px;
+    flex: none;
+    min-height: 32px;
     padding: 0 2px;
     border: 0;
     background: none;
@@ -287,19 +289,19 @@
   }
   .wf-pay__amounts {
     display: flex;
-    gap: 10px;
+    gap: 8px;
   }
   .wf-pay__amount {
     flex: 1 1 0;
     min-width: 0;
-    min-height: 54px;
-    padding: 0 6px;
+    min-height: 44px;
+    padding: 0 4px;
     border: 1px solid rgb(229 221 237 / 0.36);
-    border-radius: 12px;
+    border-radius: 10px;
     background: rgb(20 12 29 / 0.4);
     color: #fff;
     font: inherit;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
@@ -314,48 +316,238 @@
       border-color: var(--color-lilac);
     }
   }
+
+  /* fields with the label inside the box */
+  .wf-pay__field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    padding: 6px 12px 7px;
+    border: 1px solid rgb(229 221 237 / 0.46);
+    border-radius: 10px;
+    background: rgb(20 12 29 / 0.62);
+    font-size: 12px;
+    line-height: 1.5;
+    color: #d6cce3;
+    cursor: text;
+  }
+  .wf-pay__field:focus-within {
+    border-color: var(--color-lavender);
+    box-shadow: 0 0 0 1px var(--color-lavender);
+  }
+  .wf-pay__field:has([aria-invalid='true']) {
+    border-color: var(--color-danger);
+  }
+  .wf-pay__field :is(input, textarea) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    /* 16 px: a smaller field makes the iPhone zoom in */
+    font-size: 16px;
+    line-height: 1.45;
+    resize: none;
+  }
+  .wf-pay__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .wf-pay__count {
+    font-variant-numeric: tabular-nums;
+  }
   .wf-pay__account {
     margin: 0;
-    font-size: 15px;
-    text-align: center;
+    font-size: 14px;
     overflow-wrap: anywhere;
   }
+  .wf-pay__checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 22px;
+  }
   .wf-pay__check {
+    display: flex;
     align-items: center;
-    min-height: 44px;
-    font-size: 15px;
+    gap: 9px;
+    min-height: 32px;
+    line-height: 1.35;
+    color: #f7f2fb;
   }
   .wf-pay__check input {
-    width: 22px;
-    height: 22px;
+    flex: none;
+    width: 19px;
+    height: 19px;
     margin: 0;
   }
-  .wf-pay__notes {
+  .wf-pay__extras,
+  .wf-pay__fold {
     display: grid;
-    gap: 4px;
-    font-size: 13px;
-    line-height: 1.5;
-    text-align: center;
-    text-wrap: balance;
-    color: var(--color-lilac);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
-  .wf-pay__notes p {
+  .wf-pay__extras {
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgb(229 221 237 / 0.2);
+  }
+  .wf-pay__fold[hidden] {
+    display: none;
+  }
+  .wf-pay__who {
     margin: 0;
-    color: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--color-lilac);
+    overflow-wrap: anywhere;
   }
-  .wf-pay__notes a {
+  .wf-pay__note {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    text-wrap: pretty;
+    color: #d6cce3;
+  }
+  .wf-pay__note .wf-ico {
+    display: inline-block;
+    margin-right: 2px;
+    vertical-align: -0.12em;
+  }
+  .wf-pay__note a {
     color: inherit;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .wf-pay__extras {
-    display: grid;
-    gap: 14px;
-    padding-top: 18px;
-    border-top: 1px solid rgb(229 221 237 / 0.2);
+
+  /* the window */
+  .wf-paydlg {
+    width: min(440px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    margin: auto; /* Tailwind's preflight zeroes the UA centring of modal dialogs */
+    padding: 0;
+    border: 1px solid rgb(229 221 237 / 0.24);
+    border-radius: 18px;
+    background: #20162e;
+    color: var(--color-lilac);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
-  .wf-pay__extras[hidden] {
+  .wf-paydlg::backdrop {
+    background: rgb(14 8 21 / 0.72);
+  }
+  .wf-paydlg__in {
+    padding: 22px;
+    gap: 11px;
+  }
+  .wf-paydlg__close {
+    flex: none;
+    align-self: center;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -8px -12px -8px 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  /* the phone's small bar */
+  .wf-paybar {
     display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wf-paydlg[open] {
+      animation: wf-paydlg 0.2s var(--ease-out);
+    }
+    .wf-paydlg[open]::backdrop {
+      animation: wf-paydlg-shade 0.2s var(--ease-out);
+    }
+  }
+  @keyframes wf-paydlg {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes wf-paydlg-shade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes wf-paysheet {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .wf-detail[data-pay='card'] .wf-panel--pay {
+      padding: 16px 18px 18px;
+    }
+    .wf-panel .wf-pay > .wf-pay__head {
+      flex-wrap: wrap;
+    }
+    .wf-panel .wf-pay > .wf-pay__head h2 {
+      font-size: clamp(24px, 7.2vw, 30px);
+    }
+    .wf-pay__link,
+    .wf-pay__check {
+      min-height: 44px;
+    }
+    /* the window is a sheet that comes up from the bottom */
+    .wf-paydlg {
+      width: 100%;
+      max-height: calc(100dvh - 24px);
+      margin: auto 0 0;
+      border-width: 1px 0 0;
+      border-radius: 22px 22px 0 0;
+    }
+    .wf-paydlg__in {
+      padding: 20px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+    }
+    .wf-paybar {
+      position: fixed;
+      inset: auto 0 calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+      z-index: 39;
+      display: grid;
+      gap: 10px;
+      padding: 12px 18px 14px;
+      border-radius: 18px 18px 0 0;
+      background: #20162e;
+      box-shadow: 0 -12px 28px rgb(14 8 21 / 0.55);
+    }
+    .wf-paybar .wf-btn {
+      width: 100%;
+      min-height: 48px;
+      font-size: 16px;
+    }
+    /* the end of the page stays reachable under it */
+    body:has(.wf-paybar) .wf-footer {
+      margin-bottom: 96px;
+    }
+  }
+  @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+    .wf-paydlg[open] {
+      animation: wf-paysheet 0.26s var(--ease-out);
+    }
+    .wf-paybar {
+      animation: wf-paydlg 0.2s var(--ease-out);
+    }
   }
 
   /* order page */

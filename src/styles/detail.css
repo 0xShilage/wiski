@@ -49,9 +49,31 @@
   .wf-detail__grid {
     display: grid;
     grid-template-columns: clamp(180px, 16vw, 300px) minmax(0, 1fr) minmax(280px, 380px);
-    gap: clamp(24px, 3vw, 56px);
+    /* the title and what follows it are two cells (2026-12-22), so a phone can put the payment
+       between them; the second row takes what is left, so they stay together elsewhere */
+    grid-template-areas: 'poster head aside' 'poster body aside';
+    grid-template-rows: auto 1fr;
+    gap: 0 clamp(24px, 3vw, 56px);
     align-items: start;
     margin-top: clamp(24px, 8vh, 120px);
+  }
+  .wf-detail__postercell {
+    grid-area: poster;
+  }
+  .wf-detail__head {
+    grid-area: head;
+    min-width: 0;
+  }
+  .wf-detail__body {
+    grid-area: body;
+    min-width: 0;
+  }
+  .wf-detail__palette {
+    display: none;
+  }
+  .wf-detail__aside {
+    grid-area: aside;
+    min-width: 0;
   }
   .wf-detail__poster {
     position: relative;
@@ -147,21 +169,22 @@
   @media (max-width: 1100px) {
     .wf-detail__grid {
       grid-template-columns: clamp(160px, 22vw, 240px) minmax(0, 1fr);
+      grid-template-areas: 'poster head' 'poster body' 'aside aside';
+      grid-template-rows: auto 1fr auto;
     }
     .wf-detail__aside {
-      grid-column: 1 / -1;
+      margin-top: clamp(24px, 3vw, 56px);
     }
   }
-  /* the open payment (2026-12-21, "Encha a sala" 2026-12-22): on large screens its panel takes 42 %
-     of the window and reaches out to 28 px from the right edge, past the page's usual margin; the
-     shade opens on that side, so the title's image is seen behind and through the panel. On medium
-     screens it gets a full row of its own under the synopsis */
-  @media (min-width: 1280px) {
-    .wf-detail[data-pay='wide'] .wf-detail__grid {
-      grid-template-columns: clamp(180px, 16vw, 300px) minmax(0, 1fr) minmax(0, 42vw);
+  /* the open payment ("Encha a sala"; a small card since 2026-12-22): 390 px at the right, 28 px
+     from the window's edge, past the page's usual margin; the shade opens on that side, so the
+     title's image is seen around it */
+  @media (min-width: 1200px) {
+    .wf-detail[data-pay='card'] .wf-detail__grid {
+      grid-template-columns: clamp(180px, 16vw, 300px) minmax(0, 1fr) 390px;
       margin-right: calc(28px - var(--pad) - max(0px, (100vw - var(--stage)) / 2));
     }
-    .wf-detail[data-pay='wide'] .wf-detail__shade {
+    .wf-detail[data-pay='card'] .wf-detail__shade {
       background:
         linear-gradient(
           180deg,
@@ -177,21 +200,59 @@
         );
     }
   }
-  @media (min-width: 761px) and (max-width: 1279px) {
-    .wf-detail[data-pay='wide'] .wf-detail__grid {
-      grid-template-columns: clamp(160px, 22vw, 240px) minmax(0, 1fr);
+  /* between a phone and a computer: the poster, small, over the text, and the card beside them */
+  @media (min-width: 761px) and (max-width: 1199px) {
+    .wf-detail[data-pay='card'] .wf-detail__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+      grid-template-areas: 'poster aside' 'head aside' 'body aside';
+      grid-template-rows: auto auto 1fr;
     }
-    .wf-detail[data-pay='wide'] .wf-detail__aside {
-      grid-column: 1 / -1;
+    .wf-detail[data-pay='card'] .wf-detail__postercell {
+      width: 170px;
+      margin-bottom: 24px;
+    }
+    .wf-detail[data-pay='card'] .wf-detail__aside {
+      margin-top: 0;
     }
   }
   @media (max-width: 760px) {
     .wf-detail__grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'poster' 'head' 'body' 'aside';
+      grid-template-rows: none;
       margin-top: 140px;
     }
     .wf-detail__poster {
       width: 140px;
+      margin-bottom: 24px;
+    }
+    /* the payment is on the first screen: the poster beside the title, the card right under them */
+    .wf-detail[data-pay='card'] .wf-detail__grid {
+      grid-template-columns: 96px minmax(0, 1fr);
+      grid-template-areas: 'poster head' 'aside aside' 'body body';
+      column-gap: 16px;
+      margin-top: 8px;
+    }
+    .wf-detail[data-pay='card'] .wf-detail__postercell {
+      width: 100%;
+    }
+    .wf-detail[data-pay='card'] .wf-detail__poster {
+      width: 100%;
+      margin-bottom: 0;
+    }
+    .wf-detail[data-pay='card'] .wf-detail__head .wf-h1 {
+      font-size: clamp(28px, 9vw, 40px);
+    }
+    .wf-detail[data-pay='card'] .wf-detail__aside {
+      margin-top: 16px;
+    }
+    /* the poster's colours give their line to the card and go under it */
+    .wf-detail[data-pay='card'] .wf-detail__head .wf-palette {
+      display: none;
+    }
+    .wf-detail__palette {
+      display: block;
+      margin-top: 20px;
     }
   }
 

@@ -113,12 +113,14 @@ export async function openGrid(page: Page) {
   await expect(page.locator('.wf-home-formats.is-switching')).toHaveCount(0);
 }
 
-/** The payment panel's second step (2026-12-22): the amount already chosen, then "Continuar". */
-export async function payStep2(page: Page) {
+/** The payment's window (2026-12-22): the amount already chosen, then "Contribuir com R$ …". */
+export async function openPay(page: Page) {
   const panel = page.locator('#contribuir');
+  const form = panel.getByRole('dialog');
   await expect(async () => {
-    const next = panel.getByRole('button', { name: 'Continuar' });
-    if (await next.count()) await next.click({ timeout: 1_000 });
-    await expect(panel.locator('input[name="legal"]')).toBeVisible({ timeout: 1_000 });
+    if (!(await form.isVisible()))
+      await panel.getByRole('button', { name: /^Contribuir/ }).click({ timeout: 1_000 });
+    await expect(form.locator('input[name="legal"]')).toBeVisible({ timeout: 1_000 });
   }).toPass();
+  return form;
 }

@@ -713,3 +713,10 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 - `tests/e2e/programacao.spec.ts`: the parts in order, the next live's titles not repeated in the Fila, a later live with its note, no "Sem live", no sideways scroll, and the two redirects.
 - `tests/integration/agenda-move-dayoff.test.ts`: days off are in the Agenda only.
 - Updated for the new address and menu: community, community-catalog, operations, lights, showcase, design-audit, design-batch, design-match, film, carousel, agenda-move, appearance, premium-details.
+
+## Addendum — the compact payment (2026-12-22)
+
+- `tests/unit/seat-map.test.ts`: `seatBar` (raised, pending, the amount; full only at the goal).
+- `tests/e2e/pay-panel.spec.ts`: a wrong amount doesn't open the window; every way of closing keeps the text; the exact request; the window whole on the screen; the phone's bar, also after a jump down the page.
+- `tests/e2e/detail-layout.spec.ts`: the card at 2576, 1920, 1280 and 1200 px, beside the text at 1024 and 800, and whole above the menu at 360 and 390, with nothing past its padding.
+- `tests/e2e/design-audit.spec.ts`: what is missing, 44 px targets, the lavender panel, through the window.

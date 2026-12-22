@@ -114,3 +114,30 @@ export function previewSeats(
       .slice(0, n),
   );
 }
+
+export type BarSeat = 'taken' | 'held' | 'preview' | 'free';
+
+/**
+ * The room as one row of seats (2026-12-22): the payment's window and the phone's small bar. Same
+ * promises as the map: a real contribution shows, and the row is only full when the goal is met.
+ */
+export function seatBar(
+  c: Pick<PublicCampaign, 'goalCents' | 'raisedCents' | 'remainingCents'>,
+  amountCents: number,
+  n = 24,
+): BarSeat[] {
+  const goal = Math.max(1, c.goalCents);
+  const at = (cents: number) => Math.round((cents / goal) * n);
+  const cap = (x: number) => Math.min(n - 1, x);
+  const pending = Math.max(0, goal - c.raisedCents - c.remainingCents);
+  const taken = c.raisedCents > 0 ? cap(Math.max(1, at(c.raisedCents))) : 0;
+  const held = cap(Math.max(pending > 0 ? taken + 1 : taken, at(c.raisedCents + pending)));
+  const lit = !(amountCents > 0)
+    ? held
+    : amountCents >= c.remainingCents
+      ? n
+      : cap(Math.max(held + 1, at(c.raisedCents + pending + amountCents)));
+  return Array.from({ length: n }, (_, i) =>
+    i < taken ? 'taken' : i < held ? 'held' : i < lit ? 'preview' : 'free',
+  );
+}

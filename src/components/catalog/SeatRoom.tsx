@@ -12,21 +12,8 @@ const HEIGHT = TOP + (SEAT_ROWS - 1) * ROW_PITCH + SEAT_H + 4;
 const seatX = (col: number) => PAD + col * (SEAT_W + GAP) + (col >= SEAT_AISLE_AFTER ? AISLE : 0);
 const seatY = (row: number) => TOP + row * ROW_PITCH;
 
-/**
- * The drawing of "a sala" on its own, for the server's figure (SeatMap) and the payment panel, which
- * lights the seats of the chosen amount (`preview`) and leaves out the word "TELA" (`plain`).
- */
-export function SeatRoom({
-  map,
-  label,
-  preview,
-  plain = false,
-}: {
-  map: SeatMap;
-  label: string;
-  preview?: ReadonlySet<string>;
-  plain?: boolean;
-}) {
+/** The drawing of "a sala" for the server's figure (SeatMap). The payment has its own (PaySeats). */
+export function SeatRoom({ map, label }: { map: SeatMap; label: string }) {
   return (
     <svg
       className="wf-seatmap__room"
@@ -61,11 +48,9 @@ export function SeatRoom({
         strokeWidth="3"
         strokeLinecap="round"
       />
-      {plain ? null : (
-        <text className="wf-seatmap__screen" x={WIDTH / 2} y="33" textAnchor="middle">
-          TELA
-        </text>
-      )}
+      <text className="wf-seatmap__screen" x={WIDTH / 2} y="33" textAnchor="middle">
+        TELA
+      </text>
       {map.seats.map((s) => (
         <use
           key={`${s.row}:${s.col}`}
@@ -74,13 +59,9 @@ export function SeatRoom({
           y={seatY(s.row)}
           width={SEAT_W}
           height={SEAT_H}
-          className={
-            preview?.has(`${s.row}:${s.col}`)
-              ? 'wf-seat wf-seat--preview'
-              : `wf-seat wf-seat--${s.state}${s.mine ? ' wf-seat--mine' : ''}${
-                  s.state === 'free' ? '' : ` wf-seat--w${s.wave}`
-                }`
-          }
+          className={`wf-seat wf-seat--${s.state}${s.mine ? ' wf-seat--mine' : ''}${
+            s.state === 'free' ? '' : ` wf-seat--w${s.wave}`
+          }`}
         />
       ))}
     </svg>

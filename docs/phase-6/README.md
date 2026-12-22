@@ -1207,3 +1207,14 @@ The last piece of the redesign sketches. The user chose one page under one tab, 
 - **Menu:** Catálogo · Programação · Oscar · Perfil · Mais. On phones: Catálogo · Programação · Assistidos · Perfil · Mais (Assistidos came out of "Mais", the user's choice).
 - **"Dias sem live"** left the public page (the user's choice). They still exist in Admin › Agenda, where they warn about a live planned on those days, and the card says only the team sees them.
 - Gone with the old pages: the "Em breve" block with its flipping countdown (the digits stay on the Oscar page) and `SoonTeaser`.
+
+## 87. The payment, compact: a small card and a window (2026-12-22)
+
+On the user's screen (2576×935) the second step of §84 was 1,082×1,094 px: taller than the window. Four layouts were drawn; the user chose the mix of two ("D").
+
+- **The card** (`PayPanel`, `PaySeats.tsx`): "Encha a sala", the campaign's little cinema drawn flat, the amounts and one button, "Contribuir com R$ 10". 390 px wide and about 320 tall, 28 px from the right edge from 1200 px; beside the text from 761 px.
+- **The window** (native `<dialog>`, 440 px): the seats as one row (`seatBar`), message, name, "Ficar anônimo" and "Entrar no mural" (open, with "Esconder"), e-mail, terms, "Gerar Pix" and the user's note. Labels sit inside the fields. Esc, "Fechar" and a press outside close it and keep what was typed; selecting text past the edge doesn't close it. The focus goes to its title, so a phone's keyboard doesn't cover the form. The anti-robot check loads when it opens the first time.
+- **Phones:** the poster sits beside the title and the card right under them, whole on the first screen (it was about 1,000 px down); the poster's palette goes under the card. The window is a sheet from the bottom. Once the card's button is scrolled past, a small bar above the menu shows the row of seats and the button.
+- `ItemDetail` splits the text into `.wf-detail__head` and `.wf-detail__body` (grid areas), so phones can put the card between them; pages without an open payment look the same.
+- With every remaining seat held by an unpaid Pix the card said "Faltam só R$ 0,00"; it now says they are reserved and may open again.
+- The acceptance reads "Li e aceito os termos, a privacidade e o reembolso", with the same two links.

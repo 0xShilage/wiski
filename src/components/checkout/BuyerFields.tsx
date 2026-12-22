@@ -55,11 +55,10 @@ export function ContactField({ props, value, onChange, errors }: PartProps) {
     );
   }
   return (
-    <label className="wf-field" htmlFor={`${id}-email`}>
+    <label className="wf-pay__field" htmlFor={`${id}-email`}>
       <span>Seu e-mail</span>
       <input
         id={`${id}-email`}
-        className="wf-input"
         type="email"
         name="email"
         spellCheck={false}
@@ -98,11 +97,11 @@ export function LegalField({ value, onChange, errors }: PartProps) {
         <span>
           Li e aceito os{' '}
           <a href="/privacidade" target="_blank" rel="noopener">
-            termos e a privacidade
+            termos, a privacidade
           </a>{' '}
           e o{' '}
           <a href="/reembolso" target="_blank" rel="noopener">
-            termo de reembolso
+            reembolso
           </a>
         </span>
       </label>
@@ -123,19 +122,39 @@ export function appearance(b: BuyerState, props: CheckoutProps): string {
   return name ? `Você aparece na live como ${name}.` : 'Você aparece na live como Anônimo.';
 }
 
-/** Name (guests), message, "anônimo" and the wall: PayPanel shows them and can hide them. */
+/** Message, name (guests), "anônimo" and the wall: PayPanel shows them and can hide them. */
 export function ExtrasFields({ props, value, onChange, errors }: PartProps) {
   const id = useId();
   const set = <K extends keyof BuyerState>(k: K, v: BuyerState[K]) =>
     onChange({ ...value, [k]: v });
   return (
     <>
+      <label className="wf-pay__field" htmlFor={`${id}-msg`}>
+        <span className="wf-pay__row">
+          <span>Mensagem para a live</span>
+          <span className="wf-pay__count">{[...value.message].length}/140</span>
+        </span>
+        <textarea
+          id={`${id}-msg`}
+          name="message"
+          maxLength={140}
+          rows={2}
+          value={value.message}
+          onChange={(e) => set('message', e.target.value)}
+          aria-invalid={errors.message ? 'true' : undefined}
+          aria-describedby={errors.message ? `${id}-msg-err` : undefined}
+        />
+        {errors.message ? (
+          <span id={`${id}-msg-err`} className="wf-hint wf-hint--err">
+            {errors.message}
+          </span>
+        ) : null}
+      </label>
       {props.signedIn ? null : (
-        <label className="wf-field" htmlFor={`${id}-name`}>
+        <label className="wf-pay__field" htmlFor={`${id}-name`}>
           <span>Seu nome na live</span>
           <input
             id={`${id}-name`}
-            className="wf-input"
             type="text"
             name="nickname"
             maxLength={24}
@@ -152,52 +171,32 @@ export function ExtrasFields({ props, value, onChange, errors }: PartProps) {
           ) : null}
         </label>
       )}
-      <label className="wf-field" htmlFor={`${id}-msg`}>
-        <span className="wf-field__row">
-          <span>Mensagem para a live</span>
-          <span className="wf-co__muted">{[...value.message].length}/140</span>
-        </span>
-        <textarea
-          id={`${id}-msg`}
-          className="wf-input wf-co__msg"
-          name="message"
-          maxLength={140}
-          rows={2}
-          value={value.message}
-          onChange={(e) => set('message', e.target.value)}
-          aria-invalid={errors.message ? 'true' : undefined}
-          aria-describedby={errors.message ? `${id}-msg-err` : undefined}
-        />
-        {errors.message ? (
-          <span id={`${id}-msg-err`} className="wf-hint wf-hint--err">
-            {errors.message}
+      <div className="wf-pay__checks">
+        <label className="wf-check wf-pay__check">
+          <input
+            type="checkbox"
+            name="anonymous"
+            checked={value.anonymous}
+            onChange={(e) => set('anonymous', e.target.checked)}
+          />
+          <span>Ficar anônimo</span>
+        </label>
+        <label className="wf-check wf-pay__check">
+          <input
+            type="checkbox"
+            name="wall"
+            checked={value.wall && !value.anonymous}
+            disabled={value.anonymous}
+            onChange={(e) => set('wall', e.target.checked)}
+          />
+          <span>
+            Entrar no{' '}
+            <a href="/apoiadores" target="_blank" rel="noopener">
+              mural<span className="sr-only"> de apoiadores</span>
+            </a>
           </span>
-        ) : null}
-      </label>
-      <label className="wf-check wf-pay__check">
-        <input
-          type="checkbox"
-          name="anonymous"
-          checked={value.anonymous}
-          onChange={(e) => set('anonymous', e.target.checked)}
-        />
-        <span>Contribuir como anônimo</span>
-      </label>
-      <label className="wf-check wf-pay__check">
-        <input
-          type="checkbox"
-          name="wall"
-          checked={value.wall && !value.anonymous}
-          disabled={value.anonymous}
-          onChange={(e) => set('wall', e.target.checked)}
-        />
-        <span>
-          Aparecer no{' '}
-          <a href="/apoiadores" target="_blank" rel="noopener">
-            mural de apoiadores
-          </a>
-        </span>
-      </label>
+        </label>
+      </div>
     </>
   );
 }

@@ -1167,3 +1167,14 @@ From the redesign sketches the user picked "Catálogo": Filmes, Séries, Franqui
 - **Menu:** one tab, "Catálogo" (`NAV_ITEMS`), lit on the four pages and on every title's page. On phones the bar is Catálogo · Fila · Cronograma · Perfil · Mais (Fila came out of "Mais").
 - **Sub-tabs** (`CatalogTabs`, `CATALOG_TABS`): Filmes · Séries · Franquias · Animes, in the header next to the logo, in the room the old tabs left. On computers the pages below don't move. On phones they are a row under the logo, and the three campaign pages and the grid start a little lower.
 - The addresses are the same (`/`, `/series`, `/franquias`, `/animes`), so links and shared pages keep working.
+
+## 84. "Encha a sala": the payment in two short steps (2026-12-22)
+
+The user found the payment panel had too much to read and asked for a simpler one, over the title's image (sketches 2 and 2b of the redesign canvas).
+
+- **Step 1, the amount** (`PayPanel`): the campaign's little cinema, one sentence ("R$ 10 acende 30 lugares."), the amounts and "Continuar". The chosen amount lights its seats in gold (`previewSeats`). The buttons are R$ 5, R$ 10 and the amount that closes the goal when it is up to R$ 50 (else R$ 20), plus "Outro" (`quickAmounts`).
+- **Step 2, the Pix:** the e-mail (guests; signed-in people see their account), one checkbox for the terms, "Gerar Pix de R$ 10", who handles the payment, and one line with the date and the no-refund rule. How the person shows up on the live is said in a line ("Você aparece na live como Anônimo."), and "Mudar" opens the name, the message, "anônimo" and the supporters' wall.
+- **What left the panel:** the explanation of how a vaquinha works, the progress bar, the days and supporters (said twice), the seat legend and the hints under each field. The goal and the amount raised are at the top; the room shows the rest.
+- **The image:** from 1280 px the page's shade opens on the panel's side and the panel is see-through, so the title's background is behind the payment.
+- **Layout:** same place as §82. The room is on the left and the form on the right from 860 px of panel (about 2050 px of window); one column below that.
+- Closed, paused and funded campaigns keep the old panel. The server's rules, limits and checks didn't change.

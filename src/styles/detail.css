@@ -152,14 +152,29 @@
       grid-column: 1 / -1;
     }
   }
-  /* the open payment form (2026-12-21, as on 2026-12-12): on large screens its panel takes 42 % of
-     the window and reaches out to 28 px from the right edge, past the page's usual margin, so the
-     form lays out wide and short (checkout.css) and shows at once; on medium screens it gets a
-     full row of its own under the synopsis */
+  /* the open payment (2026-12-21, "Encha a sala" 2026-12-22): on large screens its panel takes 42 %
+     of the window and reaches out to 28 px from the right edge, past the page's usual margin; the
+     shade opens on that side, so the title's image is seen behind and through the panel. On medium
+     screens it gets a full row of its own under the synopsis */
   @media (min-width: 1280px) {
     .wf-detail[data-pay='wide'] .wf-detail__grid {
       grid-template-columns: clamp(180px, 16vw, 300px) minmax(0, 1fr) minmax(0, 42vw);
       margin-right: calc(28px - var(--pad) - max(0px, (100vw - var(--stage)) / 2));
+    }
+    .wf-detail[data-pay='wide'] .wf-detail__shade {
+      background:
+        linear-gradient(
+          180deg,
+          rgb(27 18 37 / 0.76) 0%,
+          rgb(27 18 37 / 0.1) 34%,
+          rgb(27 18 37 / 0.45) 100%
+        ),
+        linear-gradient(
+          90deg,
+          rgb(27 18 37 / 0.9) 32%,
+          rgb(27 18 37 / 0.74) 54%,
+          rgb(27 18 37 / 0.1) 84%
+        );
     }
   }
   @media (min-width: 761px) and (max-width: 1279px) {

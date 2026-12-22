@@ -64,16 +64,15 @@ test('the background fills the window on every kind of title page, also after sc
   await page.screenshot({ path: `${SHOTS}/series-${info.project.name}.png` });
 });
 
-test('vaquinha panel (2026-12-18): progress, quick amounts and the Pix form, beside the synopsis', async ({
+test('vaquinha panel: the room, the amounts and one button, beside the synopsis', async ({
   page,
 }, info) => {
   await page.goto(MOVIE, { waitUntil: 'networkidle' });
   const panel = page.locator('#contribuir');
-  await expect(panel.getByRole('heading', { name: 'Vaquinha do filme' })).toBeVisible();
-  await expect(panel.locator('progress.wf-progress')).toBeVisible();
-  await expect(panel).toContainText('a primeira contribuição abre a vaquinha');
-  // the quick amounts that fit the goal (R$ 5, 10, 20 of R$ 50 for a R$ 20 movie)
-  await expect(panel.locator('.wf-chip-btn').first()).toBeVisible();
+  await expect(panel.getByRole('heading', { name: 'Encha a sala' })).toBeVisible();
+  await expect(panel.getByRole('img', { name: /^Sala de cinema da campanha/ })).toBeVisible();
+  // R$ 5, R$ 10, the amount that closes the goal (R$ 20), or another one
+  await expect(panel.locator('.wf-pay__amount')).toHaveText(['R$ 5', 'R$ 10', 'R$ 20', 'Outro']);
   await expect(panel.locator('button[type="submit"]')).toBeEnabled();
   const w = info.project.name === 'mobile-360' ? 360 : 1280;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);

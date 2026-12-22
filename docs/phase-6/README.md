@@ -1168,6 +1168,8 @@ From the redesign sketches the user picked "Catálogo": Filmes, Séries, Franqui
 - **Sub-tabs** (`CatalogTabs`, `CATALOG_TABS`): Filmes · Séries · Franquias · Animes, in the header next to the logo, in the room the old tabs left. On computers the pages below don't move. On phones they are a row under the logo, and the three campaign pages and the grid start a little lower.
 - The addresses are the same (`/`, `/series`, `/franquias`, `/animes`), so links and shared pages keep working.
 
+**With a season's theme (2026-12-22):** the hat, pumpkin, balloons or heart hangs outside the logo's box and sat on top of "Filmes". The sub-tabs now leave room for it from 761 px up (`season.css`); on phones they have their own row.
+
 ## 84. "Encha a sala": the payment in two short steps (2026-12-22)
 
 The user found the payment panel had too much to read and asked for a simpler one, over the title's image (sketches 2 and 2b of the redesign canvas).

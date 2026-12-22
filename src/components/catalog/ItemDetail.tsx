@@ -54,7 +54,8 @@ export function ItemDetail({
   const guide = guideFor(item);
   const trail = marathonTrail(item);
   const back = item.kind === 'MOVIE' ? '/' : `/${kindPath}`;
-  const payable = item.campaign?.state === 'OPEN' && item.state === 'ACTIVE' && canPay && !!checkout;
+  const payable =
+    item.campaign?.state === 'OPEN' && item.state === 'ACTIVE' && canPay && !!checkout;
   return (
     // data-pay (2026-12-21): the open payment form gets the wide panel on the right (detail.css)
     <article className="wf-detail" aria-labelledby="titulo" data-pay={payable ? 'wide' : undefined}>

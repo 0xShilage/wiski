@@ -245,27 +245,19 @@ test('links editor: the streamer adds, moves and hides a link', async ({ browser
   await ctx.close();
 });
 
-test('phone: the bar has five tabs + "Mais", which opens Animes, Jogos, Fila, Oscar, Assistidos, Avaliações, Sugestões, Roleta, Bingo and Links', async ({
+test('phone: the bar has four tabs + "Mais", which opens Jogos, Oscar, Assistidos, Avaliações, Sugestões, Roleta, Bingo and Links', async ({
   page,
 }, info) => {
   test.skip(!info.project.name.startsWith('mobile'), 'touch only');
   await page.goto('/');
   const bar = page.getByRole('navigation', { name: 'Principal (celular)' });
-  await expect(bar.getByRole('link')).toHaveText([
-    'Filmes',
-    'Séries',
-    'Franquias',
-    'Cronograma',
-    'Perfil',
-  ]);
+  await expect(bar.getByRole('link')).toHaveText(['Catálogo', 'Fila', 'Cronograma', 'Perfil']);
   const more = bar.getByRole('button', { name: /^Mais/ });
   await more.click();
   const menu = page.getByRole('list', { name: 'Mais páginas' });
   await expect(menu).toBeVisible();
   await expect(menu.getByRole('link')).toHaveText([
-    'Animes',
     'Jogos',
-    'Fila',
     'Oscar',
     'Assistidos',
     'Avaliações',

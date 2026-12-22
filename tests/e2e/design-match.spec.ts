@@ -79,10 +79,7 @@ for (const [w, h, margin] of [
     // Roleta (2026-11-04), Animes, Jogos and Fila (2026-11-09) are additions to the Figma header
     // 2026-11-09: the less used tabs moved to "Mais ▾"
     expect(m.nav).toEqual([
-      'Filmes',
-      'Séries',
-      'Franquias',
-      'Animes',
+      'Catálogo', // 2026-12-22: Filmes, Séries, Franquias and Animes
       'Fila',
       'Cronograma',
       ...(oscarsInBar() ? ['Oscar'] : []), // 2026-12-12, until the ceremony

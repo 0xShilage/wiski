@@ -683,3 +683,8 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 - `tests/integration/catalog.test.ts`: "Novo" for 30 days, not a minute more.
 - `tests/e2e/home-formats.spec.ts`: 56 px between the blocks in both formats, and after the grid once the callout is gone.
 - `tests/e2e/detail-layout.spec.ts`: the payment panel's place on a movie and a series at 2576, 1920 and 1280 px (28 px from the edge, level with the poster, "Gerar Pix" without scrolling on the two larger), and its own row at 1024 px; "Novo" in the carousel and the grid, gone after 30 days.
+
+## Addendum — "Catálogo" tab (2026-12-22)
+
+- `tests/e2e/catalog-tabs.spec.ts`: the sub-tabs move between the four pages with "Catálogo" lit in the menu; they fit beside the logo and the menu from 761 to 1920 px, and under the logo on phones, always above the page's content, with no sideways scroll.
+- Updated for the shorter menu: community, design-match, viewports.

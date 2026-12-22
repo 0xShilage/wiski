@@ -43,11 +43,11 @@ test('the sub-tabs fit beside the menu and above the page', async ({ page }, inf
   const sizes = info.project.name.startsWith('mobile')
     ? [360, 390, 760]
     : [761, 820, 900, 1001, 1280, 1440, 1920];
-  for (const width of sizes) {
-    await page.setViewportSize({ width, height: 700 });
-    for (const [, path] of PAGES) {
-      await page.goto(path, { waitUntil: 'networkidle' });
-      await page.evaluate(() => document.fonts.ready);
+  for (const [, path] of PAGES) {
+    await page.goto(path, { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of sizes) {
+      await page.setViewportSize({ width, height: 700 });
       const at = `${path} at ${width}`;
       const m = await page.evaluate(() => {
         const box = (s: string) => {

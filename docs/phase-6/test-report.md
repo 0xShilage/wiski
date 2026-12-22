@@ -694,3 +694,7 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 - `tests/unit/seat-map.test.ts`: `previewSeats` (same proportion as the map, free seats only, a full room only when the goal closes) and `quickAmounts` (never above what is left, whole reais, no repeats).
 - `tests/e2e/pay-panel.spec.ts`: seats per amount, "Outro" with a wrong and a right value, "Trocar" keeps the amount, the exact request sent, and a refused message opening its folded field.
 - Updated: design-audit (missing fields, folded extras, 44 px targets), theater, detail-layout.
+
+## Addendum — season's piece and the sub-tabs (2026-12-22)
+
+- `tests/e2e/catalog-tabs.spec.ts`: with each of the four themes, at 360 to 1920 px, the piece next to the logo stays at least 6 px from the sub-tabs, and the menu stays on one line.

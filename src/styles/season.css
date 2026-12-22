@@ -149,6 +149,27 @@ html[data-season]:not(:has(.wf-overlay))::after {
     object-fit: contain;
     filter: drop-shadow(0 0 6px rgb(0 0 0 / 0.35));
   }
+  /* the season's piece hangs outside the logo's box: the Catálogo sub-tabs make room for it
+     (2026-12-22; phones have them on a row of their own) */
+  @media (min-width: 761px) {
+    .wf-logo:has(.wf-season-badge) ~ .wf-cattabs {
+      margin-left: 44px;
+    }
+  }
+  @media (min-width: 761px) and (max-width: 900px) {
+    .wf-season-badge {
+      width: 30px;
+      height: 30px;
+      margin-left: 6px;
+    }
+    .wf-season-badge--natal {
+      width: 28px;
+      height: 33px;
+    }
+    .wf-logo:has(.wf-season-badge) ~ .wf-cattabs {
+      margin-left: 36px;
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .wf-season-badge {
       animation: wf-season-sway 4s ease-in-out infinite;

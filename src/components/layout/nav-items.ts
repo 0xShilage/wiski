@@ -1,6 +1,6 @@
 /**
- * The tabs (11 §3): Filmes · Séries · Franquias · Fila · Cronograma · Assistidos · Avaliações ·
- * Sugestões · Roleta · Links · Perfil. Fila (2026-11-09): what is paid and waiting. Roleta (2026-11-04): the daily wheel of fortune. No search. Cronograma (2026-10-31): what is booked on the next
+ * The tabs (11 §3): Catálogo · Fila · Cronograma · Assistidos · Avaliações · Sugestões · Roleta ·
+ * Links · Perfil. Catálogo (2026-12-22) holds Filmes, Séries, Franquias and Animes. Fila (2026-11-09): what is paid and waiting. Roleta (2026-11-04): the daily wheel of fortune. No search. Cronograma (2026-10-31): what is booked on the next
  * lives. Sugestões and Links (Phase 6). Assistidos (2026-11-01): everything already watched.
  *
  * Phones show the `mobile: 'bar'` tabs plus "Mais", which opens the `more` ones. Desktop
@@ -9,32 +9,12 @@
  */
 export const NAV_ITEMS = [
   {
+    // 2026-12-22: Filmes, Séries, Franquias and Animes under one tab (CATALOG_TABS, CatalogTabs)
     href: '/',
     desktop: 'bar',
-    label: 'Filmes',
+    label: 'Catálogo',
     mobile: 'bar',
-    match: (p: string) => p === '/' || p.startsWith('/filmes'),
-  },
-  {
-    href: '/series',
-    desktop: 'bar',
-    label: 'Séries',
-    mobile: 'bar',
-    match: (p: string) => p.startsWith('/series'),
-  },
-  {
-    href: '/franquias',
-    desktop: 'bar',
-    label: 'Franquias',
-    mobile: 'bar',
-    match: (p: string) => p.startsWith('/franquias'),
-  },
-  {
-    href: '/animes',
-    desktop: 'bar',
-    label: 'Animes',
-    mobile: 'more',
-    match: (p: string) => p.startsWith('/animes'),
+    match: (p: string) => p === '/' || /^\/(?:filmes|series|franquias|animes)(?:\/|$)/.test(p),
   },
   {
     href: '/jogos',
@@ -47,7 +27,7 @@ export const NAV_ITEMS = [
     href: '/fila',
     desktop: 'bar',
     label: 'Fila',
-    mobile: 'more',
+    mobile: 'bar',
     match: (p: string) => p.startsWith('/fila'),
   },
   {
@@ -139,6 +119,14 @@ export const NAV_ITEMS = [
 ] as const;
 
 export type NavItem = (typeof NAV_ITEMS)[number];
+
+/** The pages under "Catálogo" (2026-12-22): each keeps its own address and design. */
+export const CATALOG_TABS = [
+  { href: '/', label: 'Filmes' },
+  { href: '/series', label: 'Séries' },
+  { href: '/franquias', label: 'Franquias' },
+  { href: '/animes', label: 'Animes' },
+] as const;
 
 /**
  * Footer links (11 §3). `drawer` ones also sit under the line in the desktop "Mais" drawer

@@ -7,6 +7,7 @@ import { oscarsInBar } from '@/lib/oscars';
 import { liveStatus, type LiveStatus } from '@/server/live/public';
 import { logger } from '@/server/log';
 import { currentSeason } from '@/server/site/appearance';
+import { CatalogTabs } from './CatalogTabs';
 import { LiveBar } from './LiveBar';
 import { NavLinks } from './NavLinks';
 import { NeonIgnite } from './NeonIgnite';
@@ -36,12 +37,13 @@ export async function SiteHeader() {
         <Link
           href="/"
           className={ignite ? 'wf-logo wf-logo--ignite' : 'wf-logo'}
-          aria-label="Wiski — Filmes (página inicial)"
+          aria-label="Wiski — página inicial"
         >
           <Logo />
           {season ? <SeasonBadge season={season} /> : null}
         </Link>
         {ignite ? <NeonIgnite /> : null}
+        <CatalogTabs />
         <NavLinks oscarInBar={oscarsInBar()} />
       </div>
     </header>

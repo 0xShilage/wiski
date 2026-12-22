@@ -170,7 +170,8 @@
       padding-inline: 20px;
     }
     .wf-home-formats__pane--grade .wf-movie-grid {
-      padding-top: calc(88px + var(--live-h, 0px));
+      /* below the logo's row and the Catálogo sub-tabs (2026-12-22) */
+      padding-top: calc(124px + var(--live-h, 0px));
     }
     /* two posters side by side, also on the narrowest phones */
     .wf-home-formats__pane--grade .wf-grid--movies {

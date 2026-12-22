@@ -1159,3 +1159,11 @@ The category board used the normal page wrapper (`.wf-page`), whose top padding 
 - **Retrospectiva:** the home callout shows in December and on 1 January (São Paulo), and is gone from 2 January (`isRecapSeason`). The page itself stays open from /perfil.
 - **Payment panel:** the open contribution form (movies, series, franchises and animes) is back in the place the user marked, as in §62: from 1280 px wide it takes 42 % of the window, level with the poster and 28 px from the right edge (`data-pay="wide"`, `detail.css`). The panel is a size container (`checkout.css`, `.wf-paygrid`): campaign, amount and Pix in three columns from 860 px; the little cinema beside the campaign's text with the form in two columns from 480 px; one column on phones. From 761 to 1279 px it is a full row under the synopsis. A closed, funded or paused campaign keeps the narrow panel.
 - **"Novo":** it was not broken, it had expired: the tag lasted 7 days and the newest movies on the site went in around 30 November. It now lasts 30 days after a movie is first published (`NEW_FOR_MS`). It also only existed in the grid; the carousel's cards, what most people see first since §78, wear it too. A movie that goes back to draft and is published again keeps its first date.
+
+## 83. "Catálogo": four pages under one tab (2026-12-22)
+
+From the redesign sketches the user picked "Catálogo": Filmes, Séries, Franquias and Animes under one tab, with each page's design kept as it is.
+
+- **Menu:** one tab, "Catálogo" (`NAV_ITEMS`), lit on the four pages and on every title's page. On phones the bar is Catálogo · Fila · Cronograma · Perfil · Mais (Fila came out of "Mais").
+- **Sub-tabs** (`CatalogTabs`, `CATALOG_TABS`): Filmes · Séries · Franquias · Animes, in the header next to the logo, in the room the old tabs left. On computers the pages below don't move. On phones they are a row under the logo, and the three campaign pages and the grid start a little lower.
+- The addresses are the same (`/`, `/series`, `/franquias`, `/animes`), so links and shared pages keep working.

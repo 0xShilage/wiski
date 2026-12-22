@@ -9,16 +9,13 @@ import {
   IconCalendar,
   IconEye,
   IconFilm,
-  IconLayers,
   IconLink,
   IconMore,
   IconQueue,
-  IconSparkles,
   IconGamepad,
   IconHeart,
   IconStar,
   IconTrophy,
-  IconTv,
   IconUser,
   IconWheel,
   IconMedal,
@@ -30,10 +27,7 @@ const ICON: Record<
   (p: { className?: string }) => React.JSX.Element
 > = {
   '/': IconFilm,
-  '/series': IconTv,
-  '/franquias': IconLayers,
   '/fila': IconQueue,
-  '/animes': IconSparkles,
   '/jogos': IconGamepad,
   '/apoiadores': IconHeart,
   '/cronograma': IconCalendar,
@@ -53,8 +47,8 @@ const BAR = NAV_ITEMS.filter((i) => i.mobile === 'bar');
 const MORE = NAV_ITEMS.filter((i) => i.mobile === 'more');
 
 /**
- * Phones (≤ 760 px): a fixed bottom bar — Filmes · Séries · Franquias · Cronograma · Perfil ·
- * Mais (Phase 6). "Mais" opens a native popover (light dismiss and Esc for free) with Fila, Assistidos,
+ * Phones (≤ 760 px): a fixed bottom bar — Catálogo · Fila · Cronograma · Perfil · Mais
+ * (2026-12-22). "Mais" opens a native popover (light dismiss and Esc for free) with Assistidos,
  * Avaliações, Sugestões, Roleta and Links. Hidden on larger screens, where the header shows every tab.
  * No prefetch, like the header tabs (NavLinks).
  */

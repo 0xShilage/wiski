@@ -99,19 +99,19 @@ test('film frames stand in while the next page renders, then go', async ({ page 
   // a slow one: the server's answer is held a moment, the frames cover the old page meanwhile
   let held = false;
   await page.route(
-    (url) => url.pathname === '/series',
+    (url) => url.pathname === '/fila',
     async (route) => {
       held = true;
       await new Promise((r) => setTimeout(r, 2_000));
       await route.continue();
     },
   );
-  await nav.getByRole('link', { name: 'Séries' }).click();
+  await nav.getByRole('link', { name: 'Fila' }).click();
   await expect(frames.first()).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'Carregando a página…' })).toBeAttached();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/carregando-${info.project.name}.png` });
-  await expect(page).toHaveURL(/\/series$/);
+  await expect(page).toHaveURL(/\/fila$/);
   await expect(page.locator('.wf-route-loader')).toHaveCount(0);
   expect(held).toBe(true);
 

@@ -46,19 +46,8 @@ type PartProps = {
   errors: Record<string, string>;
 };
 
-/** All of it, in order (the contribution form). */
-export function BuyerFields(p: PartProps) {
-  return (
-    <div className="wf-co__buyer">
-      <ContactFields {...p} />
-      <ExtrasFields {...p} />
-      <ConsentFields {...p} />
-    </div>
-  );
-}
-
 /**
- * The same fields in parts (2026-12-12), so the movie checkout can lay them out in columns: who
+ * The fields in parts (2026-12-12), so the checkout can lay them out in columns: who
  * the order is for, the optional name and message (folded, ExtrasFields), and the choices plus
  * the legal acceptance.
  */

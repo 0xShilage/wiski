@@ -68,8 +68,9 @@ function sponsorName(row: PublicRow): string | null {
   return null;
 }
 
-/** How long a title counts as new after it goes live (2026-12-12): the "Novo" tag. */
-export const NEW_FOR_MS = 7 * 24 * 60 * 60 * 1000;
+/** How long a title counts as new after it goes live: the "Novo" tag. 30 days since 2026-12-21
+ *  (a week before): movies are added in batches weeks apart, so the tag was almost never seen. */
+export const NEW_FOR_MS = 30 * 24 * 60 * 60 * 1000;
 
 /**
  * A live movie nobody contributed to yet (2026-12-18, movies are crowdfunded): the campaign its

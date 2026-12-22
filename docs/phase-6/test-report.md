@@ -676,3 +676,10 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 ## Addendum — filter buttons (2026-12-21)
 
 - `tests/e2e/community-catalog.spec.ts`: the three menus are 44 px tall and equally wide, with the arrow 16 px from the right edge; at 820 px they stay on the search's line.
+
+## Addendum — home spacing, payment panel, "Novo" (2026-12-21)
+
+- `tests/unit/recap.test.ts`: the callout's last moment is 1 January 23:59:59 in São Paulo.
+- `tests/integration/catalog.test.ts`: "Novo" for 30 days, not a minute more.
+- `tests/e2e/home-formats.spec.ts`: 56 px between the blocks in both formats, and after the grid once the callout is gone.
+- `tests/e2e/detail-layout.spec.ts`: the payment panel's place on a movie and a series at 2576, 1920 and 1280 px (28 px from the edge, level with the poster, "Gerar Pix" without scrolling on the two larger), and its own row at 1024 px; "Novo" in the carousel and the grid, gone after 30 days.

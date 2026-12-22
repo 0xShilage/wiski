@@ -172,3 +172,49 @@ test('the switch never covers the hero text or the menu', async ({ page }, info)
     expect(s.x + s.width).toBeLessThanOrEqual(w);
   }
 });
+
+test('the blocks under either format sit the same distance apart', async ({ page }) => {
+  for (const view of ['carrossel', 'grade'] as const) {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    if (view === 'grade') {
+      await grade(page).click();
+      await settled(page);
+    }
+    /** space between the end of one block's content and the start of the next one's */
+    const gaps = () =>
+      page.evaluate(() => {
+        const edge = (el: Element) => {
+          const r = el.getBoundingClientRect();
+          const c = getComputedStyle(el);
+          return [
+            r.top + parseFloat(c.paddingTop),
+            r.bottom - parseFloat(c.paddingBottom),
+          ] as const;
+        };
+        const all = [
+          ...document.querySelectorAll(
+            '.wf-recap-callout, .wf-badge-callout, .wf-upnext, .wf-progress-block, .wf-twitch',
+          ),
+        ].map(edge);
+        return all.slice(1).map((e, i) => Math.round(e[0] - all[i]![1]));
+      });
+    const seen = await gaps();
+    expect(seen.length, view).toBeGreaterThanOrEqual(1);
+    for (const g of seen) expect(g, view).toBe(56);
+    // without the Retrospectiva callout (from 2 January), the first block keeps the same distance
+    // from the grid's last row
+    if (view === 'grade') {
+      const first = await page.evaluate(() => {
+        for (const el of document.querySelectorAll('.wf-recap-callout, .wf-badge-callout'))
+          el.remove();
+        const grid = document.querySelector('.wf-movie-grid')!;
+        const last = [...grid.querySelectorAll('.wf-scard')].at(-1)!.getBoundingClientRect();
+        const next = document.querySelector('.wf-upnext, .wf-progress-block')!;
+        const top =
+          next.getBoundingClientRect().top + parseFloat(getComputedStyle(next).paddingTop);
+        return Math.round(top - last.bottom);
+      });
+      expect(Math.abs(first - 56)).toBeLessThanOrEqual(1);
+    }
+  }
+});

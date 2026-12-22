@@ -329,7 +329,7 @@
     border: 1px solid rgb(242 196 109 / 0.6);
   }
 
-  /* "Novo" (2026-12-12): a movie published less than a week ago — a small white tag with bold
+  /* "Novo" (2026-12-12): a movie published less than a month ago — a small white tag with bold
      black text in the poster's top-left corner, like the streaming apps' */
   .wf-novo {
     position: absolute;

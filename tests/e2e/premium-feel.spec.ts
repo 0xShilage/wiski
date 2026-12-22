@@ -70,13 +70,20 @@ test('a slow image shows its soft placeholder, then fades in', async ({ page }, 
     await new Promise((r) => setTimeout(r, 4_000));
     await route.continue();
   });
-  await page.goto(href);
+  // not "load": that waits for the very images being held back (2026-12-21)
+  await page.goto(href, { waitUntil: 'domcontentloaded' });
   const pending = page.locator('picture[data-lq] img.is-pending');
-  await expect(pending.first()).toBeAttached({ timeout: 5_000 });
-  const lq = await page.evaluate(() => {
-    const img = document.querySelector('picture[data-lq] img.is-pending');
-    return (img?.parentElement as HTMLElement | null)?.style.getPropertyValue('--lq') ?? '';
-  });
+  // read in the same instant it is seen pending (2026-12-21): two reads could straddle its arrival
+  const lq = await page
+    .waitForFunction(
+      () => {
+        const img = document.querySelector('picture[data-lq] img.is-pending');
+        return (img?.parentElement as HTMLElement | null)?.style.getPropertyValue('--lq');
+      },
+      undefined,
+      { timeout: 5_000 },
+    )
+    .then((h) => h.jsonValue());
   expect(lq).toMatch(/^url\("data:image\/webp;base64,/);
   await page.screenshot({ path: `${SHOTS}/carregando-imagens-${info.project.name}.png` });
   await expect(pending).toHaveCount(0, { timeout: 15_000 });

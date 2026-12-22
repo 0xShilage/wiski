@@ -6,7 +6,9 @@ import { apiFetch, type Problem } from '@/lib/api-fetch';
 import { formatBRL } from '@/lib/catalog/pricing';
 import type { CheckoutProps } from '@/lib/checkout/types';
 import {
-  BuyerFields,
+  ConsentFields,
+  ContactFields,
+  ExtrasFields,
   buyerPayload,
   emptyBuyer,
   fieldErrors,
@@ -22,6 +24,8 @@ const QUICK = [500, 1000, 2000, 5000];
 /**
  * "Contribuir" (11 §2.2): whole-real amounts from R$ 5, quick buttons, never above what's left
  * (the server enforces it; the form caps and explains). No perks, vouchers or queue jump.
+ * Two groups, the amount and who it's from, then the choices and the Pix button: one column in a
+ * narrow panel, side by side in the wide one (2026-12-21, checkout.css `.wf-paygrid`).
  */
 export function ContributionForm({
   to,
@@ -99,86 +103,93 @@ export function ContributionForm({
   }
 
   return (
-    <form className="wf-co" onSubmit={submit} noValidate>
-      <fieldset className="wf-co__amounts">
-        <legend>Quanto você quer contribuir?</legend>
-        <div className="wf-co__quick">
-          {QUICK.filter((q) => q <= remaining).map((q) => (
-            <button
-              key={q}
-              type="button"
-              className={`wf-chip-btn ${cents === q ? 'is-on' : ''}`}
-              aria-pressed={cents === q}
-              onClick={() => setReais(String(q / 100))}
-            >
-              {formatBRL(q).replace(',00', '')}
-            </button>
-          ))}
-        </div>
-        <label className="wf-field" htmlFor={`${id}-amount`}>
-          <span>Outro valor (reais inteiros)</span>
-          <span className="wf-co__row">
-            <span className="wf-co__prefix" aria-hidden="true">
-              R$
+    <form className="wf-co wf-co--split" onSubmit={submit} noValidate>
+      <div className="wf-co__col">
+        <fieldset className="wf-co__amounts">
+          <legend>Quanto você quer contribuir?</legend>
+          <div className="wf-co__quick">
+            {QUICK.filter((q) => q <= remaining).map((q) => (
+              <button
+                key={q}
+                type="button"
+                className={`wf-chip-btn ${cents === q ? 'is-on' : ''}`}
+                aria-pressed={cents === q}
+                onClick={() => setReais(String(q / 100))}
+              >
+                {formatBRL(q).replace(',00', '')}
+              </button>
+            ))}
+          </div>
+          <label className="wf-field" htmlFor={`${id}-amount`}>
+            <span>Outro valor (reais inteiros)</span>
+            <span className="wf-co__row">
+              <span className="wf-co__prefix" aria-hidden="true">
+                R$
+              </span>
+              <input
+                id={`${id}-amount`}
+                className="wf-input"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={5}
+                value={reais}
+                onChange={(e) => setReais(e.target.value.replace(/\D/g, ''))}
+                aria-invalid={!valid ? 'true' : undefined}
+                aria-describedby={`${id}-amount-hint`}
+              />
             </span>
-            <input
-              id={`${id}-amount`}
-              className="wf-input"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              maxLength={5}
-              value={reais}
-              onChange={(e) => setReais(e.target.value.replace(/\D/g, ''))}
-              aria-invalid={!valid ? 'true' : undefined}
-              aria-describedby={`${id}-amount-hint`}
-            />
-          </span>
-          <span id={`${id}-amount-hint`} className={!valid ? 'wf-hint wf-hint--err' : 'wf-hint'}>
-            {tooBig
-              ? `Faltam ${formatBRL(remaining)} para a meta — contribua até esse valor.`
-              : `A partir de ${formatBRL(min).replace(',00', '')}, até ${formatBRL(remaining)}.`}
-          </span>
-        </label>
-      </fieldset>
+            <span id={`${id}-amount-hint`} className={!valid ? 'wf-hint wf-hint--err' : 'wf-hint'}>
+              {tooBig
+                ? `Faltam ${formatBRL(remaining)} para a meta — contribua até esse valor.`
+                : `A partir de ${formatBRL(min).replace(',00', '')}, até ${formatBRL(remaining)}.`}
+            </span>
+          </label>
+        </fieldset>
 
-      <BuyerFields props={props} value={buyer} onChange={setBuyer} errors={errors} />
+        <ContactFields props={props} value={buyer} onChange={setBuyer} errors={errors} />
+        <ExtrasFields props={props} value={buyer} onChange={setBuyer} errors={errors} />
+      </div>
 
-      <Turnstile
-        ref={turnstile}
-        siteKey={props.siteKey}
-        action="contribute"
-        onToken={(t) => {
-          setToken(t);
-          if (t) setCaptchaDown(false);
-        }}
-        onError={() => setCaptchaDown(true)}
-      />
-      {captchaDown ? (
-        <p className="wf-hint wf-hint--err" role="alert">
-          Não foi possível carregar a verificação anti-robô. Recarregue a página e tente de novo.
+      <div className="wf-co__col">
+        <ConsentFields props={props} value={buyer} onChange={setBuyer} errors={errors} />
+
+        <Turnstile
+          ref={turnstile}
+          siteKey={props.siteKey}
+          action="contribute"
+          onToken={(t) => {
+            setToken(t);
+            if (t) setCaptchaDown(false);
+          }}
+          onError={() => setCaptchaDown(true)}
+        />
+        {captchaDown ? (
+          <p className="wf-hint wf-hint--err" role="alert">
+            Não foi possível carregar a verificação anti-robô. Recarregue a página e tente de novo.
+          </p>
+        ) : errors.captcha ? (
+          <p className="wf-hint wf-hint--err" role="alert">
+            {errors.captcha}
+          </p>
+        ) : null}
+
+        {problem ? (
+          <p className="wf-co__error" role="alert">
+            {problem.detail}
+          </p>
+        ) : null}
+
+        <button type="submit" className="wf-btn wf-btn--neon" disabled={!valid || busy}>
+          {busy ? 'Gerando Pix…' : valid ? `Gerar Pix · ${formatBRL(cents)}` : 'Gerar Pix'}
+        </button>
+        <p className="wf-co__trust">
+          <IconLock className="wf-ico" /> Pagamento via Pix pelo Mercado Pago
         </p>
-      ) : errors.captcha ? (
-        <p className="wf-hint wf-hint--err" role="alert">
-          {errors.captcha}
+        <p className="wf-co__muted wf-co__fine">
+          O valor fica reservado por 30 minutos enquanto você paga. Se a meta não for atingida no
+          prazo, o streamer prorroga — o dinheiro não é devolvido.
         </p>
-      ) : null}
-
-      {problem ? (
-        <p className="wf-co__error" role="alert">
-          {problem.detail}
-        </p>
-      ) : null}
-
-      <button type="submit" className="wf-btn wf-btn--neon" disabled={!valid || busy}>
-        {busy ? 'Gerando Pix…' : valid ? `Gerar Pix · ${formatBRL(cents)}` : 'Gerar Pix'}
-      </button>
-      <p className="wf-co__trust">
-        <IconLock className="wf-ico" /> Pagamento via Pix pelo Mercado Pago
-      </p>
-      <p className="wf-co__muted wf-co__fine">
-        O valor fica reservado por 30 minutos enquanto você paga. Se a meta não for atingida no
-        prazo, o streamer prorroga — o dinheiro não é devolvido.
-      </p>
+      </div>
     </form>
   );
 }

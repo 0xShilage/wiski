@@ -51,7 +51,11 @@ describe('recap rules', () => {
   it('season: December and January only', () => {
     expect(isRecapSeason(new Date('2026-11-30T12:00:00Z'))).toBe(false);
     expect(isRecapSeason(new Date('2026-12-01T12:00:00Z'))).toBe(true);
-    expect(isRecapSeason(new Date('2027-01-31T12:00:00Z'))).toBe(true);
+    // through 1 January 2027 in São Paulo, gone at midnight
+    expect(isRecapSeason(new Date('2027-01-01T12:00:00Z'))).toBe(true);
+    expect(isRecapSeason(new Date('2027-01-02T02:59:59Z'))).toBe(true);
+    expect(isRecapSeason(new Date('2027-01-02T03:00:00Z'))).toBe(false);
+    expect(isRecapSeason(new Date('2027-01-31T12:00:00Z'))).toBe(false);
     expect(isRecapSeason(new Date('2027-02-01T12:00:00Z'))).toBe(false);
   });
 

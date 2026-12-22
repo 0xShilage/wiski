@@ -124,7 +124,7 @@ export function HeroCarousel({
         className="wf-card"
         data-film={it.id}
         aria-current={i === index ? 'true' : undefined}
-        aria-label={`${it.title}${it.state === 'SPONSORED' ? ', patrocinado' : it.state === 'RESERVED' ? ', reservado' : ''}`}
+        aria-label={`${it.title}${it.state === 'SPONSORED' ? ', patrocinado' : it.state === 'RESERVED' ? ', reservado' : it.isNew ? ', novo' : ''}`}
         tabIndex={i === index ? 0 : -1}
         onClick={() => select(i)}
       >
@@ -144,6 +144,10 @@ export function HeroCarousel({
         ) : it.state === 'RESERVED' ? (
           <span className="wf-badge wf-badge--reserved" aria-hidden="true">
             Reservado
+          </span>
+        ) : it.isNew ? (
+          <span className="wf-novo" aria-hidden="true">
+            Novo
           </span>
         ) : null}
       </button>

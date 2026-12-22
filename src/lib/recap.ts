@@ -36,10 +36,12 @@ export function parseRecapYear(raw: unknown, now: Date): number | null {
   return y >= RECAP_FIRST_YEAR && y <= saoPauloYear(now).year ? y : null;
 }
 
-/** December and January: the home page points to the recap. */
+/** December and New Year's Day (the user, 2026-12-21): the home page points to the recap. The page
+ *  itself stays open all year, from /perfil. */
 export function isRecapSeason(now: Date): boolean {
-  const { month } = saoPauloYear(now);
-  return month === 11 || month === 0;
+  const local = new Date(now.getTime() - BRT_OFFSET_MS);
+  const month = local.getUTCMonth();
+  return month === 11 || (month === 0 && local.getUTCDate() === 1);
 }
 
 export type RecapTitle = {

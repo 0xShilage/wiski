@@ -20,7 +20,7 @@ import { CatalogFilterBar, useCatalogFilter } from './CatalogFilterBar';
  * switching fetches none of them twice. A movie someone is paying
  * for (Pix pending) stays listed as "Reservado"; sponsored and watched ones leave the grid.
  * Filters and sort (2026-11-04): busca, gênero, duração, ordem — kept in the address.
- * A movie published less than a week ago wears a white "Novo" tag on its poster (2026-12-12).
+ * A movie published less than a month ago wears a white "Novo" tag on its poster (2026-12-12).
  * The cards don't prefetch: a few dozen title pages per visit would eat into nginx's per-IP
  * request burst (shared mobile IPs, and the browser tests), and a click still opens them at once.
  */
@@ -76,7 +76,7 @@ export function MovieGrid({
                   {m.state === 'RESERVED' ? (
                     <span className="wf-badge wf-badge--reserved">Reservado</span>
                   ) : m.isNew ? (
-                    // published less than a week ago (2026-12-12)
+                    // published less than a month ago (2026-12-21)
                     <span className="wf-novo">Novo</span>
                   ) : null}
                 </div>

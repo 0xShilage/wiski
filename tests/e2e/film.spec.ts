@@ -91,33 +91,33 @@ test('film frames stand in while the next page renders, then go', async ({ page 
   const frames = page.locator('.wf-route-loader .wf-reel__frame');
 
   // a fast page: nothing flashes
-  await nav.getByRole('link', { name: 'Cronograma' }).click();
-  await expect(page).toHaveURL(/\/cronograma$/);
+  await nav.getByRole('link', { name: 'Programação' }).click();
+  await expect(page).toHaveURL(/\/programacao$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.locator('.wf-route-loader')).toHaveCount(0);
 
   // a slow one: the server's answer is held a moment, the frames cover the old page meanwhile
   let held = false;
   await page.route(
-    (url) => url.pathname === '/fila',
+    (url) => url.pathname === '/perfil',
     async (route) => {
       held = true;
       await new Promise((r) => setTimeout(r, 2_000));
       await route.continue();
     },
   );
-  await nav.getByRole('link', { name: 'Fila' }).click();
+  await nav.getByRole('link', { name: 'Perfil' }).click();
   await expect(frames.first()).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'Carregando a página…' })).toBeAttached();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/carregando-${info.project.name}.png` });
-  await expect(page).toHaveURL(/\/fila$/);
+  await expect(page).toHaveURL(/\/perfil$/);
   await expect(page.locator('.wf-route-loader')).toHaveCount(0);
   expect(held).toBe(true);
 
   // back to the page it left from: no frames come back
   await page.goBack();
-  await expect(page).toHaveURL(/\/cronograma$/);
+  await expect(page).toHaveURL(/\/programacao$/);
   await page.waitForTimeout(500);
   await expect(page.locator('.wf-route-loader')).toHaveCount(0);
   expect(violations).toEqual([]);

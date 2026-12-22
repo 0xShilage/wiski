@@ -706,3 +706,10 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 - `tests/e2e/community.spec.ts`: the big sentence says the same number as its details, which open and close; "Falta pouco" against the database, with no sideways scroll on phones (long titles stretched the page to 382 px on a 360 px phone while this was being built).
 - `tests/e2e/{operations,home-formats}.spec.ts`: the next live's heading and links; 56 px between the new blocks in both formats.
 - `tests/e2e/{pay-panel,design-audit}.spec.ts`: message open, hidden and shown again with its text kept; the button's width and position; the new note and its link.
+
+## Addendum — Programação (2026-12-22)
+
+- `tests/unit/inicio.test.ts`: `stillWaiting` (booked, watched in part, same slug in another kind, no lives) and the day words.
+- `tests/e2e/programacao.spec.ts`: the parts in order, the next live's titles not repeated in the Fila, a later live with its note, no "Sem live", no sideways scroll, and the two redirects.
+- `tests/integration/agenda-move-dayoff.test.ts`: days off are in the Agenda only.
+- Updated for the new address and menu: community, community-catalog, operations, lights, showcase, design-audit, design-batch, design-match, film, carousel, agenda-move, appearance, premium-details.

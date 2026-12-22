@@ -283,13 +283,18 @@ test('links editor: the streamer adds, moves and hides a link', async ({ browser
   await ctx.close();
 });
 
-test('phone: the bar has four tabs + "Mais", which opens Jogos, Oscar, Assistidos, Avaliações, Sugestões, Roleta, Bingo and Links', async ({
+test('phone: the bar has four tabs + "Mais", which opens Jogos, Oscar, Avaliações, Sugestões, Roleta, Bingo and Links', async ({
   page,
 }, info) => {
   test.skip(!info.project.name.startsWith('mobile'), 'touch only');
   await page.goto('/');
   const bar = page.getByRole('navigation', { name: 'Principal (celular)' });
-  await expect(bar.getByRole('link')).toHaveText(['Catálogo', 'Fila', 'Cronograma', 'Perfil']);
+  await expect(bar.getByRole('link')).toHaveText([
+    'Catálogo',
+    'Programação',
+    'Assistidos',
+    'Perfil',
+  ]);
   const more = bar.getByRole('button', { name: /^Mais/ });
   await more.click();
   const menu = page.getByRole('list', { name: 'Mais páginas' });
@@ -297,7 +302,6 @@ test('phone: the bar has four tabs + "Mais", which opens Jogos, Oscar, Assistido
   await expect(menu.getByRole('link')).toHaveText([
     'Jogos',
     'Oscar',
-    'Assistidos',
     'Avaliações',
     'Sugestões',
     'Roleta',
@@ -501,11 +505,11 @@ test('assistidos: "Vistos fora da live" on the same wall after the live ones, an
   }
 });
 
-test('cronograma: posters next to the titles and "Próximas temporadas" from the dashboard', async ({
+test('programação: posters next to the titles and "Próximas temporadas" from the dashboard', async ({
   page,
 }, info) => {
-  await page.goto('/cronograma');
-  const thumb = page.locator('.wf-cron__thumb img').first();
+  await page.goto('/programacao');
+  const thumb = page.locator(':is(.wf-next__poster, .wf-lives__poster) img').first();
   await expect(thumb).toHaveAttribute('src', /^\/media\//);
   const panel = page.getByRole('complementary', { name: 'Próximas temporadas' });
   await expect(panel).toBeVisible();
@@ -521,27 +525,25 @@ test('cronograma: posters next to the titles and "Próximas temporadas" from the
   await expect(mare).toContainText(`Previsão: ${new Date().getUTCFullYear() + 1}`);
   await expect(mare.locator('.wf-rel__thumb img')).toHaveAttribute('src', /^\/media\//);
 
-  // wide screens (2026-12-21): its title level with the first date, its card with the first live's
+  // wide screens: beside the lives, level with their title
   if (info.project.name === 'desktop-1280') {
     // measured in one go: the page may still be easing in
-    const [title, date, card, live] = await page.evaluate(() =>
-      [
-        '.wf-cron__aside-title',
-        '.wf-cron__date',
-        '.wf-cron__aside-card',
-        '.wf-cron__day > :is(.wf-cron__session, .wf-cron__off)',
-      ].map((sel) => document.querySelector(sel)!.getBoundingClientRect().top),
+    const [lives, aside] = await page.evaluate(() =>
+      ['.wf-prog__cols > section', '.wf-prog__aside'].map((sel) => {
+        const r = document.querySelector(sel)!.getBoundingClientRect();
+        return { top: r.top, left: r.left, right: r.right };
+      }),
     );
-    expect(Math.abs(title! - date!)).toBeLessThan(1);
-    expect(Math.abs(card! - live!)).toBeLessThan(1);
+    expect(Math.abs(lives!.top - aside!.top)).toBeLessThan(1);
+    expect(aside!.left).toBeGreaterThan(lives!.right);
   }
-  await page.locator('.wf-cron__layout').scrollIntoViewIfNeeded();
-  await page.locator('.wf-cron__layout').screenshot({
-    path: `test-results/cronograma-colunas-${info.project.name}.png`,
+  await page.locator('.wf-prog__cols').scrollIntoViewIfNeeded();
+  await page.locator('.wf-prog__cols').screenshot({
+    path: `test-results/programacao-colunas-${info.project.name}.png`,
   });
 });
 
-test('estreias: a moderator adds a release and it shows on the Cronograma', async ({
+test('estreias: a moderator adds a release and it shows on Programação', async ({
   browser,
 }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'the dashboard is a desktop tool');
@@ -564,7 +566,7 @@ test('estreias: a moderator adds a release and it shows on the Cronograma', asyn
   await expect(page.locator('.wf-ops-card').filter({ hasText: name })).toContainText('Netflix');
 
   const pub = await ctx.newPage();
-  await pub.goto('/cronograma');
+  await pub.goto('/programacao');
   const panel = pub.getByRole('complementary', { name: 'Próximas temporadas' });
   await expect(panel).toContainText(name);
   await expect(panel).toContainText('Temporada 9');
@@ -573,7 +575,7 @@ test('estreias: a moderator adds a release and it shows on the Cronograma', asyn
   await ctx.close();
 });
 
-test('estreias: only the year and an own poster; the Cronograma shows "Previsão" and the poster', async ({
+test('estreias: only the year and an own poster; Programação shows "Previsão" and the poster', async ({
   browser,
 }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'the dashboard is a desktop tool');
@@ -609,7 +611,7 @@ test('estreias: only the year and an own poster; the Cronograma shows "Previsão
   await expect(card).toContainText('Pôster próprio');
 
   const pub = await ctx.newPage();
-  await pub.goto('/cronograma');
+  await pub.goto('/programacao');
   const row = pub
     .getByRole('complementary', { name: 'Próximas temporadas' })
     .locator('.wf-rel__row')

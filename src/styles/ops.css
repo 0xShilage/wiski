@@ -834,145 +834,8 @@ html:has(.wf-overlay) .skip-link {
   display: none;
 }
 
-/* ── public: Cronograma ── */
+/* ── public: "Próximas temporadas" rows (Programação) ── */
 @layer components {
-  .wf-cron {
-    max-width: calc(1200px + 2 * var(--pad));
-    display: grid;
-    gap: 24px;
-  }
-  /* lives on the left, "Próximas temporadas" on the right (stacked below 1100 px) */
-  .wf-cron__layout {
-    display: grid;
-    gap: 32px;
-    align-items: start;
-  }
-  @media (min-width: 1100px) {
-    .wf-cron__layout {
-      grid-template-columns: minmax(0, 1fr) 320px;
-    }
-    .wf-cron__aside {
-      position: sticky;
-      top: 24px;
-    }
-  }
-  .wf-cron__main {
-    display: grid;
-    gap: 24px;
-    min-width: 0;
-  }
-  .wf-cron__intro,
-  .wf-cron__empty {
-    color: var(--fg-78);
-    max-width: 62ch;
-    margin: 0;
-  }
-  .wf-cron__day {
-    display: grid;
-    gap: 12px;
-  }
-  .wf-cron__date {
-    margin: 0;
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--color-lilac);
-  }
-  /* "sábado, 31 de outubro" → "Sábado, 31 de outubro" (pt-BR: only the first letter) */
-  .wf-cron__date::first-letter {
-    text-transform: uppercase;
-  }
-  .wf-cron__session {
-    padding: 16px 18px;
-    border-radius: 14px;
-    background: rgb(36 26 51 / 0.92);
-    border: 1px solid rgb(169 157 224 / 0.3);
-    display: grid;
-    gap: 10px;
-  }
-  .wf-cron__session.is-live {
-    border-color: var(--color-lavender);
-    box-shadow: var(--glow-sm);
-  }
-  .wf-cron__session.is-past {
-    background: rgb(36 26 51 / 0.6);
-  }
-  .wf-cron__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
-  }
-  .wf-cron__time {
-    font-family: var(--font-display);
-    font-size: 28px;
-    line-height: 1;
-    color: #f7f2fb;
-  }
-  .wf-cron__note {
-    color: var(--fg-78);
-    font-size: 14px;
-  }
-  .wf-cron__titles {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 8px;
-  }
-  .wf-cron__titles li {
-    display: grid;
-    grid-template-columns: 56px minmax(0, 1fr);
-    align-items: center;
-    gap: 12px;
-  }
-  .wf-cron__info {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 10px;
-    min-width: 0;
-  }
-  .wf-cron__thumb,
-  .wf-rel__thumb {
-    display: block;
-    aspect-ratio: 2 / 3;
-    border-radius: 6px;
-    overflow: hidden;
-    background: rgb(46 33 65 / 0.9);
-    border: 1px solid rgb(169 157 224 / 0.2);
-  }
-  /* a custom event (2026-11-04): no poster, a star on the same tile */
-  .wf-cron__thumb--event {
-    display: grid;
-    place-items: center;
-    color: var(--color-lavender);
-    font-size: 1.4rem;
-  }
-  .wf-cron__thumb img,
-  .wf-rel__thumb img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  /* built like a day (title, then the card), so on wide screens its title lines up with the first
-     date and its card with the first live (2026-12-21) */
-  .wf-cron__aside {
-    display: grid;
-    gap: 12px;
-  }
-  .wf-cron__aside-card {
-    padding: 16px 18px;
-    border-radius: 14px;
-    background: rgb(36 26 51 / 0.92);
-    border: 1px solid rgb(169 157 224 / 0.3);
-  }
-  .wf-cron__aside-title {
-    margin: 0;
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--color-lilac);
-  }
   .wf-rel {
     list-style: none;
     margin: 0;
@@ -998,6 +861,19 @@ html:has(.wf-overlay) .skip-link {
     outline: 2px solid var(--color-lavender);
     outline-offset: 1px;
   }
+  .wf-rel__thumb {
+    display: block;
+    aspect-ratio: 2 / 3;
+    border-radius: 7px;
+    overflow: hidden;
+    background: rgb(46 33 65 / 0.9);
+  }
+  .wf-rel__thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
   .wf-rel__info {
     display: grid;
     gap: 2px;
@@ -1015,20 +891,6 @@ html:has(.wf-overlay) .skip-link {
   .wf-rel__meta {
     font-size: 13px;
     color: var(--fg-78);
-  }
-  .wf-cron__title {
-    color: #f7f2fb;
-    font-weight: 600;
-    text-decoration: none;
-    overflow-wrap: anywhere;
-  }
-  .wf-cron__title:hover {
-    text-decoration: underline;
-  }
-  .wf-cron__meta {
-    color: var(--fg-78);
-    font-size: 13px;
-    margin: 0;
   }
 }
 
@@ -1541,31 +1403,6 @@ html:has(.wf-overlay) .skip-link {
     font-weight: 600;
     letter-spacing: var(--tracking-normal);
     color: var(--color-lilac);
-  }
-
-  /* Fila (2026-11-09): the position on the poster, "Passando agora" highlighted */
-  .wf-fila .wf-seen__poster {
-    position: relative;
-  }
-  .wf-fila__n {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    min-width: 28px;
-    height: 28px;
-    padding: 0 6px;
-    display: grid;
-    place-items: center;
-    border-radius: 999px;
-    background: rgb(26 18 38 / 0.85);
-    border: 1px solid rgb(169 157 224 / 0.5);
-    color: #f7f2fb;
-    font-weight: 700;
-    font-size: 13px;
-  }
-  .wf-fila__now {
-    color: var(--color-lavender);
-    font-weight: 600;
   }
 
   /* Jogos (2026-11-09): the status on the cover, the VOD link */

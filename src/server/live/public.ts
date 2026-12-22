@@ -1,8 +1,6 @@
 import 'server-only';
 import { type Picture, pictureFrom } from '@/lib/media';
-import type { DayOff } from '@/lib/live/days-off';
 import { db } from '../db';
-import { DAY_OFF_PUBLIC_HORIZON_DAYS, daysOff } from './daysoff';
 import { entryDone, type QueueEntry, sessionsWithEntries } from './schedule';
 import { publicSponsor, sponsorSelect } from './sponsor';
 import { publicCached } from '@/server/cache/public';
@@ -83,11 +81,12 @@ async function publicScheduleFresh(now = new Date(), take = 4): Promise<PublicSe
 }
 
 /**
- * The home page's live block (2026-12-22): the live on air, else the next one planned, with each
- * title's poster and the background of the first title still to be watched.
+ * The live block on the home page and Programação (2026-12-22): the live on air, else the next one
+ * planned, with each title's poster and rough start, and the background of the first title still to be watched.
  */
 export type NextLive = Omit<PublicSession, 'titles'> & {
-  titles: (PublicTitle & { poster: Picture | null })[];
+  /** `at`: roughly when it starts, from the runtimes before it; null once the live is on */
+  titles: (PublicTitle & { poster: Picture | null; at: string | null })[];
   backdrop: Picture | null;
 };
 
@@ -112,24 +111,30 @@ async function nextLiveFresh(now = new Date()): Promise<NextLive | null> {
     ).map((i) => [i.id, i]),
   );
   const lead = s.entries.find((e) => e.item && !entryDone(e))?.item;
+  let before = 0;
   return {
     id: s.id,
     startsAt: s.startsAt.toISOString(),
     live,
     note: s.publicNote,
     now: live ? nowLabel(s) : null,
-    titles: s.entries.map((e) => ({
-      ...publicTitle(e, s.nowItemId, live),
-      poster: e.item
-        ? pictureFrom(media.get(e.item.id)?.poster ?? null)
-        : (e.segment?.poster ?? null),
-    })),
+    titles: s.entries.map((e) => {
+      const at = live ? null : new Date(s.startsAt.getTime() + before * 60_000).toISOString();
+      before += Math.max(0, e.runtimeMinutes);
+      return {
+        ...publicTitle(e, s.nowItemId, live),
+        poster: e.item
+          ? pictureFrom(media.get(e.item.id)?.poster ?? null)
+          : (e.segment?.poster ?? null),
+        at,
+      };
+    }),
     backdrop: lead ? pictureFrom(media.get(lead.id)?.backdrop ?? null) : null,
   };
 }
 
 /**
- * Cronograma (2026-10-31): every title already booked on an upcoming live (movies, funded series
+ * The lives of Programação (Cronograma, 2026-10-31): every title already booked on an upcoming live (movies, funded series
  * and franchises), grouped by day in São Paulo, plus what was watched on lives that ended in the
  * last two days (parts and events included). Paid titles without a date are not listed. Same
  * public facts as above.
@@ -139,8 +144,6 @@ export const CRONOGRAMA_PAST_MS = 2 * 86_400_000;
 export type CronogramaTitle = PublicSession['titles'][number] & { poster: Picture | null };
 export type CronogramaDay = {
   date: string;
-  /** "Dias sem live" (2026-11-13): stretches without a live, listed on the day they start (or today) */
-  offs: DayOff[];
   sessions: (Omit<PublicSession, 'titles'> & { past: boolean; titles: CronogramaTitle[] })[];
 };
 
@@ -152,7 +155,7 @@ const dayKey = new Intl.DateTimeFormat('en-CA', {
 });
 
 export async function cronograma(now = new Date()): Promise<CronogramaDay[]> {
-  const [upcoming, ended, offs] = await Promise.all([
+  const [upcoming, ended] = await Promise.all([
     sessionsWithEntries({
       from: new Date(now.getTime() - 6 * 3_600_000),
       statuses: ['PLANNED', 'LIVE'],
@@ -165,7 +168,6 @@ export async function cronograma(now = new Date()): Promise<CronogramaDay[]> {
       statuses: ['DONE'],
       take: 30,
     }),
-    daysOff(now, DAY_OFF_PUBLIC_HORIZON_DAYS),
   ]);
   const cutoff = now.getTime() - CRONOGRAMA_PAST_MS;
   const rows = [
@@ -200,7 +202,7 @@ export async function cronograma(now = new Date()): Promise<CronogramaDay[]> {
   const days = new Map<string, CronogramaDay>();
   for (const { s, past, entries } of rows) {
     const date = dayKey.format(s.startsAt);
-    if (!days.has(date)) days.set(date, { date, offs: [], sessions: [] });
+    if (!days.has(date)) days.set(date, { date, sessions: [] });
     days.get(date)!.sessions.push({
       id: s.id,
       startsAt: s.startsAt.toISOString(),
@@ -214,12 +216,6 @@ export async function cronograma(now = new Date()): Promise<CronogramaDay[]> {
         poster: e.item ? (posters.get(e.item.id) ?? null) : (e.segment?.poster ?? null),
       })),
     });
-  }
-  const today = dayKey.format(now);
-  for (const off of offs) {
-    const date = off.startsOn < today ? today : off.startsOn;
-    if (!days.has(date)) days.set(date, { date, offs: [], sessions: [] });
-    days.get(date)!.offs.push(off);
   }
   return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
 }

@@ -39,7 +39,10 @@ export const ANNOUNCE_LABEL: Record<AnnounceKind, string> = {
 };
 
 export const DEFAULT_ANNOUNCE: AnnounceSettings = {
-  start: { on: true, text: '🔴 A live começou! Hoje tem: {programa}. Agenda em {site}/cronograma' },
+  start: {
+    on: true,
+    text: '🔴 A live começou! Hoje tem: {programa}. Agenda em {site}/programacao',
+  },
   now: { on: true, text: '🎬 Agora na tela: {titulo} {credito}' },
   badge: {
     on: true,

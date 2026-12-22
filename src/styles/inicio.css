@@ -155,6 +155,20 @@
     color: var(--color-lilac);
   }
 
+  /* at the top of Programação: every title, larger, with its rough time */
+  .wf-next.is-full {
+    padding-top: 0;
+  }
+  .wf-next.is-full h2 {
+    font-size: clamp(40px, 2.6vw + 26px, 72px);
+  }
+  .wf-next.is-full .wf-next__poster {
+    width: 110px;
+  }
+  .wf-next__text time {
+    color: #f7f2fb;
+  }
+
   /* ── "Falta pouco" ── */
   .wf-almost__head {
     display: flex;
@@ -404,6 +418,12 @@
     }
     .wf-next__poster {
       width: 52px;
+    }
+    .wf-next.is-full {
+      padding-inline: 0;
+    }
+    .wf-next.is-full .wf-next__poster {
+      width: 72px;
     }
     .wf-next__titles a,
     .wf-next__event {

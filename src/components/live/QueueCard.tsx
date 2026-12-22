@@ -62,7 +62,7 @@ export function QueueCard({ status }: { status: TitleQueueStatus }) {
         {est ? <Countdown to={est.toISOString()} prefix="Começa" /> : null}
         <p className="wf-queue-card__fine">
           Horário aproximado: soma a duração dos títulos antes dele.{' '}
-          <Link href="/cronograma">Ver o cronograma</Link>
+          <Link href="/programacao">Ver a programação</Link>
         </p>
       </div>
     );
@@ -91,7 +91,7 @@ export function QueueCard({ status }: { status: TitleQueueStatus }) {
         </p>
       )}
       <p className="wf-queue-card__fine">
-        <Link href="/cronograma">Ver o cronograma</Link>
+        <Link href="/programacao">Ver a programação</Link>
       </p>
     </div>
   );

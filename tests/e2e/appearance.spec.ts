@@ -37,7 +37,7 @@ test('seasonal theme: switched on in Aparência, the whole site repaints, switch
     expect(res.status(), await res.text()).toBe(200);
     await expect(page.getByRole('status').filter({ hasText: 'Tema “Natal” ligado' })).toBeVisible();
 
-    await page.goto('/cronograma');
+    await page.goto('/programacao');
     const html = page.locator('html');
     await expect(html).toHaveAttribute('data-season', 'natal');
     await expect(page.locator('.wf-header .wf-season-badge--natal img')).toBeVisible();
@@ -59,7 +59,7 @@ test('seasonal theme: switched on in Aparência, the whole site repaints, switch
     // the others, straight in the database, for the previews
     for (const theme of ['halloween', 'aniversario', 'namorados'] as const) {
       await putSetting('season', { theme, until: null });
-      await page.goto('/cronograma');
+      await page.goto('/programacao');
       await expect(html).toHaveAttribute('data-season', theme);
       await expect(page.locator(`.wf-season-badge--${theme}`)).toBeVisible();
       await page.waitForTimeout(600); // the tab fade-in
@@ -76,7 +76,7 @@ test('seasonal theme: switched on in Aparência, the whole site repaints, switch
     await page.goto('/admin/aparencia');
     await page.getByRole('radio', { name: /^Nenhum/ }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Tema desligado' })).toBeVisible();
-    await page.goto('/cronograma');
+    await page.goto('/programacao');
     await expect(html).not.toHaveAttribute('data-season', /.+/);
     await expect(page.locator('.wf-season-badge')).toHaveCount(0);
   } finally {
@@ -95,7 +95,7 @@ test('home pop-up: shows once, stays closed on reload, comes back when switched 
     body: 'Dia 24, às 20h, maratona com a comunidade.\nTraga a pipoca!',
     imageId: null,
     ctaLabel: 'Ver o cronograma',
-    ctaHref: '/cronograma',
+    ctaHref: '/programacao',
     until: null,
     shownFrom: new Date().toISOString(),
   });
@@ -130,7 +130,7 @@ test('home pop-up: shows once, stays closed on reload, comes back when switched 
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.goto('/');
     await dialog.getByRole('link', { name: 'Ver o cronograma' }).click();
-    await expect(page).toHaveURL(/\/cronograma$/);
+    await expect(page).toHaveURL(/\/programacao$/);
   } finally {
     await clearSetting('popup');
   }

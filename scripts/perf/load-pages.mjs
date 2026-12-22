@@ -5,7 +5,7 @@
  * stack (local), never on the live site. Point it at the app itself (port 3100), not nginx, whose
  * rate limits would answer most of a burst from one address.
  *
- *   node scripts/perf/load-pages.mjs http://127.0.0.1:3100 20 10 / /fila /cronograma
+ *   node scripts/perf/load-pages.mjs http://127.0.0.1:3100 20 10 / /series /programacao
  */
 import http from 'node:http';
 

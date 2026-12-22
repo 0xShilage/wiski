@@ -80,12 +80,11 @@ describe('labels', () => {
 });
 
 describe('navigation', () => {
-  it('fifteen tabs; phones: four in the bar + "Mais" with the other eleven', () => {
+  it('fourteen tabs; phones: four in the bar + "Mais" with the other ten', () => {
     expect(NAV_ITEMS.map((i) => i.label)).toEqual([
       'Catálogo', // 2026-12-22: Filmes, Séries, Franquias and Animes (CATALOG_TABS)
       'Jogos',
-      'Fila',
-      'Cronograma',
+      'Programação',
       'Oscar',
       'Assistidos',
       'Avaliações',
@@ -100,15 +99,16 @@ describe('navigation', () => {
     ]);
     expect(NAV_ITEMS.filter((i) => i.mobile === 'bar').map((i) => i.label)).toEqual([
       'Catálogo',
-      'Fila',
-      'Cronograma',
+      'Programação',
+      'Assistidos',
       'Perfil',
     ]);
     expect(CATALOG_TABS.map((t) => t.label)).toEqual(['Filmes', 'Séries', 'Franquias', 'Animes']);
     const catalog = NAV_ITEMS.find((i) => i.label === 'Catálogo')!;
     for (const p of ['/', '/series', '/animes', '/filmes/duna', '/franquias/saga'])
       expect(catalog.match(p), p).toBe(true);
-    for (const p of ['/fila', '/seriesx', '/perfil']) expect(catalog.match(p), p).toBe(false);
+    for (const p of ['/programacao', '/seriesx', '/perfil'])
+      expect(catalog.match(p), p).toBe(false);
   });
 });
 

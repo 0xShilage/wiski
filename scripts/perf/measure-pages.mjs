@@ -42,8 +42,7 @@ const user = await one(
 );
 const paths = [
   '/',
-  '/fila',
-  '/cronograma',
+  '/programacao',
   movie && `/filmes/${movie.slug}`,
   '/series',
   series && `/series/${series.slug}`,

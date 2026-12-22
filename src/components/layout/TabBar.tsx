@@ -11,7 +11,6 @@ import {
   IconFilm,
   IconLink,
   IconMore,
-  IconQueue,
   IconGamepad,
   IconHeart,
   IconStar,
@@ -27,10 +26,9 @@ const ICON: Record<
   (p: { className?: string }) => React.JSX.Element
 > = {
   '/': IconFilm,
-  '/fila': IconQueue,
   '/jogos': IconGamepad,
   '/apoiadores': IconHeart,
-  '/cronograma': IconCalendar,
+  '/programacao': IconCalendar,
   '/oscar': IconTrophy,
   '/assistidos': IconEye,
   '/avaliacoes': IconStar,
@@ -47,9 +45,9 @@ const BAR = NAV_ITEMS.filter((i) => i.mobile === 'bar');
 const MORE = NAV_ITEMS.filter((i) => i.mobile === 'more');
 
 /**
- * Phones (≤ 760 px): a fixed bottom bar — Catálogo · Fila · Cronograma · Perfil · Mais
- * (2026-12-22). "Mais" opens a native popover (light dismiss and Esc for free) with Assistidos,
- * Avaliações, Sugestões, Roleta and Links. Hidden on larger screens, where the header shows every tab.
+ * Phones (≤ 760 px): a fixed bottom bar — Catálogo · Programação · Assistidos · Perfil ·
+ * Mais (2026-12-22). "Mais" opens a native popover (light dismiss and Esc for free) with Avaliações,
+ * Sugestões, Roleta and Links. Hidden on larger screens, where the header shows every tab.
  * No prefetch, like the header tabs (NavLinks).
  */
 export function TabBar() {

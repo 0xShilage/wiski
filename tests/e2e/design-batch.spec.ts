@@ -43,7 +43,7 @@ test('AO VIVO: a slim bar on top of every page while a live is on, with what is 
     return { title: it.title, sessionId: r.rows[0]!.id };
   });
   try {
-    for (const path of ['/links', '/cronograma']) {
+    for (const path of ['/links', '/programacao']) {
       await page.goto(path);
       const bar = page.getByRole('link', { name: /Ao vivo/ });
       await expect(bar).toBeVisible();
@@ -107,7 +107,10 @@ test('404: the squirrel says the title left the queue, with a way back', async (
   ).toBeVisible();
   await expect(page.locator('.wf-oops__squirrel svg')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ver os filmes' })).toHaveAttribute('href', '/');
-  await expect(page.getByRole('link', { name: 'Ver a Fila' })).toHaveAttribute('href', '/fila');
+  await expect(page.getByRole('link', { name: 'Ver a programação' })).toHaveAttribute(
+    'href',
+    '/programacao',
+  );
   await page.screenshot({ path: `${SHOTS}/404-${info.project.name}.png` });
 });
 

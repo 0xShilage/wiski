@@ -1,7 +1,8 @@
 /**
- * The tabs (11 §3): Catálogo · Fila · Cronograma · Assistidos · Avaliações · Sugestões · Roleta ·
- * Links · Perfil. Catálogo (2026-12-22) holds Filmes, Séries, Franquias and Animes. Fila (2026-11-09): what is paid and waiting. Roleta (2026-11-04): the daily wheel of fortune. No search. Cronograma (2026-10-31): what is booked on the next
- * lives. Sugestões and Links (Phase 6). Assistidos (2026-11-01): everything already watched.
+ * The tabs (11 §3): Catálogo · Programação · Assistidos · Avaliações · Sugestões · Roleta · Links ·
+ * Perfil. Catálogo (2026-12-22) holds Filmes, Séries, Franquias and Animes; Programação
+ * (2026-12-22) what is booked on the next lives and what is paid and waiting. Roleta (2026-11-04):
+ * the daily wheel of fortune. No search. Sugestões and Links (Phase 6). Assistidos (2026-11-01): everything already watched.
  *
  * Phones show the `mobile: 'bar'` tabs plus "Mais", which opens the `more` ones. Desktop
  * (2026-11-09, thirteen tabs no longer fit next to the logo) shows the `desktop: 'bar'` tabs plus
@@ -24,18 +25,12 @@ export const NAV_ITEMS = [
     match: (p: string) => p.startsWith('/jogos'),
   },
   {
-    href: '/fila',
+    // 2026-12-22: Cronograma and Fila in one page; the old addresses lead here (next.config.ts)
+    href: '/programacao',
     desktop: 'bar',
-    label: 'Fila',
+    label: 'Programação',
     mobile: 'bar',
-    match: (p: string) => p.startsWith('/fila'),
-  },
-  {
-    href: '/cronograma',
-    desktop: 'bar',
-    label: 'Cronograma',
-    mobile: 'bar',
-    match: (p: string) => p.startsWith('/cronograma'),
+    match: (p: string) => p.startsWith('/programacao'),
   },
   {
     // 2026-12-12: in the header bar until the day after the ceremony, then in "Mais" (NavLinks)
@@ -49,7 +44,7 @@ export const NAV_ITEMS = [
     href: '/assistidos',
     desktop: 'more',
     label: 'Assistidos',
-    mobile: 'more',
+    mobile: 'bar',
     match: (p: string) => p.startsWith('/assistidos'),
   },
   {

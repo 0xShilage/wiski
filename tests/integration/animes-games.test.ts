@@ -77,7 +77,7 @@ describe('animes', () => {
     expect(await getPublic('SERIES', first.slug)).toBeNull();
   });
 
-  it('with its goal reached: on /fila, and booked a few episodes at a time', async () => {
+  it('with its goal reached: in the Fila, and booked a few episodes at a time', async () => {
     const { item, campaign } = await fundedAnime();
     expect((await publicQueue()).map((e) => [e.title, e.kind])).toEqual([[item.title, 'ANIME']]);
     const s = await makeSession({ inHours: 24 });

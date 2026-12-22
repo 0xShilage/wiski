@@ -1,5 +1,5 @@
 /**
- * "Dias sem live" (2026-11-13): the shape the Agenda and the Cronograma share, the reasons' words
+ * "Dias sem live" (2026-11-13): the Agenda's marks (the team's only since 2026-12-22): the reasons' words
  * and how a stretch of days reads ("sexta, 14/11" or "de 14/11 a 17/11").
  */
 export type DayOffReason = 'FOLGA' | 'VIAGEM' | 'OUTRO';
@@ -17,12 +17,6 @@ export const DAY_OFF_LABEL: Record<DayOffReason, string> = {
   FOLGA: 'Folga',
   VIAGEM: 'Viagem',
   OUTRO: 'Sem live',
-};
-
-export const DAY_OFF_ICON: Record<DayOffReason, string> = {
-  FOLGA: '☕',
-  VIAGEM: '✈',
-  OUTRO: '☾',
 };
 
 const shortFmt = new Intl.DateTimeFormat('pt-BR', {

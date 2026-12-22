@@ -829,7 +829,7 @@ export function ReleasesPanel({
       </ul>
       {data.releases.length ? null : (
         <p className="wf-muted">
-          Nenhuma estreia cadastrada. O Cronograma mostra uma mensagem de espera.
+          Nenhuma estreia cadastrada. A Programação mostra uma mensagem de espera.
         </p>
       )}
     </>

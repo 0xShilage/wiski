@@ -17,7 +17,7 @@ test('one tab, four pages: the sub-tabs move between them and Catálogo stays li
   page,
 }, info) => {
   const phone = info.project.name.startsWith('mobile');
-  await page.goto('/cronograma');
+  await page.goto('/programacao');
   const menu = page.getByRole('navigation', {
     name: phone ? 'Principal (celular)' : 'Principal',
     exact: true,

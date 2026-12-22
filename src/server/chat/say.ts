@@ -241,7 +241,7 @@ const DEFAULT_PRESETS: ChatPreset[] = [
   {
     id: 'proxima',
     label: 'Próxima live',
-    text: '📅 Próxima live: {proxima}. Agenda completa em {site}/cronograma',
+    text: '📅 Próxima live: {proxima}. Agenda completa em {site}/programacao',
   },
   {
     id: 'sugestoes',

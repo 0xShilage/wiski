@@ -120,12 +120,11 @@ test('look: no caps labels or glow on headings; drawn icons', async ({ page }) =
   ).toBe(0);
   await page.goto('/');
   await expect(page.locator('.wf-hero__title')).toHaveCSS('text-shadow', 'none');
-  await page.goto('/cronograma');
-  const soon = page.getByRole('region', { name: 'Em breve' });
-  await expect(soon.locator('.wf-soon__when')).toContainText(/^Próxima live: [a-zç]/);
-  await expect(soon.locator('.wf-soon__title')).toHaveCSS('text-shadow', 'none');
+  await page.goto('/programacao');
+  for (const h of await page.locator('main :is(h1, h2)').all())
+    await expect(h).toHaveCSS('text-shadow', 'none');
   // no emoji or text symbols standing in for icons in the public pages visited
-  for (const url of ['/', MOVIE, '/cronograma', '/series']) {
+  for (const url of ['/', MOVIE, '/programacao', '/series']) {
     await page.goto(url);
     expect(await page.locator('main').innerText(), url).not.toMatch(/[✓✕🏁]/u);
   }

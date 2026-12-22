@@ -47,7 +47,7 @@ test('the tab icon shows a red dot while Iara is live', async ({ page }) => {
     ),
   );
   try {
-    await page.goto('/cronograma');
+    await page.goto('/programacao');
     await expect(page.locator('.wf-livebar')).toBeVisible();
     const icons = page.locator('link[rel~="icon"]');
     await expect(icons.first()).toHaveAttribute('href', '/fx/icon-live.png');

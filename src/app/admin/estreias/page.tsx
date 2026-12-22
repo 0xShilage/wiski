@@ -15,7 +15,7 @@ export default async function EstreiasPage() {
     <AdminShell
       active="estreias"
       title="Estreias"
-      lead="Quando sai a próxima temporada de uma série. Aparece no Cronograma em “Próximas temporadas” e continua lá por 7 dias depois da estreia. Escolha uma série do catálogo para mostrar o pôster e o link, ou digite o nome de qualquer outra."
+      lead="Quando sai a próxima temporada de uma série. Aparece na Programação em “Próximas temporadas” e continua lá por 7 dias depois da estreia. Escolha uma série do catálogo para mostrar o pôster e o link, ou digite o nome de qualquer outra."
       {...p.shell}
     >
       <ReleasesPanel initial={{ releases, series }} />

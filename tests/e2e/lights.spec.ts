@@ -116,11 +116,11 @@ test('ticket stubs: my orders on /perfil are cinema tickets', async ({ browser }
   }
 });
 
-test('split-flap: Cronograma lists the next titles on a departures board that flips into place', async ({
+test('split-flap: Programação lists the next titles on a departures board that flips into place', async ({
   page,
 }, info) => {
   const problems = await consoleProblems(page, async () => {
-    await page.goto('/cronograma');
+    await page.goto('/programacao');
     const region = page.getByRole('region', { name: 'Painel de sessões' });
     await expect(region).toBeVisible();
     const rows = region.locator('.wf-flap__row');
@@ -146,12 +146,6 @@ test('split-flap: Cronograma lists the next titles on a departures board that fl
       page.viewportSize()!.width,
     );
     await board.screenshot({ path: `${SHOTS}/flapboard-${info.project.name}.png` });
-    // the countdown digits are flaps too
-    await expect(page.locator('.wf-countdown__d').first()).toBeVisible();
-    await page
-      .getByRole('region', { name: 'Em breve' })
-      .locator('.wf-countdown')
-      .screenshot({ path: `${SHOTS}/countdown-${info.project.name}.png` });
   });
   expect(problems).toEqual([]);
 });

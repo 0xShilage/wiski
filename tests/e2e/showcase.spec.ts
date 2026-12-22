@@ -103,31 +103,6 @@ test('assistidos: a poster wall inside the page column, title on hover (always o
   await page.screenshot({ path: `${SHOTS}/wall-${info.project.name}.png` });
 });
 
-test('cronograma: "Em breve" shows the next live, its titles with a ribbon and a ticking countdown', async ({
-  page,
-}, info) => {
-  const problems = await consoleProblems(page, async () => {
-    await page.goto('/cronograma');
-    const soon = page.getByRole('region', { name: 'Em breve' });
-    await expect(soon).toBeVisible();
-    await expect(soon).toContainText('Próxima live');
-    // the seed's next live: tomorrow 20:00 with its note and the sponsored movie
-    await expect(soon).toContainText('Sessão com pipoca e chat aberto');
-    const timer = soon.getByRole('timer');
-    await expect(timer).toHaveAttribute('aria-label', /^Começa em /);
-    const card = soon.locator('a.wf-soon__card').first();
-    await expect(card).toHaveAttribute('href', /^\/filmes\//);
-    await expect(card.locator('.wf-soon__ribbon')).toHaveText('Em breve');
-    // it ticks
-    const secs = soon.locator('.wf-countdown__n').last();
-    const first = await secs.textContent();
-    await expect.poll(() => secs.textContent(), { timeout: 4_000 }).not.toBe(first);
-    await soon.scrollIntoViewIfNeeded();
-    await soon.screenshot({ path: `${SHOTS}/em-breve-${info.project.name}.png` });
-  });
-  expect(problems).toEqual([]);
-});
-
 test('perfil: the membership card with tier, numbers and member number', async ({
   browser,
 }, info) => {

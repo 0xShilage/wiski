@@ -223,51 +223,8 @@
   }
 }
 
-/* ── Cronograma: "Em breve" — the next live's titles and the countdown to it ── */
+/* ── Countdown with split-flap digits (Oscar) ── */
 @layer components {
-  .wf-soon {
-    position: relative;
-    margin: clamp(18px, 3vh, 28px) 0 clamp(28px, 4vh, 40px);
-    padding: clamp(18px, 2.4vw, 32px);
-    border: 1px solid rgb(169 157 224 / 0.35);
-    border-radius: 20px;
-    background:
-      radial-gradient(90% 120% at 0% 0%, rgb(115 107 178 / 0.32), transparent 60%),
-      radial-gradient(70% 90% at 100% 100%, rgb(242 196 109 / 0.1), transparent 60%),
-      var(--color-surface-1);
-    box-shadow: var(--glow-sm);
-  }
-  .wf-soon__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px 32px;
-  }
-  .wf-soon__title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(34px, 2vw + 22px, 52px);
-    line-height: 1;
-    letter-spacing: var(--tracking-normal);
-    text-transform: uppercase;
-    color: #f7f2fb;
-  }
-  .wf-soon__when {
-    margin: 8px 0 0;
-    color: var(--color-lilac);
-  }
-  .wf-soon__when time {
-    display: inline-block;
-  }
-  .wf-soon__note {
-    color: var(--fg-78);
-  }
-  .wf-soon__note::before {
-    content: ' · ';
-  }
-
   .wf-countdown {
     display: flex;
     gap: 10px;
@@ -306,109 +263,7 @@
     color: #f2c46d;
   }
 
-  .wf-soon__list {
-    list-style: none;
-    margin: 22px 0 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 16px;
-  }
-  .wf-soon__card {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    overflow: hidden;
-    border: 1px solid rgb(79 61 114 / 0.8);
-    border-radius: 14px;
-    background: var(--color-surface-2);
-    color: inherit;
-    text-decoration: none;
-  }
-  a.wf-soon__card:hover {
-    border-color: rgb(169 157 224 / 0.7);
-    box-shadow: var(--glow-sm);
-  }
-  a.wf-soon__card:focus-visible {
-    outline: 2px solid var(--color-lavender);
-    outline-offset: 3px;
-  }
-  .wf-soon__poster {
-    position: relative;
-    display: block;
-    aspect-ratio: 2 / 3;
-    overflow: hidden;
-    background: var(--color-surface-3);
-  }
-  .wf-soon__poster img,
-  .wf-soon__poster picture {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .wf-soon__poster img {
-    object-fit: cover;
-  }
-  .wf-soon__noposter {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    padding: 12px;
-    text-align: center;
-    font-family: var(--font-display);
-    font-size: 18px;
-    line-height: 1.05;
-    text-transform: uppercase;
-    overflow-wrap: anywhere;
-    color: var(--color-lilac);
-    background: radial-gradient(120% 90% at 30% 20%, var(--color-surface-3), var(--color-ink));
-  }
-  /* the corner ribbon */
-  .wf-soon__ribbon {
-    position: absolute;
-    top: 16px;
-    right: -38px;
-    z-index: 1;
-    width: 140px;
-    padding: 5px 0;
-    rotate: 45deg;
-    text-align: center;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: #1b1225;
-    background: linear-gradient(90deg, #e8b452, #ffe2a3 50%, #e8b452);
-    box-shadow: 0 2px 10px rgb(0 0 0 / 0.45);
-  }
-  .wf-soon__name {
-    padding: 10px 12px 0;
-    font-weight: 600;
-    line-height: 1.25;
-    color: #f7f2fb;
-    overflow-wrap: anywhere;
-  }
-  .wf-soon__meta {
-    padding: 2px 12px 12px;
-    font-size: 12px;
-    color: var(--color-lilac);
-  }
-  .wf-soon__empty {
-    margin: 18px 0 0;
-    color: var(--fg-78);
-  }
-
   @media (max-width: 760px) {
-    /* on a phone the note gets its own line, without the separator */
-    .wf-soon__note {
-      display: block;
-      margin-top: 2px;
-    }
-    .wf-soon__note::before {
-      content: none;
-    }
     .wf-countdown {
       gap: 6px;
       width: 100%;
@@ -424,10 +279,6 @@
     .wf-countdown__l {
       font-size: 10px;
       letter-spacing: var(--tracking-wide);
-    }
-    .wf-soon__list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
     }
   }
 }

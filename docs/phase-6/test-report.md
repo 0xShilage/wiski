@@ -668,3 +668,7 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 ## Addendum — Cronograma columns (2026-12-21)
 
 - `tests/e2e/community.spec.ts`: on desktop, the "Próximas temporadas" title and the first date share the same top, and so do its card and the first live's card.
+
+## Addendum — Oscar "Categorias" (2026-12-21)
+
+- `tests/e2e/oscars.spec.ts`: the title starts 44 px below the hero on a computer and 24 px on a phone.

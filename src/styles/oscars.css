@@ -91,10 +91,15 @@
 
   /* ── the board ── */
   .wf-oscars__board {
-    padding-block: 24px 88px;
+    padding-block: 44px 88px;
     background:
       radial-gradient(60% 40% at 50% 38%, rgb(217 160 70 / 0.07), transparent 70%),
       var(--oscar-black);
+  }
+  /* .wf-page's top padding clears the site's header, which isn't here: "Categorias" sits right
+     under the hero (2026-12-21) */
+  .wf-oscars__board > .wf-page {
+    padding-top: 0;
   }
   .wf-oscars__board-title {
     margin: 0;

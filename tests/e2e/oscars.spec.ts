@@ -32,6 +32,14 @@ test('the Oscar page: countdown over the statuette, 24 category cards, the tab',
     .poll(() => hero.evaluate((i) => (i as HTMLImageElement).naturalWidth))
     .toBeGreaterThan(0);
 
+  // "Categorias" right under the hero (2026-12-21), without the room a page leaves for the header
+  const gap = await page.evaluate(
+    () =>
+      document.querySelector('#oscar-categorias')!.getBoundingClientRect().top -
+      document.querySelector('.wf-oscars__hero')!.getBoundingClientRect().bottom,
+  );
+  expect(Math.round(gap)).toBe(phone ? 24 : 44);
+
   const cards = page.locator('.wf-oscars__card');
   await expect(cards).toHaveCount(24);
   await expect(cards.first().locator('h3')).toHaveText('Melhor filme');

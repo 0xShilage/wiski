@@ -1144,3 +1144,7 @@ The user asked for a button that switches the home page between its two formats 
 ## 79. Cronograma: columns aligned (2026-12-21)
 
 "Próximas temporadas" was a box with its title inside, so it started level with the first date and about 40 px above the first live's card. It is now built like a day (title, then the card): on wide screens its title is level with the first date, and its card with the first live's.
+
+## 80. Oscar: "Categorias" right under the hero (2026-12-21)
+
+The category board used the normal page wrapper (`.wf-page`), whose top padding clears the site's header. In the middle of the page that was about 115 px of empty black. The board no longer has it: "Categorias" starts 44 px below the hero (24 px on phones).

@@ -54,8 +54,11 @@ export function ItemDetail({
   const guide = guideFor(item);
   const trail = marathonTrail(item);
   const back = item.kind === 'MOVIE' ? '/' : `/${kindPath}`;
+  const payable =
+    item.campaign?.state === 'OPEN' && item.state === 'ACTIVE' && canPay && !!checkout;
   return (
-    <article className="wf-detail" aria-labelledby="titulo">
+    // data-pay (2026-12-21): the open payment form gets the wide panel on the right (detail.css)
+    <article className="wf-detail" aria-labelledby="titulo" data-pay={payable ? 'wide' : undefined}>
       {/* Ken Burns (2026-11-11): one of four slow pans, picked by the slug so it stays the same;
           a movie with more backgrounds fades between them (2026-11-14) */}
       {item.kind === 'MOVIE' && item.backdrops.length > 1 ? (
@@ -167,48 +170,52 @@ export function ItemDetail({
               </div>
             ) : item.campaign ? (
               <div className="wf-panel wf-panel--pay" id="contribuir">
-                <h2>{item.kind === 'MOVIE' ? 'Vaquinha do filme' : 'Campanha coletiva'}</h2>
-                {item.kind === 'MOVIE' ? (
-                  <p className="wf-muted">
-                    {item.campaign.id
-                      ? 'Cada um coloca o quanto quiser; quando a meta fecha, o filme entra na Fila da live.'
-                      : 'Cada um coloca o quanto quiser; a primeira contribuição abre a vaquinha e, quando a meta fecha, o filme entra na Fila da live.'}
-                  </p>
-                ) : null}
-                <SeatMap campaign={item.campaign} />
-                <CampaignProgress c={item.campaign} />
-                <CampaignStatus c={item.campaign} />
-                <CampaignChips c={item.campaign} />
-                {item.campaign.state === 'OPEN' && item.state === 'ACTIVE' && canPay && checkout ? (
-                  <ContributionForm
-                    to={
-                      item.kind === 'MOVIE'
-                        ? { movieId: item.id }
-                        : { campaignId: item.campaign.id ?? '' }
-                    }
-                    remainingCents={item.campaign.remainingCents}
-                    props={checkout}
-                  />
-                ) : (
-                  <>
-                    {item.campaign.state === 'OPEN' && item.state === 'ACTIVE' ? (
-                      // checkout closed: on this page the CTA would only link to itself
-                      <span className="wf-btn wf-btn--done" aria-disabled="true">
-                        Contribuir
-                      </span>
-                    ) : item.kind === 'MOVIE' ? (
-                      <SponsorCta item={item} />
-                    ) : (
-                      <ContributeCta item={item} kindPath={kindPath} />
-                    )}
-                    {item.campaign.state === 'OPEN' && item.state === 'ACTIVE' ? (
-                      <p className="wf-notice mt-4">
-                        {checkout?.closedCopy ?? 'As contribuições com Pix abrem em breve.'}{' '}
-                        Qualquer valor a partir de R$ 5, sem ultrapassar a meta.
+                <div className="wf-paygrid">
+                  <div className="wf-paygrid__info">
+                    <h2>{item.kind === 'MOVIE' ? 'Vaquinha do filme' : 'Campanha coletiva'}</h2>
+                    {item.kind === 'MOVIE' ? (
+                      <p className="wf-muted">
+                        {item.campaign.id
+                          ? 'Cada um coloca o quanto quiser; quando a meta fecha, o filme entra na Fila da live.'
+                          : 'Cada um coloca o quanto quiser; a primeira contribuição abre a vaquinha e, quando a meta fecha, o filme entra na Fila da live.'}
                       </p>
                     ) : null}
-                  </>
-                )}
+                    <SeatMap campaign={item.campaign} />
+                    <CampaignProgress c={item.campaign} />
+                    <CampaignStatus c={item.campaign} />
+                    <CampaignChips c={item.campaign} />
+                  </div>
+                  {payable && checkout ? (
+                    <ContributionForm
+                      to={
+                        item.kind === 'MOVIE'
+                          ? { movieId: item.id }
+                          : { campaignId: item.campaign.id ?? '' }
+                      }
+                      remainingCents={item.campaign.remainingCents}
+                      props={checkout}
+                    />
+                  ) : (
+                    <>
+                      {item.campaign.state === 'OPEN' && item.state === 'ACTIVE' ? (
+                        // checkout closed: on this page the CTA would only link to itself
+                        <span className="wf-btn wf-btn--done" aria-disabled="true">
+                          Contribuir
+                        </span>
+                      ) : item.kind === 'MOVIE' ? (
+                        <SponsorCta item={item} />
+                      ) : (
+                        <ContributeCta item={item} kindPath={kindPath} />
+                      )}
+                      {item.campaign.state === 'OPEN' && item.state === 'ACTIVE' ? (
+                        <p className="wf-notice mt-4">
+                          {checkout?.closedCopy ?? 'As contribuições com Pix abrem em breve.'}{' '}
+                          Qualquer valor a partir de R$ 5, sem ultrapassar a meta.
+                        </p>
+                      ) : null}
+                    </>
+                  )}
+                </div>
               </div>
             ) : item.kind === 'MOVIE' ? (
               // a movie one sponsor paid before movies were crowdfunded (2026-12-18)

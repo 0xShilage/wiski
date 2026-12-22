@@ -152,6 +152,24 @@
       grid-column: 1 / -1;
     }
   }
+  /* the open payment form (2026-12-21, as on 2026-12-12): on large screens its panel takes 42 % of
+     the window and reaches out to 28 px from the right edge, past the page's usual margin, so the
+     form lays out wide and short (checkout.css) and shows at once; on medium screens it gets a
+     full row of its own under the synopsis */
+  @media (min-width: 1280px) {
+    .wf-detail[data-pay='wide'] .wf-detail__grid {
+      grid-template-columns: clamp(180px, 16vw, 300px) minmax(0, 1fr) minmax(0, 42vw);
+      margin-right: calc(28px - var(--pad) - max(0px, (100vw - var(--stage)) / 2));
+    }
+  }
+  @media (min-width: 761px) and (max-width: 1279px) {
+    .wf-detail[data-pay='wide'] .wf-detail__grid {
+      grid-template-columns: clamp(160px, 22vw, 240px) minmax(0, 1fr);
+    }
+    .wf-detail[data-pay='wide'] .wf-detail__aside {
+      grid-column: 1 / -1;
+    }
+  }
   @media (max-width: 760px) {
     .wf-detail__grid {
       grid-template-columns: 1fr;

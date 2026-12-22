@@ -301,7 +301,13 @@
     z-index: 1;
     margin: 0 auto;
     max-width: calc(1280px + 2 * var(--pad));
-    padding: 24px var(--pad) 48px;
+    /* the home page's blocks sit 56 px apart (2026-12-21): each one opens with the gap */
+    padding: 56px var(--pad) 0;
+  }
+  /* the grid already ends with 23 px of room */
+  .wf-home-formats:has([data-view='grade']) + .wf-upnext,
+  .wf-home-formats:has([data-view='grade']) + .wf-progress-block {
+    padding-top: 33px;
   }
   .wf-upnext__list {
     list-style: none;
@@ -311,12 +317,20 @@
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 12px;
   }
+  /* the same three columns as "Nosso progresso" below it */
+  @media (min-width: 1000px) {
+    .wf-upnext__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
   .wf-upnext__card {
     padding: 14px 16px;
     border-radius: 14px;
     background: rgb(36 26 51 / 0.92);
     border: 1px solid rgb(169 157 224 / 0.3);
     display: grid;
+    /* a short list starts under its date instead of floating in the middle of a taller card */
+    align-content: start;
     gap: 6px;
   }
   .wf-upnext__card.is-live {
@@ -1093,7 +1107,7 @@ html:has(.wf-overlay) .skip-link {
     z-index: 1;
     margin: 0 auto;
     max-width: calc(1280px + 2 * var(--pad));
-    padding: 8px var(--pad) 56px;
+    padding: 56px var(--pad);
   }
   .wf-progress-block__grid {
     margin-top: 16px;

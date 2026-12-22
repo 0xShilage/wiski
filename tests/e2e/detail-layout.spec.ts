@@ -2,9 +2,9 @@
  * Title pages and the movie grid (2026-12-12):
  * - the background fills the whole window on movies, series, franchises and animes, and stays put
  *   while the page scrolls;
- * - a movie's vaquinha panel (2026-12-18, movies are crowdfunded; the wide single-payment
- *   checkout is gone);
- * - the white "Novo" tag on a movie published less than a week ago.
+ * - a movie's vaquinha panel (2026-12-18, movies are crowdfunded), in the wide place on the right
+ *   the single payment had (2026-12-21);
+ * - the white "Novo" tag on a movie published less than a month ago, in both home formats.
  */
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
@@ -85,12 +85,49 @@ test('vaquinha panel (2026-12-18): progress, quick amounts and the Pix form, bes
   await panel.screenshot({ path: `${SHOTS}/vaquinha-${info.project.name}.png` });
 });
 
-test('"Novo": a white tag on movies published less than a week ago, none after', async ({
+test('the open payment panel fills the right side: 28 px from the edge, short and wide', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'the sizes are set here');
+  const series = await titleOf('SERIES', '/series');
+  for (const url of [MOVIE, series!]) {
+    for (const [width, height] of [
+      [2576, 935],
+      [1920, 945],
+      [1280, 800],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(url, { waitUntil: 'networkidle' });
+      const at = `${url} at ${width}`;
+      const p = await rect(page, '#contribuir');
+      const poster = await rect(page, '.wf-detail__poster');
+      const syn = await rect(page, '.wf-detail__synopsis');
+      const pay = await rect(page, '#contribuir button[type="submit"]');
+      expect(Math.abs(p.x + p.width - (width - 28)), at).toBeLessThanOrEqual(1);
+      expect(p.width / width, at).toBeGreaterThan(0.41);
+      expect(Math.abs(p.y - poster.y), at).toBeLessThanOrEqual(1);
+      expect(p.x, at).toBeGreaterThan(syn.x + syn.width);
+      // on the wide screens "Gerar Pix" shows without scrolling
+      if (width >= 1920) expect(pay.y + pay.height, at).toBeLessThan(height);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), at).toBe(width);
+    }
+    // between a phone and a computer: a full row of its own under the synopsis
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto(url, { waitUntil: 'networkidle' });
+    const p = await rect(page, '#contribuir');
+    const syn = await rect(page, '.wf-detail__synopsis');
+    const poster = await rect(page, '.wf-detail__poster');
+    expect(p.y).toBeGreaterThan(syn.y + syn.height);
+    expect(Math.abs(p.x - poster.x)).toBeLessThanOrEqual(1);
+  }
+});
+
+test('"Novo": a white tag on movies published less than a month ago, none after', async ({
   page,
 }, info) => {
   const old = await withDb(async (c) => {
-    const { rows } = await c.query<{ id: string; slug: string; publishedAt: Date }>(
-      `SELECT id, slug, "publishedAt" FROM "CatalogItem"
+    const { rows } = await c.query<{ id: string; slug: string; title: string; publishedAt: Date }>(
+      `SELECT id, slug, title, "publishedAt" FROM "CatalogItem"
         WHERE kind = 'MOVIE' AND status = 'ACTIVE' AND slug <> 'a-noite-do-esquilo'
           AND ("reservedUntil" IS NULL OR "reservedUntil" < now())
         ORDER BY slot LIMIT 1`,
@@ -105,16 +142,22 @@ test('"Novo": a white tag on movies published less than a week ago, none after',
   });
   await withDb(async (c) => {
     await c.query(
-      `UPDATE "CatalogItem" SET "publishedAt" = now() - interval '10 days' WHERE id = $1`,
+      `UPDATE "CatalogItem" SET "publishedAt" = now() - interval '31 days' WHERE id = $1`,
       [old.id],
     );
     await c.query(
-      `UPDATE "CatalogItem" SET "publishedAt" = now() - interval '2 days'
+      `UPDATE "CatalogItem" SET "publishedAt" = now() - interval '20 days'
         WHERE slug = 'a-noite-do-esquilo'`,
     );
   });
   try {
     await page.goto('/');
+    // the carousel's cards wear it too (2026-12-21)
+    const rail = (title: string) =>
+      page.locator('.wf-rail--strip button.wf-card').filter({ hasText: title });
+    await expect(rail('A Noite do Esquilo').locator('.wf-novo').first()).toHaveText('Novo');
+    await expect(rail(old.title)).toHaveCount(1);
+    await expect(rail(old.title).locator('.wf-novo')).toHaveCount(0);
     await openGrid(page);
     const card = (slug: string) => page.locator(`.wf-movie-grid a[href="/filmes/${slug}"]`);
     const tag = card('a-noite-do-esquilo').locator('.wf-novo');

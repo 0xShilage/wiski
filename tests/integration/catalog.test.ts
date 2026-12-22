@@ -312,7 +312,7 @@ describe('publish and limits', () => {
     expect(JSON.stringify(await detail.json())).not.toMatch(/createdById|reservedOrderId|version/);
   });
 
-  it('a movie is "Novo" for a week after it goes live (2026-12-12)', async () => {
+  it('a movie is "Novo" for 30 days after it goes live (2026-12-21; a week before)', async () => {
     const m = await makeItem({ kind: 'MOVIE', status: 'ACTIVE', slot: 1 });
     const at = new Date('2026-12-01T15:00:00Z');
     await db().catalogItem.update({ where: { id: m.id }, data: { publishedAt: at } });
@@ -321,8 +321,8 @@ describe('publish and limits', () => {
       (await listPublic('MOVIE', new Date(at.getTime() + offset))).find((i) => i.id === m.id)
         ?.isNew;
     expect(await isNew(0)).toBe(true);
-    expect(await isNew(7 * day - 60_000)).toBe(true);
-    expect(await isNew(7 * day)).toBe(false);
+    expect(await isNew(8 * day)).toBe(true);
+    expect(await isNew(30 * day - 60_000)).toBe(true);
     expect(await isNew(30 * day)).toBe(false);
   });
 

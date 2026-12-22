@@ -1148,3 +1148,7 @@ The user asked for a button that switches the home page between its two formats 
 ## 80. Oscar: "Categorias" right under the hero (2026-12-21)
 
 The category board used the normal page wrapper (`.wf-page`), whose top padding clears the site's header. In the middle of the page that was about 115 px of empty black. The board no longer has it: "Categorias" starts 44 px below the hero (24 px on phones).
+
+## 81. Filter buttons (2026-12-21)
+
+"Gênero", "Duração" and the sort menu (Filmes in "Grade", Séries, Franquias and Animes share `CatalogFilterBar`) used the browser's own arrow, which ignores the padding and stuck to the right edge, and each was as wide as its longest option. They now have the same width (184 px; 140 px on tablets, so they stay on one line), our own arrow 16 px from the edge, and a lighter border under the mouse. On phones the last menu fills its row: the empty results count no longer takes a gap.

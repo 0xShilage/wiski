@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useId, useState } from 'react';
-import { IconSearch } from '@/components/ui/icons';
+import { IconChevronDown, IconSearch } from '@/components/ui/icons';
 import {
   type CatalogFilter,
   type CatalogSort,
@@ -83,6 +83,7 @@ export function CatalogFilterBar({
             </option>
           ))}
         </select>
+        <IconChevronDown className="wf-filters__chevron" />
       </label>
       {showDuration ? (
         <label className="wf-filters__field" htmlFor={`${id}-d`}>
@@ -99,6 +100,7 @@ export function CatalogFilterBar({
               </option>
             ))}
           </select>
+          <IconChevronDown className="wf-filters__chevron" />
         </label>
       ) : null}
       <label className="wf-filters__field" htmlFor={`${id}-o`}>
@@ -115,6 +117,7 @@ export function CatalogFilterBar({
             </option>
           ))}
         </select>
+        <IconChevronDown className="wf-filters__chevron" />
       </label>
       <p className="wf-filters__count" aria-live="polite">
         {isFiltering(filter) ? `${shown} de ${total} ${total === 1 ? noun[0] : noun[1]}` : ''}

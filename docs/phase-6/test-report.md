@@ -672,3 +672,7 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 ## Addendum — Oscar "Categorias" (2026-12-21)
 
 - `tests/e2e/oscars.spec.ts`: the title starts 44 px below the hero on a computer and 24 px on a phone.
+
+## Addendum — filter buttons (2026-12-21)
+
+- `tests/e2e/community-catalog.spec.ts`: the three menus are 44 px tall and equally wide, with the arrow 16 px from the right edge; at 820 px they stay on the search's line.

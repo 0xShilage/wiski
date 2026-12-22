@@ -11,7 +11,7 @@ test.describe.configure({ mode: 'serial' });
 
 test('home grid: search, duration and sort narrow the list and stay in the address', async ({
   page,
-}) => {
+}, info) => {
   await page.goto('/');
   await openGrid(page);
   const grid = page.getByRole('region', { name: 'Filmes disponíveis' });
@@ -20,6 +20,35 @@ test('home grid: search, duration and sort narrow the list and stay in the addre
   const total = await cards.count();
   expect(total).toBeGreaterThan(3);
   const first = (await cards.first().getByRole('heading').textContent())!.trim();
+
+  // the three menus (2026-12-21): the same width and height, the arrow clear of the right edge
+  const menus = await grid.locator('.wf-filters__field').evaluateAll((els) =>
+    els.map((el) => {
+      const menu = el.querySelector('select')!.getBoundingClientRect();
+      const arrow = el.querySelector('svg')!.getBoundingClientRect();
+      return { w: menu.width, h: menu.height, gap: menu.right - arrow.right };
+    }),
+  );
+  expect(menus).toHaveLength(3);
+  for (const m of menus) {
+    expect(m.h).toBe(44);
+    expect(m.gap).toBeCloseTo(16, 0);
+  }
+  expect(menus[1]!.w).toBeCloseTo(menus[0]!.w, 0);
+  if (info.project.name === 'desktop-1280') expect(menus[2]!.w).toBeCloseTo(menus[0]!.w, 0);
+  await grid.locator('.wf-filters').screenshot({
+    path: `test-results/filtros-${info.project.name}.png`,
+  });
+  if (info.project.name === 'desktop-1280') {
+    // a tablet: still one line
+    const size = page.viewportSize()!;
+    await page.setViewportSize({ width: 820, height: 900 });
+    const tops = await grid
+      .locator('.wf-filters__search, .wf-filters__field')
+      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
+    await page.setViewportSize(size);
+  }
 
   const search = grid.getByRole('searchbox');
   await search.fill(first.slice(0, 12));

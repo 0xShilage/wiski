@@ -27,6 +27,11 @@ export const IconChevronRight = ({ className }: P) => (
     <path d="M9 5l7 7-7 7" />
   </svg>
 );
+export const IconChevronDown = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M6 9.5l6 6 6-6" />
+  </svg>
+);
 export const IconClose = ({ className }: P) => (
   <svg {...base} className={className}>
     <path d="M6 6l12 12M18 6L6 18" />

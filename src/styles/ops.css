@@ -2466,22 +2466,55 @@ html:has(.wf-overlay) .skip-link {
     min-width: 0;
     padding: 0 16px 0 40px;
   }
+  /* our own arrow (2026-12-21): the browser's ignored the padding and stuck to the right edge */
   .wf-filters__select {
-    padding: 0 14px;
-    max-width: 100%;
+    width: 100%;
+    padding: 0 42px 0 18px;
+    -webkit-appearance: none;
+    appearance: none;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: border-color var(--dur-hover) var(--ease-out);
+  }
+  .wf-filters__chevron {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    width: 16px;
+    height: 16px;
+    margin-top: -8px;
+    color: var(--color-lavender);
+    pointer-events: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wf-filters__select:hover {
+      border-color: rgb(169 157 224 / 0.7);
+    }
   }
   .wf-filters__input:focus-visible,
   .wf-filters__select:focus-visible {
     outline: 2px solid var(--color-lavender);
     outline-offset: 2px;
   }
+  /* the same width for every menu, whatever its longest option */
   .wf-filters__field {
+    position: relative;
+    flex: 0 0 184px;
     min-width: 0;
+  }
+  @media (min-width: 761px) and (max-width: 1000px) {
+    .wf-filters__field {
+      flex-basis: 140px; /* the three beside the search on a tablet */
+    }
   }
   .wf-filters__count {
     margin: 0;
     font-size: 13px;
     color: var(--fg-70);
+  }
+  /* no filter on: no gap for a count that isn't there (it made the last menu shorter on phones) */
+  .wf-filters__count:empty {
+    position: absolute;
   }
   .wf-filters__empty {
     margin: 8px 0 24px;
@@ -2494,9 +2527,6 @@ html:has(.wf-overlay) .skip-link {
     }
     .wf-filters__field {
       flex: 1 1 calc(50% - 6px);
-    }
-    .wf-filters__select {
-      width: 100%;
     }
   }
   .wf-campaign-grid {

@@ -1,4 +1,7 @@
-/** Words for the home page's next live (2026-12-22): "Hoje, 20h" and "em 3 h 12 min". Pure. */
+/**
+ * Words for the next live on the home page and for Programação (2026-12-22): "Hoje, 20h" and
+ * "em 3 h 12 min". Pure.
+ */
 const TZ = 'America/Sao_Paulo';
 const day = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, dateStyle: 'short' });
 const clock = new Intl.DateTimeFormat('pt-BR', {
@@ -21,14 +24,24 @@ export function hourLabel(at: Date): string {
   return m === '00' ? `${Number(h)}h` : `${Number(h)}h${m}`;
 }
 
-/** "Hoje, 20h", "Amanhã, 18h30", else "Sexta, 25/12, 20h" (São Paulo days). */
-export function liveHeading(at: Date, now: Date): string {
+const capital = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
+
+/** "Sexta, 25/12" */
+export function dateLabel(at: Date): string {
+  return `${capital(weekday.format(at).replace(/-feira$/, ''))}, ${dayMonth.format(at)}`;
+}
+
+/** "Hoje", "Amanhã", else "Sexta, 25/12" (São Paulo days). */
+export function dayLabel(at: Date, now: Date): string {
   const d = day.format(at);
-  const hour = hourLabel(at);
-  if (d === day.format(now)) return `Hoje, ${hour}`;
-  if (d === day.format(new Date(now.getTime() + DAY))) return `Amanhã, ${hour}`;
-  const name = weekday.format(at).replace(/-feira$/, '');
-  return `${name[0]!.toUpperCase()}${name.slice(1)}, ${dayMonth.format(at)}, ${hour}`;
+  if (d === day.format(now)) return 'Hoje';
+  if (d === day.format(new Date(now.getTime() + DAY))) return 'Amanhã';
+  return dateLabel(at);
+}
+
+/** "Hoje, 20h", "Amanhã, 18h30", else "Sexta, 25/12, 20h". */
+export function liveHeading(at: Date, now: Date): string {
+  return `${dayLabel(at, now)}, ${hourLabel(at)}`;
 }
 
 /** The sentence under it. From a day away it counts days, so it doesn't tick needlessly. */

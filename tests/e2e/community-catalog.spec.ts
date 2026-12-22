@@ -92,9 +92,9 @@ test('a paid movie shows its place in the queue', async ({ page }) => {
   await expect(card).toBeVisible();
   await expect(card.getByRole('heading')).toHaveText(/Na fila|Agendado|Na live de agora/);
   await expect(card.locator('.wf-queue-card__pos strong')).toHaveText(/^\d+º$/);
-  await expect(card.getByRole('link', { name: 'Ver o cronograma' })).toHaveAttribute(
+  await expect(card.getByRole('link', { name: 'Ver a programação' })).toHaveAttribute(
     'href',
-    '/cronograma',
+    '/programacao',
   );
 });
 

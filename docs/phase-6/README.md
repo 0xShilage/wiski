@@ -1196,3 +1196,14 @@ The payment's second step (§84):
 - "Continuar" and "Gerar Pix" are 384 px wide, centred (full width on phones).
 - One column at every size, like the user's reference: the room, then the form.
 - The note under the button is the user's wording, linking /reembolso: "Se a sala não encher no prazo, ele é prorrogado. Confira a seção de reembolsos para mais informações." The no-refund rule is in the terms the person accepts and on that page.
+
+## 86. "Programação": Cronograma and Fila in one page (2026-12-22)
+
+The last piece of the redesign sketches. The user chose one page under one tab, titles in the Fila only when no live has them, and which parts of Cronograma stay.
+
+- **`/programacao`**, in order: the next live large (the home page's block, `full`: every title, with the rough time of each from the runtimes before it), "Painel de sessões" (now as wide as the page), "Próximas lives" as rows with "Próximas temporadas" beside them, "Na fila, esperando uma data" with big numbers, and "Acabou de passar" (lives that ended in the last two days).
+- **The Fila part** (`src/lib/live/waiting.ts`) leaves out what a live listed on the page still has to show. It compares with the lives shown, not with the date in the database: a title booked on an old live nobody started stays in the Fila instead of vanishing. A series with episodes watched and nothing booked is in the Fila too ("Já vimos até T1 · E6").
+- **Old addresses:** `/cronograma` and `/fila` redirect here (308; `/fila` to its part), so chat messages, the pop-up and shared links keep working. The bot's texts now say `/programacao`; a text saved in the dashboard with the old address goes through the redirect.
+- **Menu:** Catálogo · Programação · Oscar · Perfil · Mais. On phones: Catálogo · Programação · Assistidos · Perfil · Mais (Assistidos came out of "Mais", the user's choice).
+- **"Dias sem live"** left the public page (the user's choice). They still exist in Admin › Agenda, where they warn about a live planned on those days, and the card says only the team sees them.
+- Gone with the old pages: the "Em breve" block with its flipping countdown (the digits stay on the Oscar page) and `SoonTeaser`.

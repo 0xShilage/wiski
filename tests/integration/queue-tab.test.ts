@@ -1,6 +1,6 @@
 /**
  * "Fila" (2026-11-09): a paid title (sponsored movie, series/franchise with the goal reached)
- * leaves its tab and frees its slot; it is listed on /fila with its sponsor and its date. Coming
+ * leaves its tab and frees its slot; it is listed in the Fila with its sponsor and its date. Coming
  * back to ACTIVE (a refund, "Desfazer registro", "Desmarcar assistido") takes the lowest free
  * slot — or, with the board full, comes back as a draft. Publishing a draft still has to fit.
  */
@@ -26,7 +26,7 @@ async function fillMovies(n: number) {
 }
 
 describe('a paid title frees its slot', () => {
-  it('a sponsored movie leaves Filmes, shows on /fila, and its slot takes a new movie', async () => {
+  it('a sponsored movie leaves Filmes, shows in the Fila, and its slot takes a new movie', async () => {
     await fillMovies(LIVE_LIMIT.MOVIE);
     const sold = await db().catalogItem.findFirstOrThrow({ where: { slot: 7, kind: 'MOVIE' } });
     await db().catalogItem.update({ where: { id: sold.id }, data: { status: 'SPONSORED' } });
@@ -99,7 +99,7 @@ describe('back to ACTIVE', () => {
   });
 });
 
-describe('/fila', () => {
+describe('the Fila', () => {
   it('what is on screen, then by date, then the queue order; sponsor names as public', async () => {
     const fan = await as('USER');
     const late = await paidMovie({ title: 'Paga depois', paidAt: new Date(Date.now() - 1_000) });

@@ -1,22 +1,19 @@
 import Link from 'next/link';
 import { MediaPicture } from '@/components/media/MediaPicture';
 import { KIND_ONE, KIND_PATH } from '@/lib/catalog/kinds';
-import { liveHeading } from '@/lib/live/next-live';
+import { hourLabel, liveHeading } from '@/lib/live/next-live';
 import { TWITCH_URL } from '@/lib/twitch';
-import type { NextLive } from '@/server/live/public';
+import type { NextLive, PublicTitle } from '@/server/live/public';
 import { StartsIn } from './StartsIn';
 
 /** how many titles show before "e mais N" */
 const SHOWN = 4;
 
-type Title = NextLive['titles'][number];
-
-/** "Filme · @lia · furou a fila", "T1 · E1", an event's note */
-function about(t: Title): string {
-  const kind = t.kind === 'EVENT' ? null : KIND_ONE[t.kind];
+/** "Filme · @lia · furou a fila", "Série · T1 · E1", "Na live" and an event's note */
+export function aboutTitle(t: PublicTitle): string {
   return [
-    t.done ? 'Já passou' : t.playing ? 'Na tela agora' : null,
-    t.part ?? kind,
+    t.kind === 'EVENT' ? 'Na live' : KIND_ONE[t.kind],
+    t.part,
     t.kind === 'MOVIE' ? (t.sponsor ?? 'Anônimo') : t.note,
     t.jumped ? 'furou a fila' : null,
   ]
@@ -24,13 +21,26 @@ function about(t: Title): string {
     .join(' · ');
 }
 
-/** The next live (2026-12-22): when it starts and what is on it, right below the carousel. */
-export function NextLiveBlock({ live, now }: { live: NextLive; now: Date }) {
+/**
+ * The next live (2026-12-22): when it starts and what is on it. Right below the carousel on the
+ * home page; `full` at the top of Programação, with every title and the rough time of each.
+ */
+export function NextLiveBlock({
+  live,
+  now,
+  full = false,
+}: {
+  live: NextLive;
+  now: Date;
+  full?: boolean;
+}) {
+  const start = new Date(live.startsAt);
+  const shown = full ? live.titles.length : SHOWN;
   // what still has to be watched comes first; on a long list the finished ones give way
   const titles = [...live.titles.filter((t) => !t.done), ...live.titles.filter((t) => t.done)];
-  const more = titles.length - SHOWN;
+  const more = titles.length - shown;
   return (
-    <section className="wf-next" aria-labelledby="proxima-live">
+    <section className={full ? 'wf-next is-full' : 'wf-next'} aria-labelledby="proxima-live">
       <div className="wf-next__card">
         {live.backdrop ? (
           <div className="wf-next__art" aria-hidden="true">
@@ -38,9 +48,7 @@ export function NextLiveBlock({ live, now }: { live: NextLive; now: Date }) {
           </div>
         ) : null}
         <div className="wf-next__when">
-          <h2 id="proxima-live">
-            {live.live ? 'Estamos ao vivo' : liveHeading(new Date(live.startsAt), now)}
-          </h2>
+          <h2 id="proxima-live">{live.live ? 'Estamos ao vivo' : liveHeading(start, now)}</h2>
           {live.live ? (
             live.now ? (
               <p className="wf-next__in">Na tela: {live.now}</p>
@@ -53,20 +61,29 @@ export function NextLiveBlock({ live, now }: { live: NextLive; now: Date }) {
             <a href={TWITCH_URL} target="_blank" rel="noopener noreferrer">
               Abrir na Twitch
             </a>
-            <Link href="/cronograma">Ver o cronograma</Link>
+            {full ? null : <Link href="/programacao">Ver a programação</Link>}
           </p>
         </div>
         {titles.length ? (
           <ul className="wf-next__titles" aria-label="O que vai passar">
-            {titles.slice(0, SHOWN).map((t, n) => {
+            {titles.slice(0, shown).map((t, n) => {
               const body = (
                 <>
                   <span className="wf-next__poster" aria-hidden="true">
-                    <MediaPicture picture={t.poster} alt="" sizes="92px" />
+                    <MediaPicture picture={t.poster} alt="" sizes={full ? '118px' : '92px'} />
                   </span>
                   <span className="wf-next__text">
+                    {full && t.at ? (
+                      <time dateTime={t.at}>
+                        {t.at === live.startsAt ? '' : 'Por volta das '}
+                        {hourLabel(new Date(t.at))}
+                      </time>
+                    ) : null}
                     <b>{t.title}</b>
-                    <span>{about(t)}</span>
+                    <span>
+                      {t.done ? 'Já passou · ' : t.playing ? 'Na tela agora · ' : ''}
+                      {aboutTitle(t)}
+                    </span>
                   </span>
                 </>
               );

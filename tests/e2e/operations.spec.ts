@@ -32,9 +32,9 @@ test('home shows the next live with the booked movie', async ({ page }) => {
   );
   await expect(next.getByRole('list').getByRole('link').first()).toBeVisible();
   await expect(next.getByRole('link', { name: 'Abrir na Twitch' })).toBeVisible();
-  await expect(next.getByRole('link', { name: 'Ver o cronograma' })).toHaveAttribute(
+  await expect(next.getByRole('link', { name: 'Ver a programação' })).toHaveAttribute(
     'href',
-    '/cronograma',
+    '/programacao',
   );
 });
 
@@ -266,8 +266,10 @@ test('agenda: a custom event goes on a live, shows on the Cronograma and comes o
   await expect(row).toContainText('No começo');
 
   const pub = await (await browser.newContext()).newPage();
-  await pub.goto('/cronograma');
-  const item = pub.locator('.wf-cron__titles li', { hasText: 'Jogando com os Viewers' }).first();
+  await pub.goto('/programacao');
+  const item = pub
+    .locator('.wf-next__titles li, .wf-lives__titles li', { hasText: 'Jogando com os Viewers' })
+    .first();
   await expect(item).toBeVisible();
   await expect(item).toContainText('Na live');
   // an event has no title page to link to

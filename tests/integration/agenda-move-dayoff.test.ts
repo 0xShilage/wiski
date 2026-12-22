@@ -199,7 +199,7 @@ describe('Mover para outra live', () => {
 });
 
 describe('Dias sem live', () => {
-  it('a moderator marks a trip and a day off; both show on the Cronograma with the note', async () => {
+  it('a moderator marks a trip and a day off; both show in the Agenda, not in public', async () => {
     const mod = await as('MODERATOR');
     const trip = await hit(offRoute, 'POST', '', {
       who: mod,
@@ -220,16 +220,10 @@ describe('Dias sem live', () => {
     expect(folga.json).toMatchObject({ startsOn: day(1), endsOn: day(1), note: null });
     const planned = await makeSession({ inHours: 24 * 9, capacity: 300 });
 
+    // the public page stopped listing them on 2026-12-22; a live still shows
     const days = await cronograma();
-    const offs = days.flatMap((d) => d.offs.map((o) => [d.date, o.reason]));
-    expect(offs).toEqual([
-      [day(1), 'FOLGA'],
-      [day(3), 'VIAGEM'],
-    ]);
-    // days stay in order, sessions included
-    const dates = days.map((d) => d.date);
-    expect([...dates].sort()).toEqual(dates);
     expect(days.some((d) => d.sessions.some((s) => s.id === planned.id))).toBe(true);
+    expect(days.every((d) => d.sessions.length > 0)).toBe(true);
 
     const admin = await hit(liveRoute, 'GET', '/api/v1/admin/live', { who: mod });
     expect((admin.json.daysOff as { reason: string }[]).map((o) => o.reason)).toEqual([
@@ -252,7 +246,7 @@ describe('Dias sem live', () => {
     ).not.toBeNull();
   });
 
-  it('a stretch that started yesterday shows today; past and overlapping ones are refused', async () => {
+  it('a stretch that started yesterday still shows; past and overlapping ones are refused', async () => {
     const mod = await as('MODERATOR');
     const started = await db().liveDayOff.create({
       data: {
@@ -262,8 +256,8 @@ describe('Dias sem live', () => {
         createdById: mod.user.id,
       },
     });
-    const days = await cronograma();
-    expect(days.find((d) => d.offs.some((o) => o.id === started.id))?.date).toBe(day(0));
+    const agenda = await hit(liveRoute, 'GET', '/api/v1/admin/live', { who: mod });
+    expect((agenda.json.daysOff as { id: string }[]).map((o) => o.id)).toEqual([started.id]);
 
     const overlap = await hit(offRoute, 'POST', '', {
       who: mod,

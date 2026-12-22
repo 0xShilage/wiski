@@ -27,6 +27,9 @@ const nextConfig: NextConfig = {
       { source: '/admin', destination: '/admin/hoje', statusCode: 307 },
       // 2026-11-01: Termos de uso and Privacidade are one text now (src/content/legal/privacy.ts)
       { source: '/termos', destination: '/privacidade', statusCode: 308 },
+      // 2026-12-22: Cronograma and Fila are one page (chat messages and shared links keep working)
+      { source: '/cronograma', destination: '/programacao', statusCode: 308 },
+      { source: '/fila', destination: '/programacao#fila', statusCode: 308 },
     ];
   },
   images: {

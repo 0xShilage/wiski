@@ -76,12 +76,13 @@ test('keyboard: ← → move while focus is in the carousel; focus follows the a
   await expect(active).toBeFocused();
 });
 
-test('a sponsored movie is on /fila, not in the carousel; a reserved one shows why', async ({
+test('a sponsored movie is in the Fila, not in the carousel; a reserved one shows why', async ({
   page,
 }) => {
-  // 2026-11-09 ("Fila"): the seed's sponsored movie (@luana_v) left the board for /fila
-  await page.goto('/fila');
-  await expect(page.locator('.wf-fila')).toContainText('Patrocínio: @luana_v');
+  // 2026-11-09 ("Fila"): the seed's sponsored movie (@luana_v) left the board for the Fila
+  // it is booked on the next live, so Programação lists it there, not in the Fila part too
+  await page.goto('/programacao');
+  await expect(page.locator('.wf-next')).toContainText('@luana_v');
   await page.goto('/', { waitUntil: 'networkidle' });
   // the seed's reserved movie (pending Pix); its place on the board depends on what earlier specs
   // sponsored, so step until it is on screen

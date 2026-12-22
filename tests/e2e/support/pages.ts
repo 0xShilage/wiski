@@ -22,9 +22,8 @@ export const PAGES: PageCase[] = [
   { name: 'serie-detalhe', path: '/series/cronicas-do-bosque' },
   { name: 'franquia-detalhe', path: '/franquias/saga-rabinho-4-filmes' },
   { name: 'avaliacoes', path: '/avaliacoes' },
-  { name: 'cronograma', path: '/cronograma' },
+  { name: 'programacao', path: '/programacao' },
   // 2026-11-09: Fila, Animes, Jogos
-  { name: 'fila', path: '/fila' },
   { name: 'animes', path: '/animes' },
   { name: 'jogos', path: '/jogos' },
   { name: 'apoiadores', path: '/apoiadores' },

@@ -111,8 +111,9 @@ for (const [w, h] of [
 
 // Phase 6: the header tabs from 761 px (below that the phone tab bar takes over). 2026-11-09:
 // seven tabs + "Mais ▾" (Jogos, Assistidos, Avaliações, Sugestões, Roleta, Links). 2026-12-12: plus
-// "Oscar" until the ceremony. 2026-12-22: Catálogo took the place of four of them
-const barTabs = oscarsInBar() ? 6 : 5;
+// "Oscar" until the ceremony. 2026-12-22: Catálogo took the place of four of them,
+// and Programação of Cronograma and Fila
+const barTabs = oscarsInBar() ? 5 : 4;
 for (const w of [761, 800, 900, 1024, 1080, 1100, 1180, 1280]) {
   test(`header: logo, tabs and "Mais" on one line at ${w} px`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 800 });

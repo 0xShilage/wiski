@@ -18,8 +18,8 @@ export default function NotFound() {
               <Link href="/" className="wf-btn wf-btn--neon">
                 Ver os filmes
               </Link>
-              <Link href="/fila" className="wf-btn wf-btn--ghost">
-                Ver a Fila
+              <Link href="/programacao" className="wf-btn wf-btn--ghost">
+                Ver a programação
               </Link>
             </>
           }

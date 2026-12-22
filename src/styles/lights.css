@@ -259,19 +259,8 @@
   }
 }
 
-/* ── Split-flap board (Cronograma › Painel de sessões) ── */
+/* ── Split-flap board (Programação › Painel de sessões) ── */
 @layer components {
-  .wf-flap-wrap {
-    margin: 32px 0 8px;
-  }
-  .wf-flap-wrap__title {
-    margin: 0 0 12px;
-    font-family: var(--font-display);
-    font-size: clamp(22px, 1.2vw + 16px, 30px);
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
-    color: #f7f2fb;
-  }
   .wf-flap {
     --gap: 2px;
     --colgap: 12px;
@@ -291,7 +280,7 @@
   .wf-flap__head,
   .wf-flap__row {
     --tile: min(
-      24px,
+      var(--tile-max, 24px),
       calc((100cqi - 3 * var(--colgap) - var(--cells) * var(--gap)) / var(--cells))
     );
     display: grid;
@@ -299,6 +288,7 @@
       calc(6 * (var(--tile) + var(--gap))) calc(5 * (var(--tile) + var(--gap)))
       calc(18 * (var(--tile) + var(--gap))) calc(8 * (var(--tile) + var(--gap)));
     column-gap: var(--colgap);
+    justify-content: space-between;
   }
   .wf-flap__head {
     margin-bottom: 8px;

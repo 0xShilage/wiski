@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { almostThere, litSeats, missing } from '@/lib/catalog/almost';
 import type { PublicItem } from '@/lib/catalog/types';
-import { hourLabel, liveHeading, startsIn } from '@/lib/live/next-live';
+import { dateLabel, dayLabel, hourLabel, liveHeading, startsIn } from '@/lib/live/next-live';
+import { stillWaiting } from '@/lib/live/waiting';
 
 const item = (
   title: string,
@@ -59,6 +60,8 @@ describe('the next live', () => {
     expect(liveHeading(new Date('2026-12-23T00:30:00-03:00'), now)).toBe('Amanhã, 0h30');
     expect(liveHeading(new Date('2026-12-25T18:30:00-03:00'), now)).toBe('Sexta, 25/12, 18h30');
     expect(liveHeading(new Date('2026-12-26T09:00:00-03:00'), now)).toBe('Sábado, 26/12, 9h');
+    expect(dayLabel(new Date('2026-12-22T20:00:00-03:00'), now)).toBe('Hoje');
+    expect(dateLabel(new Date('2026-12-21T20:00:00-03:00'))).toBe('Segunda, 21/12');
     expect(hourLabel(new Date('2026-12-22T09:05:00-03:00'))).toBe('9h05');
   });
   it('says how long is left', () => {
@@ -69,5 +72,35 @@ describe('the next live', () => {
     expect(startsIn(at(24 * 60), now)).toBe('A live começa em 1 dia.');
     expect(startsIn(at(3 * 24 * 60 + 5), now)).toBe('A live começa em 3 dias.');
     expect(startsIn(at(-20), now)).toBe('A live começa a qualquer momento.');
+  });
+});
+
+describe('Programação: the Fila part', () => {
+  const q = (slug: string, kind = 'MOVIE') => ({ slug, kind });
+  const t = (slug: string | null, kind = 'MOVIE', done = false) => ({ slug, kind, done });
+  it('leaves out only what a live on the page still has to show', () => {
+    const days = [
+      { sessions: [{ past: true, titles: [t('ja-vista', 'SERIES', true)] }] },
+      {
+        sessions: [
+          { past: false, titles: [t('marcado'), t(null, 'EVENT'), t('mesma', 'SERIES')] },
+          { past: false, titles: [t('parte-vista', 'SERIES', true)] },
+        ],
+      },
+    ];
+    const queue = [
+      q('marcado'),
+      q('livre'),
+      q('mesma'), // a movie with a series' slug is another title
+      q('ja-vista', 'SERIES'), // some episodes watched, the rest still without a date
+      q('parte-vista', 'SERIES'),
+    ];
+    expect(stillWaiting(queue, days).map((i) => i.slug)).toEqual([
+      'livre',
+      'mesma',
+      'ja-vista',
+      'parte-vista',
+    ]);
+    expect(stillWaiting(queue, [])).toHaveLength(5);
   });
 });

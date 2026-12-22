@@ -80,8 +80,7 @@ for (const [w, h, margin] of [
     // 2026-11-09: the less used tabs moved to "Mais ▾"
     expect(m.nav).toEqual([
       'Catálogo', // 2026-12-22: Filmes, Séries, Franquias and Animes
-      'Fila',
-      'Cronograma',
+      'Programação',
       ...(oscarsInBar() ? ['Oscar'] : []), // 2026-12-12, until the ceremony
       'Perfil',
     ]);

@@ -80,9 +80,7 @@ test('an event is dragged to another live and moved back with "Mover para…"', 
   await ctx.close();
 });
 
-test('a trip is marked in the dashboard and shows on the Cronograma with its note', async ({
-  browser,
-}, info) => {
+test('a trip is marked in the dashboard, for the team', async ({ browser }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'the agenda is a desktop tool');
   await withDb((c) => c.query(`DELETE FROM "LiveDayOff"`));
   const mod = await seedUser({ role: 'MODERATOR', passkeyVerified: true });
@@ -97,7 +95,7 @@ test('a trip is marked in the dashboard and shows on the Cronograma with its not
   await form.getByLabel('Dia', { exact: true }).fill(spDay(20));
   await form.getByLabel(/^Até/).fill(spDay(23));
   await form.getByLabel('Motivo').selectOption('VIAGEM');
-  await form.getByLabel(/Recado público/).fill('Show em São Paulo, volto com maratona!');
+  await form.getByLabel(/^Recado/).fill('Show em São Paulo, volto com maratona!');
   await form.getByRole('button', { name: 'Marcar sem live' }).click();
   await expect(admin.getByText('Dia sem live marcado: feito.')).toBeVisible();
   await expect(card.getByRole('listitem')).toHaveCount(1);
@@ -110,37 +108,10 @@ test('a trip is marked in the dashboard and shows on the Cronograma with its not
   await form.getByRole('button', { name: 'Marcar sem live' }).click();
   await expect(admin.getByText('Já existe um dia sem live marcado nessas datas.')).toBeVisible();
 
-  const pub = await (await browser.newContext()).newPage();
-  await pub.goto('/cronograma');
-  const off = pub.getByRole('article', { name: 'Sem live: Viagem' });
-  await expect(off).toContainText('Sem live · Viagem');
-  await expect(off).toContainText('(4 dias)');
-  await expect(off).toContainText('“Show em São Paulo, volto com maratona!”');
-
   await card.getByRole('button', { name: 'Tirar' }).click();
   await expect(admin.getByText('Dia sem live removido: feito.')).toBeVisible();
   await expect(card).toContainText('Nenhum dia sem live marcado.');
   await ctx.close();
-});
-
-test('the Cronograma shows a day off among the lives', async ({ page }, info) => {
-  const owner = await seedUser({ role: 'MODERATOR' });
-  await withDb(async (c) => {
-    await c.query(`DELETE FROM "LiveDayOff"`);
-    await c.query(
-      `INSERT INTO "LiveDayOff"(id, "startsOn", "endsOn", reason, note, "createdById")
-       VALUES ($1, $2::date, $2::date, 'FOLGA', 'Descansando a voz, até amanhã!', $3)`,
-      [randomUUID(), spDay(1), owner.id],
-    );
-  });
-  await page.goto('/cronograma');
-  const off = page.getByRole('article', { name: 'Sem live: Folga' });
-  await expect(off).toContainText('Neste dia');
-  await expect(off).toContainText('Descansando a voz');
-  await off.locator('xpath=..').screenshot({
-    path: `${SHOTS}/cronograma-folga-${info.project.name}.png`,
-  });
-  await withDb((c) => c.query(`DELETE FROM "LiveDayOff"`));
 });
 
 test('a live nobody started stays in the agenda with a note until it is cancelled (2026-12-15)', async ({

@@ -10,16 +10,14 @@ import { cleanNote } from './schedule';
 
 /**
  * "Dias sem live" (2026-11-13): the dashboard marks one day, or a stretch of up to 31 days, as
- * "Folga", "Viagem" or "Sem live" with a short public note; the Cronograma shows it among the
- * lives so viewers know there's no live and why. Days are São Paulo calendar days (DATE); two
+ * "Folga", "Viagem" or "Sem live" with a short note. Only the team sees it, in the Agenda (the
+ * public page stopped showing it on 2026-12-22, the user's choice). Days are São Paulo calendar days (DATE); two
  * stretches never overlap (exclusion constraint). Lives already planned on those days are left
  * alone: the Agenda points them out, and Iara decides.
  */
 type Ctx = { actor: { id: string; role: Role }; requestId: string | null };
 
 export const DAY_OFF_MAX_DAYS = 31;
-/** Stretches shown ahead on the Cronograma. */
-export const DAY_OFF_PUBLIC_HORIZON_DAYS = 60;
 
 export const DayOffProblems = {
   overlap: () =>
@@ -47,16 +45,11 @@ function view(r: {
   };
 }
 
-/** Today on, soonest first (the Agenda and the Cronograma). */
-export async function daysOff(now = new Date(), horizonDays?: number): Promise<DayOff[]> {
+/** Today on, soonest first (the Agenda). */
+export async function daysOff(now = new Date()): Promise<DayOff[]> {
   const today = todaySaoPaulo(now);
   const rows = await db().liveDayOff.findMany({
-    where: {
-      endsOn: { gte: today },
-      ...(horizonDays
-        ? { startsOn: { lte: new Date(today.getTime() + horizonDays * 86_400_000) } }
-        : {}),
-    },
+    where: { endsOn: { gte: today } },
     orderBy: { startsOn: 'asc' },
     take: 40,
   });

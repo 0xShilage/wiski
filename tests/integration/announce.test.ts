@@ -75,7 +75,7 @@ describe('anúncios automáticos', () => {
     });
     expect(r.res.status).toBe(200);
     await vi.waitFor(() => expect(said).toHaveLength(1));
-    expect(said[0]).toBe(`🔴 A live começou! Hoje tem: Aftersun. Agenda em ${host()}/cronograma`);
+    expect(said[0]).toBe(`🔴 A live começou! Hoje tem: Aftersun. Agenda em ${host()}/programacao`);
     // the same moment again (a retry, a second worker): nothing more
     await announceLiveStart(session.id);
     expect(said).toHaveLength(1);

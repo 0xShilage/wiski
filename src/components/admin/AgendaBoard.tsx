@@ -467,8 +467,8 @@ export function AgendaBoard({
       <section className="wf-ops-card" aria-labelledby={`${id}-off`}>
         <h2 id={`${id}-off`}>Dias sem live</h2>
         <p className="wf-muted text-xs">
-          Folga, viagem ou outro motivo: aparece no Cronograma, com o recado, para quem chega saber
-          que não tem live e por quê. Um dia ou vários seguidos (até 31).
+          Folga, viagem ou outro motivo: fica só aqui na Agenda, para a equipe não marcar live
+          nesses dias. Um dia ou vários seguidos (até 31).
         </p>
         {data.daysOff.length ? (
           <ul className="wf-dayoff-list">
@@ -560,7 +560,7 @@ export function AgendaBoard({
             </select>
           </label>
           <label className="wf-field" htmlFor={`${id}-off-note`}>
-            <span>Recado público (opcional)</span>
+            <span>Recado (opcional)</span>
             <input
               id={`${id}-off-note`}
               className="wf-input"

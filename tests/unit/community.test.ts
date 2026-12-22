@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { hoursMinutes } from '@/components/live/ProgressBlock';
 import { cleanLinkUrl, displayHost, platformOf } from '@/lib/links';
-import { NAV_ITEMS } from '@/components/layout/nav-items';
+import { CATALOG_TABS, NAV_ITEMS } from '@/components/layout/nav-items';
 import { PLATFORM_PATHS } from '@/components/links/platform-icons.generated';
 
 describe('cleanLinkUrl', () => {
@@ -80,12 +80,9 @@ describe('labels', () => {
 });
 
 describe('navigation', () => {
-  it('eighteen tabs; phones: five in the bar + "Mais" with the other thirteen', () => {
+  it('fifteen tabs; phones: four in the bar + "Mais" with the other eleven', () => {
     expect(NAV_ITEMS.map((i) => i.label)).toEqual([
-      'Filmes',
-      'Séries',
-      'Franquias',
-      'Animes',
+      'Catálogo', // 2026-12-22: Filmes, Séries, Franquias and Animes (CATALOG_TABS)
       'Jogos',
       'Fila',
       'Cronograma',
@@ -102,12 +99,16 @@ describe('navigation', () => {
       'Perfil',
     ]);
     expect(NAV_ITEMS.filter((i) => i.mobile === 'bar').map((i) => i.label)).toEqual([
-      'Filmes',
-      'Séries',
-      'Franquias',
+      'Catálogo',
+      'Fila',
       'Cronograma',
       'Perfil',
     ]);
+    expect(CATALOG_TABS.map((t) => t.label)).toEqual(['Filmes', 'Séries', 'Franquias', 'Animes']);
+    const catalog = NAV_ITEMS.find((i) => i.label === 'Catálogo')!;
+    for (const p of ['/', '/series', '/animes', '/filmes/duna', '/franquias/saga'])
+      expect(catalog.match(p), p).toBe(true);
+    for (const p of ['/fila', '/seriesx', '/perfil']) expect(catalog.match(p), p).toBe(false);
   });
 });
 

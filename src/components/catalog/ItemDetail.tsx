@@ -57,8 +57,9 @@ export function ItemDetail({
   const payable =
     item.campaign?.state === 'OPEN' && item.state === 'ACTIVE' && canPay && !!checkout;
   return (
-    // data-pay (2026-12-21): the open payment form gets the wide panel on the right (detail.css)
-    <article className="wf-detail" aria-labelledby="titulo" data-pay={payable ? 'wide' : undefined}>
+    // data-pay: the open payment's small card sits on the right, and on phones right under the
+    // title, on the first screen (detail.css)
+    <article className="wf-detail" aria-labelledby="titulo" data-pay={payable ? 'card' : undefined}>
       {/* Ken Burns (2026-11-11): one of four slow pans, picked by the slug so it stays the same;
           a movie with more backgrounds fades between them (2026-11-14) */}
       {item.kind === 'MOVIE' && item.backdrops.length > 1 ? (
@@ -89,7 +90,7 @@ export function ItemDetail({
             </div>
           </div>
 
-          <div>
+          <div className="wf-detail__head">
             <h1 className="wf-h1" id="titulo">
               {item.title}
             </h1>
@@ -105,6 +106,15 @@ export function ItemDetail({
               genres={item.genres}
               extra={item.kind === 'MOVIE' ? null : campaignSubtitle(item)}
             />
+          </div>
+
+          <div className="wf-detail__body">
+            {payable ? (
+              // phones: under the payment card, which takes its place by the title (detail.css)
+              <div className="wf-detail__palette">
+                <PosterPalette colors={item.palette} />
+              </div>
+            ) : null}
             <p className="wf-detail__synopsis">{item.synopsis}</p>
             <div className="mt-6 flex flex-wrap gap-4">
               <TrailerButton youtubeId={item.trailerYoutubeId} title={item.title} />

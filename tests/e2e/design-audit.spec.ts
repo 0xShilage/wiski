@@ -9,7 +9,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { withDb } from './support/seed';
-import { openGrid, payStep2 } from './support/pages';
+import { openGrid, openPay } from './support/pages';
 
 mkdirSync('test-results/design-audit', { recursive: true });
 
@@ -41,7 +41,7 @@ test('hero: the arrows do not move between slides', async ({ page }) => {
 
 test('vaquinha: "Gerar Pix" says what is missing instead of staying grey', async ({ page }) => {
   await page.goto(MOVIE);
-  await payStep2(page);
+  await openPay(page);
   const pix = page.getByRole('button', { name: /^Gerar Pix de R\$/ });
   await expect(pix).toBeEnabled();
   await pix.click();
@@ -93,7 +93,7 @@ test('touch: 44 px targets on a phone, no hover lift after a tap', async ({ page
 
   await page.goto(MOVIE);
   await atLeast44('#contribuir .wf-pay__amount');
-  await payStep2(page);
+  await openPay(page);
   await atLeast44('#contribuir .wf-pay__link, #contribuir .wf-pay__check');
   await page.goto('/assistidos');
   await atLeast44('.wf-seen__filter a');
@@ -134,10 +134,12 @@ test('checkout: name and message open, with a button to hide them; the payment l
   page,
 }) => {
   await page.goto(MOVIE);
-  await payStep2(page);
+  await openPay(page);
   const panel = page.locator('#contribuir');
-  await expect(panel.locator('.wf-co__trust')).toHaveText('Pagamento via Pix pelo Mercado Pago');
-  await expect(panel.locator('.wf-co__trust svg')).toHaveCount(1);
+  await expect(panel.locator('.wf-pay__note')).toContainText(
+    'Pagamento via Pix pelo Mercado Pago.',
+  );
+  await expect(panel.locator('.wf-pay__note svg')).toHaveCount(1);
   // open from the start; hidden, how the person will show up is still said (2026-12-22)
   const message = panel.locator('textarea[name="message"]');
   await expect(message).toBeVisible();
@@ -155,7 +157,7 @@ test('checkout: name and message open, with a button to hide them; the payment l
   await expect(message).toHaveValue('Boa sessão!'); // what was written stays
   await panel.locator('input[name="nickname"]').fill('Lia');
   await expect(panel).toContainText('Você aparece na live como Lia.');
-  await panel.getByRole('checkbox', { name: 'Contribuir como anônimo' }).check();
+  await panel.getByRole('checkbox', { name: 'Ficar anônimo' }).check();
   await expect(panel).toContainText('Você não aparece na live.');
   await expect(panel.getByRole('checkbox', { name: /mural/ })).toBeDisabled();
 });
@@ -181,7 +183,7 @@ test('the payment panel stays lavender: no Christmas glow, no poster accent', as
     await expect(page.locator('.wf-detail')).toHaveAttribute('data-accented', 'true');
     const panel = page.locator('#contribuir');
     await expect(panel).toHaveCSS('border-top-color', 'rgba(169, 157, 224, 0.35)');
-    const pix = panel.locator('button[type="submit"]');
+    const pix = panel.getByRole('button', { name: /^Contribuir com/ });
     // polled: the glow eases in (box-shadow transition)
     await expect
       .poll(() => pix.evaluate((el) => getComputedStyle(el).boxShadow))

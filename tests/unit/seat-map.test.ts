@@ -1,7 +1,15 @@
 /** Campaign seat map (2026-11-11): how money becomes seats. */
 import { describe, expect, it } from 'vitest';
 import { firstAmount, quickAmounts } from '@/lib/checkout/amounts';
-import { previewSeats, SEAT_COLS, SEAT_ROWS, SEAT_WAVES, seatMap, seatOrder } from '@/lib/seat-map';
+import {
+  previewSeats,
+  seatBar,
+  SEAT_COLS,
+  SEAT_ROWS,
+  SEAT_WAVES,
+  seatMap,
+  seatOrder,
+} from '@/lib/seat-map';
 
 const TOTAL = SEAT_ROWS * SEAT_COLS;
 const camp = (
@@ -127,5 +135,27 @@ describe('quickAmounts (2026-12-22)', () => {
       expect(new Set(q).size).toBe(q.length);
       expect(firstAmount(q)).toBeLessThanOrEqual(1000);
     }
+  });
+});
+
+describe('seatBar: the room as one row', () => {
+  const c = (raisedCents: number, remainingCents: number, goalCents = 3000) => ({
+    goalCents,
+    raisedCents,
+    remainingCents,
+  });
+  const count = (seats: string[]) =>
+    ['taken', 'held', 'preview', 'free'].map((k) => seats.filter((s) => s === k).length);
+
+  it('shows what is raised, what is pending and what the amount would light', () => {
+    expect(count(seatBar(c(1000, 2000), 1000))).toEqual([8, 0, 8, 8]);
+    expect(count(seatBar(c(1000, 1500), 500))).toEqual([8, 4, 4, 8]);
+    expect(count(seatBar(c(0, 3000), 0))).toEqual([0, 0, 0, 24]);
+  });
+
+  it('is full only when the amount closes the goal; a small one still shows', () => {
+    expect(count(seatBar(c(1000, 2000), 2000))).toEqual([8, 0, 16, 0]);
+    expect(count(seatBar(c(99_000, 1000, 100_000), 500))[3]).toBe(1);
+    expect(count(seatBar(c(100, 99_900, 100_000), 500))).toEqual([1, 0, 1, 22]);
   });
 });

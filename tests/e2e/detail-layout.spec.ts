@@ -84,16 +84,18 @@ test('vaquinha panel: the room, the amounts and one button, beside the synopsis'
   await panel.screenshot({ path: `${SHOTS}/vaquinha-${info.project.name}.png` });
 });
 
-test('the open payment panel fills the right side: 28 px from the edge, short and wide', async ({
+test('the open payment is a small card: 390 px at the right, and it fits the first screen', async ({
   page,
 }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'the sizes are set here');
+  test.setTimeout(90_000); // sixteen pages
   const series = await titleOf('SERIES', '/series');
   for (const url of [MOVIE, series!]) {
     for (const [width, height] of [
       [2576, 935],
       [1920, 945],
       [1280, 800],
+      [1200, 800],
     ] as const) {
       await page.setViewportSize({ width, height });
       await page.goto(url, { waitUntil: 'networkidle' });
@@ -101,23 +103,49 @@ test('the open payment panel fills the right side: 28 px from the edge, short an
       const p = await rect(page, '#contribuir');
       const poster = await rect(page, '.wf-detail__poster');
       const syn = await rect(page, '.wf-detail__synopsis');
-      const pay = await rect(page, '#contribuir button[type="submit"]');
       expect(Math.abs(p.x + p.width - (width - 28)), at).toBeLessThanOrEqual(1);
-      expect(p.width / width, at).toBeGreaterThan(0.41);
+      expect(Math.round(p.width), at).toBe(390);
+      expect(p.height, at).toBeLessThan(345);
       expect(Math.abs(p.y - poster.y), at).toBeLessThanOrEqual(1);
       expect(p.x, at).toBeGreaterThan(syn.x + syn.width);
-      // on the wide screens "Gerar Pix" shows without scrolling
-      if (width >= 1920) expect(pay.y + pay.height, at).toBeLessThan(height);
+      expect(p.y + p.height, at).toBeLessThan(height);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), at).toBe(width);
+      // the synopsis stays right under the title, however tall the card is
+      const head = await rect(page, '.wf-detail__head');
+      expect(syn.y - (head.y + head.height), at).toBeLessThanOrEqual(21);
+    }
+    // between a phone and a computer: still beside the text
+    for (const width of [1024, 800]) {
+      await page.setViewportSize({ width, height: 768 });
+      await page.goto(url, { waitUntil: 'networkidle' });
+      const p = await rect(page, '#contribuir');
+      const syn = await rect(page, '.wf-detail__synopsis');
+      expect(p.x).toBeGreaterThan(syn.x + syn.width - 1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+    // phones: right under the title, whole above the menu, before the synopsis
+    for (const [width, height] of [
+      [360, 740],
+      [390, 844],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(url, { waitUntil: 'networkidle' });
+      const at = `${url} at ${width}`;
+      const p = await rect(page, '#contribuir');
+      expect(p.y + p.height, at).toBeLessThanOrEqual(height - 68);
+      expect((await rect(page, '.wf-detail__synopsis')).y, at).toBeGreaterThan(p.y + p.height);
+      // nothing in the card runs past its padding
+      const right = await page.evaluate(() =>
+        Math.max(
+          ...[...document.querySelectorAll('#contribuir .wf-pay > *, #contribuir form *')].map(
+            (e) => e.getBoundingClientRect().right,
+          ),
+          document.querySelector('#contribuir .wf-pay__head p')!.getBoundingClientRect().right,
+        ),
+      );
+      expect(right, at).toBeLessThanOrEqual(p.x + p.width - 18);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), at).toBe(width);
     }
-    // between a phone and a computer: a full row of its own under the synopsis
-    await page.setViewportSize({ width: 1024, height: 768 });
-    await page.goto(url, { waitUntil: 'networkidle' });
-    const p = await rect(page, '#contribuir');
-    const syn = await rect(page, '.wf-detail__synopsis');
-    const poster = await rect(page, '.wf-detail__poster');
-    expect(p.y).toBeGreaterThan(syn.y + syn.height);
-    expect(Math.abs(p.x - poster.x)).toBeLessThanOrEqual(1);
   }
 });
 

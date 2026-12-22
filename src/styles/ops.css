@@ -1005,13 +1005,17 @@ html:has(.wf-overlay) .skip-link {
     height: 100%;
     object-fit: cover;
   }
+  /* built like a day (title, then the card), so on wide screens its title lines up with the first
+     date and its card with the first live (2026-12-21) */
   .wf-cron__aside {
+    display: grid;
+    gap: 12px;
+  }
+  .wf-cron__aside-card {
     padding: 16px 18px;
     border-radius: 14px;
     background: rgb(36 26 51 / 0.92);
     border: 1px solid rgb(169 157 224 / 0.3);
-    display: grid;
-    gap: 12px;
   }
   .wf-cron__aside-title {
     margin: 0;

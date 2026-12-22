@@ -200,52 +200,54 @@ export default async function CronogramaPage() {
           <h2 id="proximas-temporadas" className="wf-cron__aside-title">
             Próximas temporadas
           </h2>
-          {releases.length ? (
-            <ul className="wf-rel">
-              {releases.map((r) => {
-                const body = (
-                  <>
-                    <span className="wf-rel__thumb" aria-hidden="true">
-                      {r.poster ? <MediaPicture picture={r.poster} alt="" sizes="48px" /> : null}
-                    </span>
-                    <span className="wf-rel__info">
-                      <span className="wf-rel__title">{r.title}</span>
-                      <span className="wf-rel__season">{r.seasonLabel}</span>
-                      <span className="wf-rel__meta">
-                        {r.yearOnly ? (
-                          <>
-                            Previsão:{' '}
-                            <time dateTime={r.releaseDate.slice(0, 4)}>
-                              {r.releaseDate.slice(0, 4)}
-                            </time>
-                          </>
-                        ) : (
-                          <time dateTime={r.releaseDate}>
-                            {releaseFmt.format(new Date(`${r.releaseDate}T12:00:00Z`))}
-                          </time>
-                        )}
-                        {r.note ? ` · ${r.note}` : ''}
+          <div className="wf-cron__aside-card">
+            {releases.length ? (
+              <ul className="wf-rel">
+                {releases.map((r) => {
+                  const body = (
+                    <>
+                      <span className="wf-rel__thumb" aria-hidden="true">
+                        {r.poster ? <MediaPicture picture={r.poster} alt="" sizes="48px" /> : null}
                       </span>
-                    </span>
-                    {r.released ? <span className="wf-pill wf-pill--ok">Estreou</span> : null}
-                  </>
-                );
-                return (
-                  <li key={r.id}>
-                    {r.href ? (
-                      <Link href={r.href} className="wf-rel__row">
-                        {body}
-                      </Link>
-                    ) : (
-                      <div className="wf-rel__row">{body}</div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className="wf-cron__meta">Nenhuma estreia anunciada por enquanto.</p>
-          )}
+                      <span className="wf-rel__info">
+                        <span className="wf-rel__title">{r.title}</span>
+                        <span className="wf-rel__season">{r.seasonLabel}</span>
+                        <span className="wf-rel__meta">
+                          {r.yearOnly ? (
+                            <>
+                              Previsão:{' '}
+                              <time dateTime={r.releaseDate.slice(0, 4)}>
+                                {r.releaseDate.slice(0, 4)}
+                              </time>
+                            </>
+                          ) : (
+                            <time dateTime={r.releaseDate}>
+                              {releaseFmt.format(new Date(`${r.releaseDate}T12:00:00Z`))}
+                            </time>
+                          )}
+                          {r.note ? ` · ${r.note}` : ''}
+                        </span>
+                      </span>
+                      {r.released ? <span className="wf-pill wf-pill--ok">Estreou</span> : null}
+                    </>
+                  );
+                  return (
+                    <li key={r.id}>
+                      {r.href ? (
+                        <Link href={r.href} className="wf-rel__row">
+                          {body}
+                        </Link>
+                      ) : (
+                        <div className="wf-rel__row">{body}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="wf-cron__meta">Nenhuma estreia anunciada por enquanto.</p>
+            )}
+          </div>
         </aside>
       </div>
     </div>

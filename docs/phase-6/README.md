@@ -1140,3 +1140,7 @@ The user asked for a button that switches the home page between its two formats 
 - **CSP:** styles go through the CSSOM and the Web Animations API; no `style` attributes.
 - **Layout:** the grid uses the header's margins (up to `--stage`) and always two columns on phones.
 - The Retrospectiva and emblem callouts stay after whichever format is showing.
+
+## 79. Cronograma: columns aligned (2026-12-21)
+
+"Próximas temporadas" was a box with its title inside, so it started level with the first date and about 40 px above the first live's card. It is now built like a day (title, then the card): on wide screens its title is level with the first date, and its card with the first live's.

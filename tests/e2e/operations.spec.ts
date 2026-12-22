@@ -1,7 +1,7 @@
 /**
  * Phase 4 operations end to end: an OBS overlay opened with a real key (fragment exchanged for
  * the cookie and removed from the address, then live SSE updates), the agenda board moving a
- * booked movie, the public "Próximos na live" strip from the dev seed, and "Já pago" in Pedidos.
+ * booked movie, the home page's next live from the dev seed, and "Já pago" in Pedidos.
  */
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
@@ -25,9 +25,17 @@ async function overlayKey(widgets: string[]) {
 
 test('home shows the next live with the booked movie', async ({ page }) => {
   await page.goto('/');
-  const strip = page.getByRole('region', { name: 'Próximos na live' });
-  await expect(strip).toBeVisible();
-  await expect(strip.getByRole('link').first()).toBeVisible();
+  // "Hoje, 20h", "Amanhã, 20h", "Sexta, 25/12, 20h" or "Estamos ao vivo" (2026-12-22)
+  const next = page.locator('.wf-next');
+  await expect(next.getByRole('heading', { level: 2 })).toHaveText(
+    /^(?:Estamos ao vivo|(?:Hoje|Amanhã|\S+, \d\d\/\d\d), \d{1,2}h(?:\d\d)?)$/,
+  );
+  await expect(next.getByRole('list').getByRole('link').first()).toBeVisible();
+  await expect(next.getByRole('link', { name: 'Abrir na Twitch' })).toBeVisible();
+  await expect(next.getByRole('link', { name: 'Ver o cronograma' })).toHaveAttribute(
+    'href',
+    '/cronograma',
+  );
 });
 
 test('overlay: the key in the fragment opens the stream and leaves the address bar', async ({

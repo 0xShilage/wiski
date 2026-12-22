@@ -1,0 +1,450 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Início (2026-12-22): what sits below the home page's carousel or grid. The next live, "Falta
+   pouco" and the big sentence of what was watched together (the .wf-progress-block tiles, now under
+   "Ver detalhes", are in ops.css). The blocks sit 56 px apart and share the header's margins.
+   ───────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .wf-next,
+  .wf-almost {
+    /* above the hero's fade-out */
+    position: relative;
+    z-index: 1;
+    margin: 0 auto;
+    max-width: var(--stage);
+    padding: 56px var(--pad) 0;
+  }
+  .wf-home-formats ~ :is(.wf-recap-callout, .wf-badge-callout) {
+    max-width: var(--stage);
+  }
+  /* the grid already ends with 23 px of room */
+  .wf-home-formats:has([data-view='grade']) + :is(.wf-next, .wf-almost) {
+    padding-top: 33px;
+  }
+  .wf-home-formats:has([data-view='grade']) + .wf-progress-block {
+    margin-top: 33px;
+  }
+  .wf-progress-block + .wf-twitch {
+    padding-top: 56px;
+  }
+
+  .wf-next h2,
+  .wf-almost h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(36px, 2vw + 24px, 56px);
+    line-height: 1.05;
+    text-transform: uppercase;
+    color: #f7f2fb;
+  }
+
+  /* ── the next live ── */
+  .wf-next__card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+    align-items: center;
+    gap: 28px 56px;
+    padding: 34px 40px;
+    border-radius: 20px;
+    background: #161129;
+  }
+  .wf-next__art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .wf-next__art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(20 12 29 / 0.95) 28%, rgb(20 12 29 / 0.78) 100%);
+  }
+  .wf-next__art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 35%;
+  }
+  .wf-next__art .wf-pic {
+    display: block;
+    height: 100%;
+  }
+  .wf-next__in,
+  .wf-next__note {
+    margin: 10px 0 0;
+    font-size: 17px;
+    line-height: 1.5;
+    color: #f7f2fb;
+  }
+  .wf-next__note {
+    margin-top: 4px;
+    font-size: 15px;
+    color: var(--color-lilac);
+  }
+  .wf-next__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    margin: 10px 0 0;
+  }
+  .wf-next__links a,
+  .wf-progress-block__seen a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-lilac);
+    font-size: 16px;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .wf-next__titles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px 32px;
+  }
+  .wf-next__titles a,
+  .wf-next__event {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .wf-next__poster {
+    flex: none;
+    position: relative;
+    width: 84px;
+    aspect-ratio: 2 / 3;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--color-surface-2);
+  }
+  .wf-next__poster img,
+  .wf-almost__poster img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .wf-next__text {
+    min-width: 0;
+    display: grid;
+    gap: 4px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--color-lilac);
+    overflow-wrap: anywhere;
+  }
+  .wf-next__text b {
+    font-size: 17px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .wf-next__more,
+  .wf-next__empty {
+    align-self: center;
+    margin: 0;
+    font-size: 15px;
+    color: var(--color-lilac);
+  }
+
+  /* ── "Falta pouco" ── */
+  .wf-almost__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 32px;
+  }
+  .wf-almost__head p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--color-lilac);
+  }
+  .wf-almost__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 22px;
+  }
+  .wf-almost__grid.is-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wf-almost a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .wf-almost__first {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    min-height: 388px;
+    border-radius: 18px;
+    background: var(--color-surface-1);
+  }
+  .wf-almost__art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .wf-almost__art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(27 18 37 / 0.05) 20%, rgb(27 18 37 / 0.95) 88%);
+  }
+  .wf-almost__art .wf-pic {
+    display: block;
+    height: 100%;
+  }
+  .wf-almost__art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 25%;
+  }
+  .wf-almost__body {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+    padding: 28px;
+  }
+  .wf-almost__title {
+    font-family: var(--font-display);
+    font-size: clamp(34px, 1.8vw + 22px, 56px);
+    line-height: 1;
+    text-transform: uppercase;
+    color: #fff;
+    overflow-wrap: anywhere;
+  }
+  .wf-almost__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+    font-size: 17px;
+    color: #f7f2fb;
+  }
+  .wf-almost__foot b {
+    font-weight: 600;
+    color: #fff;
+  }
+  .wf-almost__seats {
+    display: flex;
+    gap: 5px;
+  }
+  .wf-almost__seats span {
+    flex: 1;
+    height: 10px;
+    border-radius: 3px 3px 1px 1px;
+    background: rgb(115 107 178 / 0.34);
+  }
+  .wf-almost__first .wf-almost__seats span {
+    height: 16px;
+    border-radius: 4px 4px 2px 2px;
+    background: rgb(169 157 224 / 0.28);
+  }
+  .wf-almost__seats span.is-lit,
+  .wf-almost__first .wf-almost__seats span.is-lit {
+    background: var(--color-lavender);
+  }
+  .wf-almost__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(88px, 1fr);
+    gap: 12px;
+  }
+  .wf-almost__list li {
+    max-height: 132px;
+  }
+  .wf-almost__list a {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 9px 20px 9px 9px;
+    border-radius: 14px;
+    background: rgb(36 26 51 / 0.92);
+  }
+  .wf-almost__poster {
+    flex: none;
+    position: relative;
+    width: 48px;
+    aspect-ratio: 2 / 3;
+    border-radius: 7px;
+    overflow: hidden;
+    background: var(--color-surface-2);
+  }
+  .wf-almost__row {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  .wf-almost__line {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 16px;
+  }
+  .wf-almost__line b {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    color: #fff;
+  }
+  .wf-almost__line span {
+    flex: none;
+  }
+  .wf-almost__kind {
+    font-size: 13px;
+    color: var(--fg-78);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wf-almost__list a:hover {
+      background: var(--color-surface-2);
+    }
+    .wf-next__titles a:hover b,
+    .wf-almost__first:hover .wf-almost__title {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 5px;
+    }
+  }
+
+  /* ── "Já vimos 70 títulos juntos" ── */
+  .wf-progress-block__in {
+    max-width: var(--stage);
+    margin: 0 auto;
+    padding: 52px var(--pad) 56px;
+  }
+  .wf-progress-block__say {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(36px, 3.4vw + 14px, 72px);
+    line-height: 1.18;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: #f7f2fb;
+  }
+  .wf-progress-block__say span {
+    display: block;
+  }
+  .wf-progress-block__say b {
+    font-weight: 400;
+    color: var(--color-lavender);
+  }
+  .wf-progress-block__seen {
+    margin: 12px 0 0;
+  }
+  .wf-progress-block__more {
+    margin-top: 12px;
+  }
+  .wf-progress-block__more summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 22px;
+    border: 1px solid rgb(229 221 237 / 0.5);
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-lilac);
+    list-style: none;
+    cursor: pointer;
+  }
+  .wf-progress-block__more summary::-webkit-details-marker {
+    display: none;
+  }
+  .wf-progress-block__more:not([open]) .wf-progress-block__close,
+  .wf-progress-block__more[open] .wf-progress-block__open {
+    display: none;
+  }
+  .wf-progress-block__more[open] > .wf-progress-block__grid {
+    margin-top: 24px;
+  }
+
+  @media (max-width: 1000px) {
+    .wf-next__card,
+    .wf-almost__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 760px) {
+    .wf-next,
+    .wf-almost,
+    .wf-progress-block__in,
+    .wf-home-formats ~ :is(.wf-recap-callout, .wf-badge-callout) {
+      padding-inline: 20px;
+    }
+    .wf-next__card {
+      padding: 24px 20px;
+    }
+    .wf-next__titles {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+    .wf-next__poster {
+      width: 52px;
+    }
+    .wf-next__titles a,
+    .wf-next__event {
+      gap: 14px;
+    }
+    .wf-almost__first {
+      min-height: 320px;
+    }
+    .wf-almost__body {
+      padding: 20px;
+    }
+    .wf-almost__first .wf-almost__seats {
+      gap: 3px;
+    }
+    .wf-almost__foot .wf-btn {
+      width: 100%;
+    }
+    /* the title takes the whole line; what is missing goes next to the kind */
+    .wf-almost__row {
+      grid-template:
+        'title title' auto
+        'seats seats' auto
+        'kind left' auto / minmax(0, 1fr) auto;
+    }
+    .wf-almost__line {
+      display: contents;
+    }
+    .wf-almost__line b {
+      grid-area: title;
+      font-size: 16px;
+    }
+    .wf-almost__line span {
+      grid-area: left;
+      font-size: 14px;
+    }
+    .wf-almost__row .wf-almost__seats {
+      grid-area: seats;
+    }
+    .wf-almost__kind {
+      grid-area: kind;
+      font-size: 14px;
+    }
+  }
+}

@@ -16,7 +16,8 @@ export type WatchProgress = {
 };
 
 const zero = (): PerKind => ({ MOVIE: 0, SERIES: 0, FRANCHISE: 0, ANIME: 0 });
-const sum = (k: PerKind) => k.MOVIE + k.SERIES + k.FRANCHISE;
+/** every kind: animes were left out of the totals until 2026-12-22 */
+const sum = (k: PerKind) => k.MOVIE + k.SERIES + k.FRANCHISE + k.ANIME;
 
 async function watchProgressFresh(): Promise<WatchProgress> {
   const [watchedRows, movieQueue, campaignQueue] = await Promise.all([

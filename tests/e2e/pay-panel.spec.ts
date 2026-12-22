@@ -89,9 +89,19 @@ test('step two sends exactly what was chosen, and a refused message opens its fi
   await panel.getByRole('button', { name: 'Continuar' }).click();
   await panel.locator('input[name="email"]').fill('pessoa@example.com');
   await panel.locator('input[name="legal"]').check();
-  await expect(panel).toContainText('o dinheiro não é devolvido');
+  await expect(panel).toContainText('Se a sala não encher no prazo, ele é prorrogado.');
+  await expect(panel.getByRole('link', { name: 'seção de reembolsos' })).toHaveAttribute(
+    'href',
+    '/reembolso',
+  );
   await panel.screenshot({ path: `${SHOTS}/passo-2-${info.project.name}.png` });
   const pix = panel.getByRole('button', { name: 'Gerar Pix de R$ 10' });
+  // about half the panel, centred, on a computer; all of it on a phone (2026-12-22)
+  const [button, form] = [await pix.boundingBox(), await panel.locator('form').boundingBox()];
+  expect(Math.round(button!.width)).toBe(Math.min(384, Math.round(form!.width)));
+  expect(Math.abs(button!.x + button!.width / 2 - (form!.x + form!.width / 2))).toBeLessThanOrEqual(
+    1,
+  );
   await pix.click();
   await expect(panel.locator('textarea[name="message"]')).toBeVisible();
   await expect(panel).toContainText('Tire o link da mensagem.');
@@ -121,8 +131,7 @@ test('signed in: no e-mail to type, and it says the @ appears on the live', asyn
   await expect(panel.locator('input[name="email"]')).toHaveCount(0);
   await expect(panel).toContainText('Pedido na conta');
   await expect(panel).toContainText('Seu @ aparece na live.');
-  await panel.getByRole('button', { name: 'Mudar nome, mensagem e anonimato' }).click();
-  await expect(panel.locator('textarea[name="message"]')).toBeFocused();
+  await expect(panel.locator('textarea[name="message"]')).toBeVisible();
   await expect(panel.locator('input[name="nickname"]')).toHaveCount(0);
   await panel.screenshot({ path: `${SHOTS}/conta-${info.project.name}.png` });
 });

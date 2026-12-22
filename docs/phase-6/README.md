@@ -1180,3 +1180,19 @@ The user found the payment panel had too much to read and asked for a simpler on
 - **The image:** from 1280 px the page's shade opens on the panel's side and the panel is see-through, so the title's background is behind the payment.
 - **Layout:** same place as §82. The room is on the left and the form on the right from 860 px of panel (about 2050 px of window); one column below that.
 - Closed, paused and funded campaigns keep the old panel. The server's rules, limits and checks didn't change.
+
+## 85. Início below the carousel, and the payment's second step (2026-12-22)
+
+From the redesign sketches, approved by the user. The carousel and the "Carrossel / Grade" switch are as they were; what comes below them changed (`src/styles/inicio.css`), in this order after the callouts:
+
+- **The next live** (`NextLiveBlock`, `nextLive()`): "Hoje, 20h", "Amanhã, 18h30" or "Sexta, 25/12, 20h", how long is left (`src/lib/live/next-live.ts`), up to four titles with their posters, "Abrir na Twitch" and "Ver o cronograma". While the live is on it says "Estamos ao vivo" (the Twitch block further down is "Ao vivo agora") and what is on screen. It replaces "Próximos na live", which listed four lives; the rest is in Cronograma. Hidden when no live is planned.
+- **"Falta pouco"** (`AlmostThere`, `src/lib/catalog/almost.ts`): the five open vaquinhas missing the least money, with movies, series, franchises and animes together; the first one large. Only those with confirmed money count, and the whole block is hidden while none has any.
+- **The big sentence** (`ProgressBlock`): "Já vimos 70 títulos juntos. São 289 horas de live.", with the way to Assistidos. "Ver detalhes" opens what "Nosso progresso" showed (watched, time and Fila, per kind).
+- **Totals fixed:** `watchProgress()` left the animes out of its three totals (they were only in the per-kind lines). They count now, here and in the headline of Assistidos.
+
+The payment's second step (§84):
+
+- The message, the name, "anônimo" and the supporters' wall are open from the start, below the button, with "Esconder" to put them away ("Mostrar" brings them back; what was typed stays).
+- "Continuar" and "Gerar Pix" are 384 px wide, centred (full width on phones).
+- One column at every size, like the user's reference: the room, then the form.
+- The note under the button is the user's wording, linking /reembolso: "Se a sala não encher no prazo, ele é prorrogado. Confira a seção de reembolsos para mais informações." The no-refund rule is in the terms the person accepts and on that page.

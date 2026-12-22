@@ -30,7 +30,7 @@ const brl = (cents: number) => formatBRL(cents).replace(/,00$/, '');
 /**
  * "Encha a sala" (2026-12-22): the contribution in two short steps. First the amount, with its
  * seats lighting up in the campaign's little cinema; then the e-mail, the terms and the Pix.
- * Everything optional is folded behind one line that says how the person shows up on the live.
+ * The optional part (message, name, "anônimo", the wall) is open below the button; it can be hidden.
  * Whole-real amounts from R$ 5, never above what's left (11 §2.2; the server enforces it).
  */
 export function PayPanel({
@@ -38,7 +38,6 @@ export function PayPanel({
   campaign,
   map,
   enters,
-  deadline,
   props,
 }: {
   /** a campaign, or a movie (2026-12-18: its first contribution opens its campaign) */
@@ -47,8 +46,6 @@ export function PayPanel({
   map: SeatMap;
   /** "o filme entra", "a série entra"… */
   enters: string;
-  /** dd/mm */
-  deadline: string;
   props: CheckoutProps;
 }) {
   const id = useId();
@@ -61,7 +58,7 @@ export function PayPanel({
   const [step, setStep] = useState<1 | 2>(1);
   const [amountError, setAmountError] = useState(false);
   const [buyer, setBuyer] = useState<BuyerState>(emptyBuyer);
-  const [extras, setExtras] = useState(false);
+  const [extras, setExtras] = useState(true);
   const [token, setToken] = useState<string | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [busy, setBusy] = useState(false);
@@ -292,8 +289,11 @@ export function PayPanel({
                   <IconLock className="wf-ico" /> Pagamento via Pix pelo Mercado Pago
                 </p>
                 <p>
-                  Se a meta não fechar até {deadline}, o prazo é prorrogado; o dinheiro não é
-                  devolvido.
+                  Se a sala não encher no prazo, ele é prorrogado. Confira a{' '}
+                  <a href="/reembolso" target="_blank" rel="noopener">
+                    seção de reembolsos
+                  </a>{' '}
+                  para mais informações.
                 </p>
               </div>
               <p className="wf-pay__line wf-pay__line--quiet">
@@ -303,19 +303,9 @@ export function PayPanel({
                   className="wf-pay__link"
                   aria-expanded={extras}
                   aria-controls={`${id}-extras`}
-                  onClick={() => {
-                    setExtras((v) => !v);
-                    if (!extras) {
-                      // after the fields are shown
-                      requestAnimationFrame(() =>
-                        form.current
-                          ?.querySelector<HTMLElement>('input[name="nickname"], textarea')
-                          ?.focus(),
-                      );
-                    }
-                  }}
+                  onClick={() => setExtras((v) => !v)}
                 >
-                  {extras ? 'Fechar' : 'Mudar'}
+                  {extras ? 'Esconder' : 'Mostrar'}
                   <span className="sr-only"> nome, mensagem e anonimato</span>
                 </button>
               </p>

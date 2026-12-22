@@ -698,3 +698,11 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 ## Addendum — season's piece and the sub-tabs (2026-12-22)
 
 - `tests/e2e/catalog-tabs.spec.ts`: with each of the four themes, at 360 to 1920 px, the piece next to the logo stays at least 6 px from the sub-tabs, and the menu stays on one line.
+
+## Addendum — Início and the payment's second step (2026-12-22)
+
+- `tests/unit/inicio.test.ts`: "Falta pouco" (every kind, order, empty with no money, never more than five), and the next live's words (São Paulo days, time left).
+- `tests/integration/community.test.ts`: animes in the totals. `tests/integration/live-segments.test.ts`: `nextLive()` prefers the live on air and brings the posters' fields.
+- `tests/e2e/community.spec.ts`: the big sentence says the same number as its details, which open and close; "Falta pouco" against the database, with no sideways scroll on phones (long titles stretched the page to 382 px on a 360 px phone while this was being built).
+- `tests/e2e/{operations,home-formats}.spec.ts`: the next live's heading and links; 56 px between the new blocks in both formats.
+- `tests/e2e/{pay-panel,design-audit}.spec.ts`: message open, hidden and shown again with its text kept; the button's width and position; the new note and its link.

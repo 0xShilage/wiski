@@ -182,10 +182,8 @@
   }
 
   /* ── "Encha a sala" (2026-12-22): the open payment on a title's page, in two short steps. The
-     page's own image shows through the panel, which is a size container: one column, the room
-     above the form; from 860 px the room on the left and the form on the right. ── */
+     page's own image shows through the panel. One column at every size: the room, then the form. ── */
   .wf-detail[data-pay='wide'] .wf-panel--pay {
-    container: pay / inline-size;
     padding: clamp(22px, 2.4vw, 40px);
     border-radius: 20px;
     background: rgb(20 12 29 / 0.78);
@@ -245,8 +243,10 @@
     min-width: 0;
   }
   .wf-panel .wf-pay__form .wf-btn {
+    /* about half the panel on a computer, all of it on a phone (2026-12-22) */
+    width: min(100%, 384px);
     min-height: 56px;
-    margin-top: 0;
+    margin: 0 auto;
     font-size: 17px;
   }
   .wf-pay__line {
@@ -343,6 +343,11 @@
     margin: 0;
     color: inherit;
   }
+  .wf-pay__notes a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   .wf-pay__extras {
     display: grid;
     gap: 14px;
@@ -351,22 +356,6 @@
   }
   .wf-pay__extras[hidden] {
     display: none;
-  }
-  @container pay (min-width: 860px) {
-    .wf-pay {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      grid-template-rows: auto 1fr;
-      gap: 24px 44px;
-    }
-    .wf-pay__head {
-      grid-column: 1 / -1;
-    }
-    .wf-pay__form {
-      align-self: center;
-    }
-    .wf-pay[data-step] .wf-pay__room {
-      max-width: 500px;
-    }
   }
 
   /* order page */

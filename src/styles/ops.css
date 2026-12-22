@@ -294,70 +294,6 @@
     height: 18px;
   }
 
-  /* ── public: "Próximos na live" strip ── */
-  .wf-upnext {
-    /* above the hero's fade-out, with room for the display face's accents (Ó, Ú) */
-    position: relative;
-    z-index: 1;
-    margin: 0 auto;
-    max-width: calc(1280px + 2 * var(--pad));
-    /* the home page's blocks sit 56 px apart (2026-12-21): each one opens with the gap */
-    padding: 56px var(--pad) 0;
-  }
-  /* the grid already ends with 23 px of room */
-  .wf-home-formats:has([data-view='grade']) + .wf-upnext,
-  .wf-home-formats:has([data-view='grade']) + .wf-progress-block {
-    padding-top: 33px;
-  }
-  .wf-upnext__list {
-    list-style: none;
-    margin: 16px 0 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 12px;
-  }
-  /* the same three columns as "Nosso progresso" below it */
-  @media (min-width: 1000px) {
-    .wf-upnext__list {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  .wf-upnext__card {
-    padding: 14px 16px;
-    border-radius: 14px;
-    background: rgb(36 26 51 / 0.92);
-    border: 1px solid rgb(169 157 224 / 0.3);
-    display: grid;
-    /* a short list starts under its date instead of floating in the middle of a taller card */
-    align-content: start;
-    gap: 6px;
-  }
-  .wf-upnext__card.is-live {
-    border-color: var(--color-lavender);
-    box-shadow: var(--glow-sm);
-  }
-  .wf-upnext__when {
-    font-size: 13px;
-    color: var(--color-lavender);
-    font-weight: 600;
-  }
-  .wf-upnext__titles {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 4px;
-    font-size: 14px;
-  }
-  .wf-upnext__titles a {
-    color: #f7f2fb;
-    text-decoration: none;
-  }
-  .wf-upnext__titles a:hover {
-    text-decoration: underline;
-  }
-
   /* ── public: contact form honeypot (off-screen, not display:none — some bots skip hidden inputs) ── */
   .wf-hp {
     position: absolute;
@@ -1105,9 +1041,8 @@ html:has(.wf-overlay) .skip-link {
   .wf-progress-block {
     position: relative;
     z-index: 1;
-    margin: 0 auto;
-    max-width: calc(1280px + 2 * var(--pad));
-    padding: 56px var(--pad);
+    margin-top: 56px;
+    background: rgb(36 26 51 / 0.92);
   }
   .wf-progress-block__grid {
     margin-top: 16px;
@@ -1118,7 +1053,7 @@ html:has(.wf-overlay) .skip-link {
   .wf-progress-block__tile {
     padding: 18px 20px;
     border-radius: 14px;
-    background: rgb(36 26 51 / 0.92);
+    background: rgb(27 18 37 / 0.7);
     border: 1px solid rgb(169 157 224 / 0.3);
     display: grid;
     gap: 8px;

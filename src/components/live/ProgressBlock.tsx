@@ -24,9 +24,19 @@ function split(by: PerKind, fmt: (n: number) => string) {
   ));
 }
 
+/** "Já vimos 70 títulos juntos." / "São 289 horas de live." */
+export function togetherWords(titles: number, minutes: number): { titles: string; hours: string } {
+  const h = Math.floor(minutes / 60);
+  return {
+    titles: titles === 1 ? '1 título junto' : `${num.format(titles)} títulos juntos`,
+    hours: h === 1 ? '1 hora' : `${num.format(h)} horas`,
+  };
+}
+
 /**
- * "Nosso progresso" (Phase 6), at the bottom of the home page: what was watched on stream, how
- * long it runs in total and what is paid or funded but still waiting — each with a per-kind split.
+ * The end of the home page (Phase 6; one big sentence since 2026-12-22): what was watched together
+ * and for how long. "Ver detalhes" opens the old "Nosso progresso": titles, time and what is paid
+ * but still waiting, each with a per-kind split. A native <details>, so it works without scripts.
  */
 export function ProgressBlock({ progress }: { progress: WatchProgress }) {
   const tiles = [
@@ -52,32 +62,62 @@ export function ProgressBlock({ progress }: { progress: WatchProgress }) {
       fmt: (n: number) => num.format(n),
     },
   ];
+  const words = togetherWords(progress.watched.total, progress.minutes.total);
   return (
     <section className="wf-progress-block" aria-labelledby="nosso-progresso">
-      <h2 id="nosso-progresso" className="wf-h2">
-        Nosso progresso
-      </h2>
-      <div className="wf-progress-block__grid">
-        {tiles.map((t) => (
-          <article key={t.id} className="wf-progress-block__tile" aria-labelledby={`pb-${t.id}`}>
-            <h3 id={`pb-${t.id}`} className="wf-progress-block__label">
-              {t.label}
-            </h3>
-            <p className="wf-progress-block__value">{t.value}</p>
-            <ul className="wf-progress-block__split" aria-label={`${t.label} por tipo`}>
-              {split(t.by, t.fmt)}
-            </ul>
-          </article>
-        ))}
+      <div className="wf-progress-block__in">
+        <h2 id="nosso-progresso" className="wf-progress-block__say">
+          {progress.watched.total ? (
+            <>
+              Já vimos {words.titles}.
+              {progress.minutes.total >= 60 ? (
+                <>
+                  {' '}
+                  <span>
+                    São <b>{words.hours}</b> de live.
+                  </span>
+                </>
+              ) : null}
+            </>
+          ) : (
+            'A primeira sessão está chegando.'
+          )}
+        </h2>
+        <p className="wf-progress-block__seen">
+          <Link href="/assistidos">Ver tudo o que passou e as avaliações</Link>
+        </p>
+        <details className="wf-progress-block__more">
+          <summary>
+            <span className="wf-progress-block__open">Ver detalhes</span>
+            <span className="wf-progress-block__close">Esconder detalhes</span>
+          </summary>
+          <div className="wf-progress-block__grid">
+            {tiles.map((t) => (
+              <article
+                key={t.id}
+                className="wf-progress-block__tile"
+                aria-labelledby={`pb-${t.id}`}
+              >
+                <h3 id={`pb-${t.id}`} className="wf-progress-block__label">
+                  {t.label}
+                </h3>
+                <p className="wf-progress-block__value">{t.value}</p>
+                <ul className="wf-progress-block__split" aria-label={`${t.label} por tipo`}>
+                  {split(t.by, t.fmt)}
+                </ul>
+              </article>
+            ))}
+          </div>
+          <p className="wf-progress-block__foot">
+            O tempo soma a duração de cada título assistido na live. Na fila: filmes pagos e séries
+            ou franquias com a meta batida que ainda vão passar.{' '}
+            <Link href="/ranking" className="underline underline-offset-4">
+              Ver o ranking da comunidade
+            </Link>
+            .
+          </p>
+        </details>
       </div>
-      <p className="wf-progress-block__foot">
-        O tempo soma a duração de cada título assistido na live. Na fila: filmes pagos e séries ou
-        franquias com a meta batida que ainda vão passar.{' '}
-        <Link href="/ranking" className="underline underline-offset-4">
-          Ver o ranking da comunidade
-        </Link>
-        .
-      </p>
     </section>
   );
 }

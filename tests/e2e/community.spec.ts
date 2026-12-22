@@ -14,11 +14,18 @@ import { openGrid } from './support/pages';
 test.describe.configure({ mode: 'serial' });
 const DIR = join(process.cwd(), 'test-results', 'fixtures');
 
-test('home: "Nosso progresso" with totals and the per-kind split', async ({ page }) => {
+test('home: the big sentence, and "Ver detalhes" with the totals per kind', async ({ page }) => {
   await page.goto('/');
-  const block = page.getByRole('region', { name: 'Nosso progresso' });
+  const block = page.getByRole('region', { name: /Já vimos \d+ títulos? juntos?\./ });
   await block.scrollIntoViewIfNeeded();
   await expect(block).toBeVisible();
+  const watched = block.getByRole('article', { name: 'Títulos assistidos' });
+  await expect(watched).toBeHidden();
+  await block.getByText('Ver detalhes').click();
+  await expect(watched).toBeVisible();
+  // the sentence and the tile say the same number
+  const total = await watched.locator('.wf-progress-block__value').innerText();
+  await expect(block.getByRole('heading', { level: 2 })).toContainText(`Já vimos ${total} `);
   for (const label of ['Títulos assistidos', 'Tempo assistido', 'Na fila']) {
     const tile = block.getByRole('article', { name: label });
     await expect(tile).toBeVisible();
@@ -33,6 +40,37 @@ test('home: "Nosso progresso" with totals and the per-kind split', async ({ page
   await expect(block.getByRole('article', { name: 'Tempo assistido' })).toContainText(
     /\d (?:h|min)/,
   );
+  await block.getByText('Esconder detalhes').click();
+  await expect(watched).toBeHidden();
+});
+
+test('home: "Falta pouco" lists the vaquinhas with money, every kind, the closest first', async ({
+  page,
+}) => {
+  const expected = await withDb(async (c) => {
+    const r = await c.query<{ title: string }>(
+      `SELECT i.title FROM "Campaign" k JOIN "CatalogItem" i ON i.id = k."itemId"
+       WHERE k.status = 'OPEN' AND i.status = 'ACTIVE' AND k."raisedCents" > 0
+         AND k."raisedCents" < k."goalCents"
+       ORDER BY k."goalCents" - k."raisedCents", k."raisedCents"::float / k."goalCents" DESC, i.title
+       LIMIT 5`,
+    );
+    return r.rows.map((x) => x.title);
+  });
+  expect(expected.length).toBeGreaterThan(1);
+  await page.goto('/');
+  const block = page.getByRole('region', { name: 'Falta pouco' });
+  await expect(block).toContainText('Quando a sala enche, o título entra na Fila.');
+  await expect(block.locator('.wf-almost__title, .wf-almost__line b')).toHaveText(expected);
+  await expect(block.getByRole('link').first()).toHaveAttribute(
+    'href',
+    /^\/(?:filmes|series|franquias|animes)\/[\w-]+#contribuir$/,
+  );
+  // long titles never push the page sideways (a phone would zoom out)
+  expect(await page.evaluate(() => [innerWidth, document.documentElement.scrollWidth])).toEqual([
+    page.viewportSize()!.width,
+    page.viewportSize()!.width,
+  ]);
 });
 
 test('home: "Filmes disponíveis" lists every sponsorable movie in the carousel\'s place', async ({
@@ -58,7 +96,7 @@ test('home: "Filmes disponíveis" lists every sponsorable movie in the carousel\
   const first = cards.first().getByRole('link');
   await expect(first).toHaveAttribute('href', /^\/filmes\/[\w-]+$/);
   await expect(first).toContainText(/R\$\s?\d/);
-  // instead of the carousel (2026-12-21), above "Próximos na live" / "Nosso progresso"
+  // instead of the carousel (2026-12-21), above the next live and the big sentence
   const order = await page.evaluate(() =>
     ['.wf-movie-grid', '.wf-progress-block'].map(
       (s) => document.querySelector(s)?.getBoundingClientRect().top ?? -1,
@@ -107,7 +145,7 @@ test('home: the Twitch block shows only while a live is "Ao vivo", and loads Twi
       'href',
       'https://www.twitch.tv/iarawiski',
     );
-    // below "Nosso progresso"
+    // below the big sentence
     const [progress, live] = await page.evaluate(() =>
       ['.wf-progress-block', '.wf-twitch'].map(
         (s) => document.querySelector(s)?.getBoundingClientRect().top ?? -1,

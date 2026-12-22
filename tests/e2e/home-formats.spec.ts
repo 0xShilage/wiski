@@ -193,7 +193,7 @@ test('the blocks under either format sit the same distance apart', async ({ page
         };
         const all = [
           ...document.querySelectorAll(
-            '.wf-recap-callout, .wf-badge-callout, .wf-upnext, .wf-progress-block, .wf-twitch',
+            '.wf-recap-callout, .wf-badge-callout, .wf-next, .wf-almost, .wf-progress-block, .wf-twitch',
           ),
         ].map(edge);
         return all.slice(1).map((e, i) => Math.round(e[0] - all[i]![1]));
@@ -209,7 +209,7 @@ test('the blocks under either format sit the same distance apart', async ({ page
           el.remove();
         const grid = document.querySelector('.wf-movie-grid')!;
         const last = [...grid.querySelectorAll('.wf-scard')].at(-1)!.getBoundingClientRect();
-        const next = document.querySelector('.wf-upnext, .wf-progress-block')!;
+        const next = document.querySelector('.wf-next, .wf-almost, .wf-progress-block')!;
         const top =
           next.getBoundingClientRect().top + parseFloat(getComputedStyle(next).paddingTop);
         return Math.round(top - last.bottom);

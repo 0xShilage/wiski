@@ -131,21 +131,29 @@ test('look: no caps labels or glow on headings; drawn icons', async ({ page }) =
   }
 });
 
-test('checkout: name and message folded behind one link; the payment line', async ({ page }) => {
+test('checkout: name and message open, with a button to hide them; the payment line', async ({
+  page,
+}) => {
   await page.goto(MOVIE);
   await payStep2(page);
   const panel = page.locator('#contribuir');
   await expect(panel.locator('.wf-co__trust')).toHaveText('Pagamento via Pix pelo Mercado Pago');
   await expect(panel.locator('.wf-co__trust svg')).toHaveCount(1);
-  await expect(panel.locator('input[name="nickname"]')).toBeHidden();
-  await expect(panel.locator('textarea[name="message"]')).toBeHidden();
-  // folded, but how the person will show up is said (2026-12-22)
+  // open from the start; hidden, how the person will show up is still said (2026-12-22)
+  const message = panel.locator('textarea[name="message"]');
+  await expect(message).toBeVisible();
   await expect(panel).toContainText('Você aparece na live como Anônimo.');
-  const more = panel.getByRole('button', { name: 'Mudar nome, mensagem e anonimato' });
-  await expect(more).toHaveAttribute('aria-expanded', 'false');
-  await more.click();
-  await expect(panel.locator('input[name="nickname"]')).toBeFocused();
-  await expect(panel.locator('textarea[name="message"]')).toBeVisible();
+  const hide = panel.getByRole('button', { name: 'Esconder nome, mensagem e anonimato' });
+  await expect(hide).toHaveAttribute('aria-expanded', 'true');
+  await message.fill('Boa sessão!');
+  await hide.click();
+  await expect(message).toBeHidden();
+  await expect(panel.locator('input[name="nickname"]')).toBeHidden();
+  await expect(panel).toContainText('Você aparece na live como Anônimo.');
+  const show = panel.getByRole('button', { name: 'Mostrar nome, mensagem e anonimato' });
+  await expect(show).toHaveAttribute('aria-expanded', 'false');
+  await show.click();
+  await expect(message).toHaveValue('Boa sessão!'); // what was written stays
   await panel.locator('input[name="nickname"]').fill('Lia');
   await expect(panel).toContainText('Você aparece na live como Lia.');
   await panel.getByRole('checkbox', { name: 'Contribuir como anônimo' }).check();

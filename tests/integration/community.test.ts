@@ -391,6 +391,8 @@ describe('progress block', () => {
     const archived = await makeItem({ kind: 'MOVIE', status: 'ARCHIVED', runtimeMinutes: 90 });
     await db().catalogItem.update({ where: { id: archived.id }, data: { watchedAt: new Date() } });
     await makeItem({ kind: 'SERIES', status: 'WATCHED', slot: 1, runtimeMinutes: 600 });
+    // animes count in the totals too (left out until 2026-12-22)
+    await makeItem({ kind: 'ANIME', status: 'WATCHED', slot: 1, runtimeMinutes: 60 });
     await makeItem({ kind: 'MOVIE', status: 'ARCHIVED', runtimeMinutes: 100 }); // never watched
     await paidMovie();
     const scheduled = await paidMovie();
@@ -402,8 +404,8 @@ describe('progress block', () => {
     await fundedCampaign();
 
     expect(await watchProgress()).toEqual({
-      watched: { total: 3, byKind: { MOVIE: 2, SERIES: 1, FRANCHISE: 0, ANIME: 0 } },
-      minutes: { total: 810, byKind: { MOVIE: 210, SERIES: 600, FRANCHISE: 0, ANIME: 0 } },
+      watched: { total: 4, byKind: { MOVIE: 2, SERIES: 1, FRANCHISE: 0, ANIME: 1 } },
+      minutes: { total: 870, byKind: { MOVIE: 210, SERIES: 600, FRANCHISE: 0, ANIME: 60 } },
       queued: { total: 3, byKind: { MOVIE: 2, SERIES: 1, FRANCHISE: 0, ANIME: 0 } },
     });
     // leave no planned live behind for the other suites

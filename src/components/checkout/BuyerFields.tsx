@@ -4,7 +4,7 @@ import type { CheckoutProps } from '@/lib/checkout/types';
 
 /**
  * Who the payment is for (03 §5.3, Q10, Q16), in parts: the e-mail (guests only: the order link and
- * the receipt go there), the legal acceptance, and the extras, folded: name and message for the
+ * the receipt go there), the legal acceptance, and the extras: name and message for the
  * live, "anônimo" and the supporters' wall. Moderation can hide names and messages.
  */
 export type BuyerState = {
@@ -115,7 +115,7 @@ export function LegalField({ value, onChange, errors }: PartProps) {
   );
 }
 
-/** How the person shows up on the live, in one line: what the folded extras are set to. */
+/** How the person shows up on the live, in one line, also while the extras are hidden. */
 export function appearance(b: BuyerState, props: CheckoutProps): string {
   if (b.anonymous) return 'Você não aparece na live.';
   if (props.signedIn) return 'Seu @ aparece na live.';
@@ -123,7 +123,7 @@ export function appearance(b: BuyerState, props: CheckoutProps): string {
   return name ? `Você aparece na live como ${name}.` : 'Você aparece na live como Anônimo.';
 }
 
-/** Name (guests), message, "anônimo" and the wall: open from the "Mudar" button (PayPanel). */
+/** Name (guests), message, "anônimo" and the wall: PayPanel shows them and can hide them. */
 export function ExtrasFields({ props, value, onChange, errors }: PartProps) {
   const id = useId();
   const set = <K extends keyof BuyerState>(k: K, v: BuyerState[K]) =>

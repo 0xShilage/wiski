@@ -7,7 +7,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '@/server/db';
-import { cronograma, publicSchedule } from '@/server/live/public';
+import { cronograma, nextLive, publicSchedule } from '@/server/live/public';
 import { titleQueueStatus } from '@/server/live/position';
 import { queue } from '@/server/live/schedule';
 import { nowPlayingSnapshot, queueSnapshot } from '@/server/overlay/state';
@@ -103,6 +103,11 @@ describe('a series watched a few episodes per live', () => {
       kind: 'SERIES',
       done: false,
     });
+    // the home page's block: the next live, with a (here empty) poster per title
+    const home = await nextLive();
+    expect(home).toMatchObject({ id: upNext[0]!.id, live: false, backdrop: null });
+    expect(home!.titles[0]).toMatchObject({ title: 'Série Teste', part: 'T1 · E1–E3' });
+    expect(home!.titles[0]).toHaveProperty('poster', null);
 
     // live: on screen, then done (not the end)
     expect(
@@ -120,6 +125,11 @@ describe('a series watched a few episodes per live', () => {
     expect(live.nowItemId).toBe(item.id);
     const agora = await nowPlayingSnapshot();
     expect(agora).toMatchObject({ type: 'now-playing', title: 'Série Teste · T1 · E1–E3' });
+    expect(await nextLive()).toMatchObject({
+      id: tonight.id,
+      live: true,
+      now: 'Série Teste · T1 · E1–E3',
+    });
     const playing = await segment(first.id);
     expect((await post(mod, { action: 'complete', target: seg(playing) })).res.status).toBe(200);
     expect(await segment(first.id)).toMatchObject({ status: 'DONE' });

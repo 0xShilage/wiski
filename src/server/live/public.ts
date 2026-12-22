@@ -83,6 +83,52 @@ async function publicScheduleFresh(now = new Date(), take = 4): Promise<PublicSe
 }
 
 /**
+ * The home page's live block (2026-12-22): the live on air, else the next one planned, with each
+ * title's poster and the background of the first title still to be watched.
+ */
+export type NextLive = Omit<PublicSession, 'titles'> & {
+  titles: (PublicTitle & { poster: Picture | null })[];
+  backdrop: Picture | null;
+};
+
+async function nextLiveFresh(now = new Date()): Promise<NextLive | null> {
+  const sessions = await sessionsWithEntries({
+    from: new Date(now.getTime() - 6 * 3_600_000),
+    statuses: ['PLANNED', 'LIVE'],
+    take: 4,
+  });
+  const s = sessions.find((x) => x.status === 'LIVE') ?? sessions[0];
+  if (!s) return null;
+  const live = s.status === 'LIVE';
+  const ids = [...new Set(s.entries.flatMap((e) => (e.item ? [e.item.id] : [])))];
+  const picture = { select: { width: true, height: true, variants: true, lqip: true } } as const;
+  const media = new Map(
+    (ids.length
+      ? await db().catalogItem.findMany({
+          where: { id: { in: ids } },
+          select: { id: true, poster: picture, backdrop: picture },
+        })
+      : []
+    ).map((i) => [i.id, i]),
+  );
+  const lead = s.entries.find((e) => e.item && !entryDone(e))?.item;
+  return {
+    id: s.id,
+    startsAt: s.startsAt.toISOString(),
+    live,
+    note: s.publicNote,
+    now: live ? nowLabel(s) : null,
+    titles: s.entries.map((e) => ({
+      ...publicTitle(e, s.nowItemId, live),
+      poster: e.item
+        ? pictureFrom(media.get(e.item.id)?.poster ?? null)
+        : (e.segment?.poster ?? null),
+    })),
+    backdrop: lead ? pictureFrom(media.get(lead.id)?.backdrop ?? null) : null,
+  };
+}
+
+/**
  * Cronograma (2026-10-31): every title already booked on an upcoming live (movies, funded series
  * and franchises), grouped by day in São Paulo, plus what was watched on lives that ended in the
  * last two days (parts and events included). Paid titles without a date are not listed. Same
@@ -391,6 +437,7 @@ async function liveStatusFresh(now = new Date()): Promise<LiveStatus> {
 /** Read from memory for a few seconds (2026-12-19, src/server/cache/public.ts). */
 export const liveStatus = publicCached('live.liveStatus', liveStatusFresh);
 export const liveNow = publicCached('live.liveNow', liveNowFresh);
+export const nextLive = publicCached('live.nextLive', nextLiveFresh);
 export const publicSchedule = publicCached('live.publicSchedule', publicScheduleFresh);
 export const cronogramaAt = publicCached('live.cronogramaAt', cronogramaAtFresh);
 export const publicQueue = publicCached('live.publicQueue', publicQueueFresh);

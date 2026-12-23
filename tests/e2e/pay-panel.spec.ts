@@ -183,6 +183,8 @@ test('phones: a small bar with the seats and the button once its button was scro
     return;
   }
   await expect(bar).toBeVisible();
+  // measured once it has slid in
+  await bar.evaluate((el) => Promise.all(el.getAnimations().map((x) => x.finished)));
   // right above the menu, and the end of the footer isn't under it
   const [b, menu, legal] = await Promise.all(
     ['.wf-paybar', '.wf-tabbar', '.wf-footer__legal'].map((x) => page.locator(x).boundingBox()),

@@ -720,3 +720,8 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 - `tests/e2e/pay-panel.spec.ts`: a wrong amount doesn't open the window; every way of closing keeps the text; the exact request; the window whole on the screen; the phone's bar, also after a jump down the page.
 - `tests/e2e/detail-layout.spec.ts`: the card at 2576, 1920, 1280 and 1200 px, beside the text at 1024 and 800, and whole above the menu at 360 and 390, with nothing past its padding.
 - `tests/e2e/design-audit.spec.ts`: what is missing, 44 px targets, the lavender panel, through the window.
+
+## Addendum — visitor data and blank posters (2026-12-23)
+
+- `tests/integration/visitor-cache.test.ts`: with the shared memory on, a team member, a guest and a VIP get their own account and perk one after the other; a shared read that asks for the session fails with the memory on and off. All four fail on the code before this release.
+- `tests/e2e/premium-feel.spec.ts`: with the images held back, every poster on screen fills its card while it loads and after, in the carousel and in the dashboard reached from "Painel". Before: "0 of 174" px in the carousel, 35 slots at 0 px in the dashboard (both screen sizes).

@@ -6,6 +6,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { openGrid } from './support/pages';
+import { seedUser, signIn } from './support/seed';
 
 const SHOTS = 'test-results/premium';
 mkdirSync(SHOTS, { recursive: true });
@@ -77,8 +78,8 @@ test('a slow image shows its soft placeholder, then fades in', async ({ page }, 
   const lq = await page
     .waitForFunction(
       () => {
-        const img = document.querySelector('picture[data-lq] img.is-pending');
-        return (img?.parentElement as HTMLElement | null)?.style.getPropertyValue('--lq');
+        const img = document.querySelector<HTMLElement>('picture[data-lq] img.is-pending');
+        return img?.style.getPropertyValue('--lq');
       },
       undefined,
       { timeout: 5_000 },
@@ -90,4 +91,76 @@ test('a slow image shows its soft placeholder, then fades in', async ({ page }, 
   await page.waitForTimeout(900);
   await page.screenshot({ path: `${SHOTS}/imagens-chegaram-${info.project.name}.png` });
   expect(violations).toEqual([]);
+});
+
+/**
+ * 2026-12-23: a poster still on its way made its <picture> a positioned box with no height, and the
+ * image, placed in the card, collapsed to 0 for good (the carousel, and the dashboard reached from
+ * "Painel"). The image must fill its card while it loads and after.
+ */
+async function holdImages(page: Page) {
+  let hold = false;
+  const held: (() => void)[] = [];
+  await page.route('**/media/**', async (route) => {
+    if (hold) await new Promise<void>((r) => held.push(r));
+    await route.continue().catch(() => {});
+  });
+  return {
+    hold: () => void (hold = true),
+    letGo: () => {
+      hold = false;
+      held.splice(0).forEach((r) => r());
+    },
+  };
+}
+/** On screen: how many posters there are, how many are still on their way, and the ones that don't
+ *  fill their card ("image height of card height"). */
+const posters = (page: Page, card: string) =>
+  page.locator(card).evaluateAll((cards) => {
+    const out = { seen: 0, pending: 0, collapsed: [] as string[] };
+    for (const c of cards) {
+      const box = c.getBoundingClientRect();
+      const img = c.querySelector('picture.wf-pic img');
+      if (!img || !box.width || box.bottom < 0 || box.top > innerHeight) continue;
+      if (box.right < 0 || box.left > innerWidth) continue;
+      const h = Math.round(img.getBoundingClientRect().height);
+      out.seen += 1;
+      if (img.matches('.is-pending, .is-arriving')) out.pending += 1;
+      if (h < box.height - 4) out.collapsed.push(`${h} of ${Math.round(box.height)}`);
+    }
+    return out;
+  });
+
+test('carousel: a poster fills its card while it loads and after', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile-360', 'phones have no poster strip');
+  const card = '.wf-card';
+  const images = await holdImages(page);
+  images.hold();
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect.poll(async () => (await posters(page, card)).pending).toBeGreaterThan(0);
+  expect((await posters(page, card)).collapsed).toEqual([]);
+  images.letGo();
+  await expect.poll(async () => (await posters(page, card)).pending).toBe(0);
+  const done = await posters(page, card);
+  expect(done.seen).toBeGreaterThan(0);
+  expect(done.collapsed).toEqual([]);
+});
+
+test('dashboard: a poster fills its slot, arriving from "Painel" without a page load', async ({
+  page,
+  context,
+}) => {
+  const staff = await seedUser({ role: 'MODERATOR', passkeyVerified: true });
+  await signIn(context, staff.token);
+  const images = await holdImages(page);
+  await page.goto('/perfil');
+  await page.waitForLoadState('networkidle');
+  images.hold();
+  await page.getByRole('link', { name: 'Painel', exact: true }).click();
+  await expect.poll(async () => (await posters(page, '.wf-slot')).seen).toBeGreaterThan(0);
+  await page.waitForTimeout(300);
+  expect((await posters(page, '.wf-slot')).collapsed).toEqual([]);
+  images.letGo();
+  await expect.poll(async () => (await posters(page, '.wf-slot')).pending).toBe(0);
+  expect((await posters(page, '.wf-slot')).collapsed).toEqual([]);
 });

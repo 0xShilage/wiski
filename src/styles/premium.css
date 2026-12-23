@@ -4,26 +4,14 @@
    (--ease-*, --dur-*); everything here keeps still with reduced motion.
    ───────────────────────────────────────────────────────────────────────────── */
 @layer components {
-  /* ── Blur-up: the tiny placeholder behind an image still on its way (ImageFader), stretched and
-     softened on a layer of its own. :where() keeps these weightless, so a container that places
-     its picture (absolute, fixed…) still wins. ── */
-  :where(picture.wf-pic[style]) {
-    display: block;
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-  }
-  picture.wf-pic[style]::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
+  /* ── Blur-up: the tiny placeholder is the background of the image itself (ImageFader), so it has
+     the image's own box and shape and can't move anything. clip-path keeps the blur inside it. ── */
+  picture.wf-pic img:is(.is-pending, .is-arriving) {
     background: var(--lq, none) center / cover no-repeat;
-    filter: blur(14px) saturate(1.15);
-    scale: 1.15;
+    clip-path: inset(0);
   }
   picture.wf-pic img.is-pending {
-    opacity: 0;
+    filter: blur(8px) saturate(1.15);
   }
   @media (prefers-reduced-motion: no-preference) {
     picture.wf-pic img.is-arriving {
@@ -32,8 +20,7 @@
   }
   @keyframes wf-arrive {
     from {
-      opacity: 0;
-      filter: blur(10px);
+      filter: blur(8px) saturate(1.15);
     }
   }
 

@@ -1,4 +1,5 @@
 import 'server-only';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { cache } from 'react';
 import { getEnv } from '../env';
 
@@ -19,7 +20,20 @@ import { getEnv } from '../env';
  *   title page and its metadata read the title once.
  *
  * Only for reads that are the same for every visitor and are never used to decide a write.
+ *
+ * Enforced since 2026-12-23: the session can't be read inside a wrapped read, with the cache on or
+ * off. `getCurrentSession` calls `refuseInSharedRead`, which throws there. An error page is better
+ * than one visitor's data on another visitor's screen.
  */
+const sharedRead = new AsyncLocalStorage<string>();
+
+/** Throws when called (at any depth) inside a `publicCached` read. */
+export function refuseInSharedRead(what: string): void {
+  const name = sharedRead.getStore();
+  if (name) {
+    throw new Error(`publicCached("${name}") read ${what}: it differs per visitor, never cache it`);
+  }
+}
 
 type Entry = { at: number; value: Promise<unknown> };
 
@@ -68,13 +82,14 @@ export function publicCached<A extends unknown[], R>(
   name: string,
   load: (...args: A) => Promise<R>,
 ): (...args: A) => Promise<R> {
+  const guarded = (...args: A) => sharedRead.run(name, () => load(...args));
   return async (...args: A): Promise<R> => {
-    if (args.some((a) => a instanceof Date)) return load(...args);
+    if (args.some((a) => a instanceof Date)) return guarded(...args);
     const key = `${name}:${JSON.stringify(args)}`;
     const memo = perRender();
     let value = memo.get(key);
     if (!value) {
-      value = remember(key, () => load(...args), Date.now());
+      value = remember(key, () => guarded(...args), Date.now());
       memo.set(key, value);
     }
     return structuredClone((await value) as R);

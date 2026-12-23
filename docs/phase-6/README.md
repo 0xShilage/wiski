@@ -1053,7 +1053,7 @@ Measured first on the production build with the dev seed (`scripts/perf/measure-
   - Images were already AVIF + WebP at several widths, lazy below the fold, content-hashed and cached for a year. One leak: the Filmes hero warmed its neighbours' backdrops as WebP at the wrong width, a file the browser then never used.
   - A slower AVIF encoder (effort 5–7 instead of 3) saves only 2–8 % per file for 4–10× the upload time: kept at 3.
 - **Public data cache** (`src/server/cache/public.ts`, `publicCached`):
-  - The reads that are the same for every visitor stay in memory for `PUBLIC_CACHE_SECONDS` (unset: 5 s in production, off in development and tests). Wrapped: live status and schedule, Fila, Cronograma, releases, season and home popup, the catalog lists and title pages, watched titles and progress, rankings, ratings, open badges, the queue card, the checkout props, the total goal, links, the supporters' wall and the next birthdays.
+  - The reads that are the same for every visitor stay in memory for `PUBLIC_CACHE_SECONDS` (unset: 5 s in production, off in development and tests). Wrapped: live status and schedule, Fila, Cronograma, releases, season and home popup, the catalog lists and title pages, watched titles and progress, rankings, ratings, open badges, the queue card, the checkout's shared part (§88), the total goal, links, the supporters' wall and the next birthdays.
   - One load per key at a time: visitors arriving together share one query.
   - Each caller gets its own copy (`structuredClone`), so nothing a page does to its data reaches the next visitor.
   - Failures are not kept. A call that pins the clock (a Date argument: tests, jobs) always reads the database.
@@ -1218,3 +1218,23 @@ On the user's screen (2576×935) the second step of §84 was 1,082×1,094 px: ta
 - `ItemDetail` splits the text into `.wf-detail__head` and `.wf-detail__body` (grid areas), so phones can put the card between them; pages without an open payment look the same.
 - With every remaining seat held by an unpaid Pix the card said "Faltam só R$ 0,00"; it now says they are reserved and may open again.
 - The acceptance reads "Li e aceito os termos, a privacidade e o reembolso", with the same two links.
+
+## 88. Visitor data out of the shared memory, and posters that collapsed (2026-12-23)
+
+Two bugs the user reported.
+
+**An e-mail shown to other people.** "Pedido na conta …" on a title page could show the e-mail of whoever had opened a title page up to 5 seconds before.
+
+- Cause: §74's shared memory wrapped the whole of `checkoutProps`, and part of it is about the visitor (`signedIn.email` and the VIP/team perk). Every signed-in person could be affected, not one account. It ran from the release with #144 until this one.
+- What it did not do: orders were never tied to the wrong account, and nobody got someone else's perk. The order route reads the session again. A guest who got the wrong card had no e-mail field, so their order was refused ("Informe um e-mail…").
+- Fix (`src/server/checkout/page-props.ts`): only the shared part (open or closed, legal versions, tiers, minimum) is kept in memory. The session is read on every request.
+- Lock (`src/server/cache/public.ts`, `refuseInSharedRead`): `getCurrentSession` throws when called at any depth inside a `publicCached` read, with the memory on or off. The mistake can't pass the tests again.
+- Tests: `tests/integration/visitor-cache.test.ts` (a member of the team, a guest and a VIP one after the other, with the memory on; the lock with it on and off). All fail on the old code.
+
+**Blank posters** in the carousel and in the dashboard's catalogue.
+
+- Cause: while an image with a placeholder was on its way, `ImageFader` put a `style` attribute on its `<picture>`, and the CSS turned that into a positioned box. Where the image is placed in the card (`.wf-card`, `.wf-slot`, `.wf-drop`), it was now measured against a box with no height: 0 px, also after loading. The dashboard had it only when reached from "Painel" (no page load).
+- Fix: the placeholder is the background of the `<img>` itself, so it can't change any box. The image comes into focus from the placeholder instead of fading in from nothing. No file was missing and nothing has to be uploaded again.
+- Tests: `tests/e2e/premium-feel.spec.ts` holds the images back and measures them while they load and after, in both places.
+
+No migration.

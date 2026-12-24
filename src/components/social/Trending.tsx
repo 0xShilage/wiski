@@ -118,7 +118,7 @@ export function Trending({
       <section className="wf-block" aria-labelledby="ea-tags">
         <div className="wf-block__head">
           <h2 id="ea-tags">Hashtags acompanhadas</h2>
-          <span>{tags.list.length} guardadas</span>
+          <span>{tags.list.length === 1 ? '1 guardada' : `${tags.list.length} guardadas`}</span>
         </div>
         {tags.list.length ? (
           <ul className="wf-taglist">

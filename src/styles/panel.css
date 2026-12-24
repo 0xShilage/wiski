@@ -290,6 +290,7 @@
     display: flex;
     align-items: center;
     font-family: var(--font-display);
+    padding: 8px 0;
     font-size: clamp(34px, 2.6vw, 46px);
     font-weight: 400;
     line-height: 1;
@@ -1639,8 +1640,10 @@
   }
   .wf-taglist li {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    max-width: 100%;
+    gap: 0 12px;
     padding: 2px 4px 2px 14px;
     border-radius: 11px;
     background: var(--color-surface-2);
@@ -1985,6 +1988,13 @@
 
 /* the rest of Site (2026-12-24): history, settings, messages, the catalog's list, previews */
 @layer components {
+  /* a link inside a sentence is told by more than its color */
+  .wf-block p a:not(.wf-btn),
+  .wf-block label a {
+    color: var(--color-lavender);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   /* rows that scroll sideways hold their own screen-reader words (.sr-only is absolute): without
      this a phone's page gets wider than its screen */
   .wf-cores__legend,

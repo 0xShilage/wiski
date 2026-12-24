@@ -7,7 +7,7 @@ import { getEnv } from '@/server/env';
 import { ELEVEN_MODELS, elevenVoices, getAlertSettings, VOICES } from '@/server/overlay/alerts';
 import { listOverlayKeys } from '@/server/overlay/keys';
 
-export const metadata: Metadata = { title: 'Overlays (OBS)' };
+export const metadata: Metadata = { title: 'Telas do OBS' };
 
 /** /admin/overlays — moderators and the streamer (2026-11-08), passkey ≤ 10 min. */
 export default async function OverlaysPage() {
@@ -19,8 +19,7 @@ export default async function OverlaysPage() {
   return (
     <AdminShell
       active="overlays"
-      title="Overlays (OBS)"
-      lead="Chaves para as fontes de navegador do OBS. Cada chave abre só os widgets marcados e pode ser revogada a qualquer momento."
+      lead="Chaves para as fontes de navegador do OBS. Cada chave abre só os widgets marcados. Não mostre o endereço na live."
       {...p.shell}
     >
       <div className="grid gap-4">

@@ -3,6 +3,7 @@
  * as waiting, the next live and the Fila show, and the search finds titles and people.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
+import { listCampaigns } from '@/server/admin/campaigns';
 import { opsCounts } from '@/server/admin/counts';
 import { adminSearch } from '@/server/admin/search';
 import { todayOverview } from '@/server/admin/today';
@@ -34,6 +35,34 @@ async function campaignFor(daysLeft: number, raised = 500) {
 beforeEach(async () => {
   await clearCatalog();
   await db().streamSession.deleteMany({});
+});
+
+describe('Financeiro › Vaquinhas', () => {
+  it('lists the campaigns on the site, the closest deadline first, with their state', async () => {
+    const far = await campaignFor(10, 1_500);
+    const paused = await campaignFor(-1);
+    const soon = await campaignFor(2);
+    const funded = await campaignFor(20, 2_000);
+    await db().campaign.update({
+      where: { itemId: funded.id },
+      data: { status: 'FUNDED', fundedAt: new Date() },
+    });
+    // off the site: not here
+    const archived = await campaignFor(5);
+    await db().catalogItem.update({
+      where: { id: archived.id },
+      data: { status: 'ARCHIVED', archivedAt: new Date(), slot: null },
+    });
+
+    const rows = await listCampaigns();
+    expect(rows.map((r) => [r.itemId, r.state, r.soon])).toEqual([
+      [paused.id, 'PAUSED', true],
+      [soon.id, 'OPEN', true],
+      [far.id, 'OPEN', false],
+      [funded.id, 'FUNDED', false],
+    ]);
+    expect(rows[2]).toMatchObject({ raisedCents: 1_500, goalCents: 2_000, kind: 'MOVIE' });
+  });
 });
 
 describe('Admin › Hoje', () => {

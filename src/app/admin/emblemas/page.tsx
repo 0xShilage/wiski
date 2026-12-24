@@ -13,7 +13,6 @@ export default async function BadgesAdminPage() {
   return (
     <AdminShell
       active="emblemas"
-      title="Emblemas"
       lead="Emblemas de edição limitada para eventos da live (maratonas, sessões especiais). Quem estiver lá resgata em /emblemas enquanto o período está aberto — com a palavra dita na live, se você definir uma."
       {...p.shell}
     >

@@ -344,7 +344,7 @@
 
   /* ── Moderation queue (dashboard) ── */
   .wf-admin--two {
-    grid-template-columns: clamp(200px, 14vw, 260px) minmax(0, 1fr);
+    grid-template-columns: 112px minmax(0, 1fr);
   }
   .wf-admin--two > main,
   .wf-admin--two > .wf-mod {
@@ -354,6 +354,7 @@
   .wf-mod {
     padding: 28px clamp(16px, 3vw, 40px) 48px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
     align-content: start;
     min-width: 0;
@@ -415,11 +416,6 @@
     font-size: 14px;
   }
 
-  @media (max-width: 1199px) {
-    .wf-admin--two {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
   @media (max-width: 900px) {
     .wf-reviews-grid,
     .wf-mod__entry {

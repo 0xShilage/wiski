@@ -43,7 +43,16 @@ function pill(status: string) {
  * with the order since 2026-11-04 — here they can be hidden and shown again), and — for the
  * streamer — accepting an order that needs attention or the exception refund.
  */
-export function OrdersBoard({ initial, role }: { initial: Page; role: StaffRole }) {
+export function OrdersBoard({
+  initial,
+  role,
+  manualOpen = false,
+}: {
+  initial: Page;
+  role: StaffRole;
+  /** ?novo=1 (2026-12-24, "Criar › Já pago"): the form starts open */
+  manualOpen?: boolean;
+}) {
   const [filter, setFilter] = useState<Filter>(initial.counts.attention ? 'attention' : 'all');
   const [page, setPage] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -104,6 +113,7 @@ export function OrdersBoard({ initial, role }: { initial: Page; role: StaffRole 
       ) : null}
       <>
         <ManualPaymentForm
+          startOpen={manualOpen}
           onDone={(text, ok) => {
             setToast({ ok, text });
             void load(filter);

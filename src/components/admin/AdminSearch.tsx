@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { IconSearch, IconUser, IconFilm, IconChevronRight } from '@/components/ui/icons';
-import { adminHref, matchSections } from '@/lib/admin/nav';
+import { IconSearch, IconUser, IconFilm, IconChevronRight, IconPlus } from '@/components/ui/icons';
+import { ADMIN_ACTIONS, adminHref, labelOf, matchActions, matchSections } from '@/lib/admin/nav';
 import { adminFetch } from '@/lib/passkey-client';
 import { ROLE_LABEL, type RoleName } from '@/lib/roles';
 import { KIND_UI } from './types';
@@ -21,7 +21,7 @@ type Row = {
   label: string;
   sub: string;
   href: string;
-  icon: 'section' | 'title' | 'person';
+  icon: 'action' | 'section' | 'title' | 'person';
 };
 
 const STATUS_PT: Record<string, string> = {
@@ -34,8 +34,8 @@ const STATUS_PT: Record<string, string> = {
 };
 
 /**
- * The panel's quick search (2026-12-19): Ctrl+K (⌘K on a Mac) or the search button. Sections are
- * matched here; titles and people come from GET /api/v1/admin/search. Arrows choose, Enter opens.
+ * The panel's quick search (2026-12-19): Ctrl+K (⌘K on a Mac) or the search button. Things to do
+ * (2026-12-24) and sections are matched here; titles and people come from GET /api/v1/admin/search. Arrows choose, Enter opens.
  */
 export function AdminSearch({ open, onClose }: { open: boolean; onClose: () => void }) {
   const id = useId();
@@ -83,12 +83,22 @@ export function AdminSearch({ open, onClose }: { open: boolean; onClose: () => v
 
   const text = q.trim();
   const live = remote && remote.q === text ? remote : null;
+  // before anything is typed, the things done most often
+  const actions = text ? matchActions(text).slice(0, 4) : ADMIN_ACTIONS.slice(0, 4);
   const rows: Row[] = [
+    ...actions.map((a) => ({
+      key: `a:${a.label}`,
+      group: 'Fazer',
+      label: a.label,
+      sub: labelOf(a.where),
+      href: adminHref(a.where, a.query),
+      icon: 'action' as const,
+    })),
     ...matchSections(text).map((s) => ({
       key: `s:${s.id}`,
-      group: 'Seções do painel',
+      group: 'Abrir',
       label: s.label,
-      sub: 'Abrir a seção',
+      sub: s.place || 'Seção do painel',
       href: adminHref(s.id),
       icon: 'section' as const,
     })),
@@ -149,7 +159,7 @@ export function AdminSearch({ open, onClose }: { open: boolean; onClose: () => v
             id={`${id}-q`}
             type="search"
             className="wf-asearch__input"
-            placeholder="Seção, título ou @pessoa"
+            placeholder="Página, título, @pessoa ou o que fazer"
             autoComplete="off"
             spellCheck={false}
             maxLength={60}
@@ -193,6 +203,8 @@ export function AdminSearch({ open, onClose }: { open: boolean; onClose: () => v
                       <IconUser className="wf-ico" />
                     ) : r.icon === 'title' ? (
                       <IconFilm className="wf-ico" />
+                    ) : r.icon === 'action' ? (
+                      <IconPlus className="wf-ico" />
                     ) : (
                       <IconChevronRight className="wf-ico" />
                     )}

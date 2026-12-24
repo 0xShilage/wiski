@@ -1,5 +1,5 @@
 'use client';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { formatBRL } from '@/lib/catalog/pricing';
 import type { ManualCandidateView } from '@/lib/admin/types';
 import { adminFetch } from '@/lib/passkey-client';
@@ -17,9 +17,15 @@ const KIND_GROUP = {
  * enters the queue like a site sale — a movie is sponsored, a contribution counts towards its
  * campaign — without a Pix, an e-mail or a stream alert.
  */
-export function ManualPaymentForm({ onDone }: { onDone: (text: string, ok: boolean) => void }) {
+export function ManualPaymentForm({
+  onDone,
+  startOpen = false,
+}: {
+  onDone: (text: string, ok: boolean) => void;
+  startOpen?: boolean;
+}) {
   const id = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const [list, setList] = useState<ManualCandidateView[] | null>(null);
   const [itemId, setItemId] = useState('');
   const [amount, setAmount] = useState('');
@@ -38,6 +44,22 @@ export function ManualPaymentForm({ onDone }: { onDone: (text: string, ok: boole
     if (r.ok) setList(r.data.candidates);
     else setError(r.problem.detail);
   }
+
+  // opened by the address: the titles still have to come
+  useEffect(() => {
+    if (!startOpen) return;
+    let gone = false;
+    void adminFetch<{ candidates: ManualCandidateView[] }>('/api/v1/admin/orders/manual').then(
+      (r) => {
+        if (gone) return;
+        if (r.ok) setList(r.data.candidates);
+        else setError(r.problem.detail);
+      },
+    );
+    return () => {
+      gone = true;
+    };
+  }, [startOpen]);
 
   function choose(v: string) {
     setItemId(v);

@@ -5,20 +5,18 @@ import { adminFetch } from '@/lib/passkey-client';
 import { BulkAdd } from './BulkAdd';
 import { ItemEditor } from './ItemEditor';
 import { AdminNav } from './AdminNav';
-import {
-  ADMIN_GROUPS_OPEN_BY_DEFAULT,
-  type AdminCounts,
-  type AdminGroupId,
-  type AdminSection,
-} from '@/lib/admin/nav';
+import type { AdminCounts, AdminSection } from '@/lib/admin/nav';
+import { LIVE_LIMIT } from '@/lib/catalog/pricing';
+import { AdminHead } from './AdminTabs';
 import { SlotBoard } from './SlotBoard';
 import { type AdminItem, type AdminListItem, KIND_UI, type Kind, tileState } from './types';
 import type { StaffRole } from '@/lib/roles';
 
 type Counts = Record<Kind, number>;
+const KINDS: Kind[] = ['MOVIE', 'SERIES', 'FRANCHISE', 'ANIME'];
 
 /**
- * /admin/catalogo (11 §4, design §4): sidebar with the live counts, the slot board and the editor.
+ * /admin/catalogo (11 §4, design §4): the kinds with their live counts, the slot board and the editor.
  * State lives here; every call goes through adminFetch (passkey re-check inline, step-up prompts).
  */
 export function Dashboard({
@@ -28,7 +26,8 @@ export function Dashboard({
   initialItem,
   user,
   ops = { waiting: 0, attention: 0, unread: 0, suggestions: 0, roleta: 0, campaigns: 0 },
-  nav = { open: [...ADMIN_GROUPS_OPEN_BY_DEFAULT], hidden: [] },
+  hidden = [],
+  startNew: startsNew = false,
 }: {
   initialKind: Kind;
   initialItems: AdminListItem[];
@@ -37,15 +36,17 @@ export function Dashboard({
   user: { username: string; role: StaffRole | 'USER' };
   /** the menu's badges (moderation, orders, contact…) */
   ops?: AdminCounts;
-  /** the menu's open groups and sections out of season (2026-12-19) */
-  nav?: { open: AdminGroupId[]; hidden: AdminSection[] };
+  /** sections out of season (2026-12-19) */
+  hidden?: AdminSection[];
+  /** ?novo=1 (2026-12-24, "Criar › Título"): open with an empty form */
+  startNew?: boolean;
 }) {
   const [kind, setKind] = useState<Kind>(initialKind);
   const [items, setItems] = useState(initialItems);
   const [counts, setCounts] = useState(initialCounts);
   const [item, setItem] = useState<AdminItem | null>(initialItem);
   const [newSlot, setNewSlot] = useState<number | null | undefined>(
-    initialItem ? undefined : undefined,
+    startsNew && !initialItem ? null : undefined,
   );
   const [editorKey, setEditorKey] = useState(0);
   /** "Adicionar vários" (2026-11-15) open in the editor column */
@@ -127,40 +128,59 @@ export function Dashboard({
 
   return (
     <div className="wf-admin">
-      <AdminNav
-        active="catalogo"
-        counts={ops}
-        catalog={counts}
-        open={nav.open}
-        hidden={nav.hidden}
-        user={user}
-        catalogKind={kind}
-        onCatalogKind={(k) => void switchKind(k)}
-      />
+      <AdminNav active="catalogo" counts={ops} hidden={hidden} user={user} />
 
       <section className="wf-admin__board" aria-labelledby="board-title">
+        <AdminHead
+          active="catalogo"
+          title={KIND_UI[kind].many}
+          counts={ops}
+          hidden={hidden}
+          headingId="board-title"
+          actions={
+            <div className="wf-admin__head-actions">
+              <button
+                type="button"
+                className="wf-btn wf-btn--ghost wf-btn--sm"
+                aria-pressed={bulk}
+                onClick={() => {
+                  setItem(null);
+                  setNewSlot(undefined);
+                  setBulk(true);
+                  syncUrl(kind, null);
+                }}
+              >
+                Adicionar vários
+              </button>
+              <button
+                type="button"
+                className="wf-btn wf-btn--neon wf-btn--sm"
+                onClick={() => startNew(null)}
+              >
+                <IconPlus /> {KIND_UI[kind].nova}
+              </button>
+            </div>
+          }
+        />
         <div className="wf-admin__head">
-          <h1 className="wf-h1" id="board-title">
-            {KIND_UI[kind].many}
-          </h1>
-          <div className="wf-admin__head-actions">
-            <button
-              type="button"
-              className="wf-btn wf-btn--ghost"
-              aria-pressed={bulk}
-              onClick={() => {
-                setItem(null);
-                setNewSlot(undefined);
-                setBulk(true);
-                syncUrl(kind, null);
-              }}
-            >
-              Adicionar vários
-            </button>
-            <button type="button" className="wf-btn wf-btn--neon" onClick={() => startNew(null)}>
-              <IconPlus /> {KIND_UI[kind].nova}
-            </button>
-          </div>
+          <nav aria-label="Tipos de título" className="wf-achips">
+            {KINDS.map((k) => (
+              <a
+                key={k}
+                href={`/admin/catalogo?tipo=${KIND_UI[k].tipo}`}
+                aria-current={k === kind ? 'page' : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  void switchKind(k);
+                }}
+              >
+                {KIND_UI[k].many}{' '}
+                <small>
+                  {counts[k] ?? 0}/{LIVE_LIMIT[k]}
+                </small>
+              </a>
+            ))}
+          </nav>
         </div>
         <ul className="wf-legend" aria-label="Legenda">
           <li className="s-ACTIVE">Ativo</li>

@@ -213,3 +213,38 @@ export const IconGrid = ({ className }: P) => (
     <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" />
   </svg>
 );
+/* the panel's side menu (2026-12-24) */
+export const IconHome = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 11l8-7 8 7M6 10v9h12v-9" />
+  </svg>
+);
+export const IconBroadcast = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <circle cx="12" cy="12" r="2.2" />
+    <path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14" />
+  </svg>
+);
+export const IconCard = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <rect x="3" y="5.5" width="18" height="13" rx="2" />
+    <path d="M3 10h18M7 14.5h3" />
+  </svg>
+);
+export const IconPeople = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <circle cx="9" cy="8.5" r="3.5" />
+    <path d="M2.5 19.5a6.5 6.5 0 0 1 13 0M16 5.300a3.5 3.5 0 0 1 0 6.400M18 14.200a6.5 6.5 0 0 1 3.5 5.300" />
+  </svg>
+);
+export const IconWindow = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M3 9h18" />
+  </svg>
+);
+export const IconMenu = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </svg>
+);

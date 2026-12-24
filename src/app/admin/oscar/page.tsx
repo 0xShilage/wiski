@@ -14,7 +14,6 @@ export default async function OscarAdminPage() {
   return (
     <AdminShell
       active="oscar"
-      title="Oscar"
       lead="A contagem regressiva e o quadro de categorias da página Oscar. As pré-listas da Academia saem em 15 de dezembro e os indicados em 21 de janeiro: cole aqui quando saírem."
       {...p.shell}
     >

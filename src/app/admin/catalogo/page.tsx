@@ -48,7 +48,8 @@ export default async function CatalogoPage({ searchParams }: Props) {
       initialItem={item && item.kind === kind ? item : null}
       user={{ username: ctx.user.username ?? 'moderacao', role: ctx.user.role }}
       ops={ops}
-      nav={nav}
+      hidden={nav.hidden}
+      startNew={params.novo === '1'}
     />
   );
 }

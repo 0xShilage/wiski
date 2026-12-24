@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { adminPage } from '@/components/admin/admin-page';
-import { KIND_UI } from '@/components/admin/types';
 import { IconCheck, IconPlus } from '@/components/ui/icons';
 import { formatBRL } from '@/lib/catalog/pricing';
 import { todayOverview, type TodayOverview } from '@/server/admin/today';
@@ -58,13 +57,13 @@ function todos(o: TodayOverview): Todo[] {
       key: `camp:${k.itemId}`,
       n: 1,
       title: k.paused
-        ? `Campanha pausada: ${k.title}`
+        ? `Vaquinha pausada: ${k.title}`
         : k.daysLeft === 0
-          ? `Campanha pausa hoje: ${k.title}`
-          : `Campanha pausa em ${plural(k.daysLeft ?? 0, 'dia', 'dias')}: ${k.title}`,
+          ? `Vaquinha pausa hoje: ${k.title}`
+          : `Vaquinha pausa em ${plural(k.daysLeft ?? 0, 'dia', 'dias')}: ${k.title}`,
       detail: `${formatBRL(k.raisedCents)} de ${formatBRL(k.goalCents)}. Prorrogue ou baixe a meta.`,
-      where: 'Catálogo',
-      href: `/admin/catalogo?${new URLSearchParams({ tipo: KIND_UI[k.kind].tipo, item: k.itemId })}`,
+      where: 'Vaquinhas',
+      href: '/admin/vaquinhas',
       action: 'Prorrogar',
       urgent: true,
     });
@@ -75,7 +74,7 @@ function todos(o: TodayOverview): Todo[] {
       n: c.waiting,
       title: c.waiting === 1 ? 'Avaliação esperando moderação' : 'Avaliações esperando moderação',
       detail: 'Escondidas automaticamente ou com denúncias abertas.',
-      where: 'Moderação',
+      where: 'Avaliações',
       href: '/admin/moderacao',
       action: 'Moderar',
     });
@@ -108,7 +107,7 @@ function todos(o: TodayOverview): Todo[] {
       n: c.unread,
       title: c.unread === 1 ? 'Mensagem de contato não lida' : 'Mensagens de contato não lidas',
       detail: 'Pelo formulário de contato do site.',
-      where: 'Contato',
+      where: 'Mensagens',
       href: '/admin/contato',
       action: 'Ler',
     });
@@ -130,13 +129,21 @@ export default async function HojePage() {
       : 0;
 
   return (
-    <AdminShell active="hoje" title="Hoje" {...p.shell}>
+    <AdminShell active="hoje" {...p.shell}>
       <div className="wf-today__actions">
-        <Link href="/admin/catalogo" prefetch={false} className="wf-btn wf-btn--ghost wf-btn--sm">
+        <Link
+          href="/admin/catalogo?novo=1"
+          prefetch={false}
+          className="wf-btn wf-btn--ghost wf-btn--sm"
+        >
           <IconPlus className="wf-ico" />
           Novo título
         </Link>
-        <Link href="/admin/pedidos" prefetch={false} className="wf-btn wf-btn--ghost wf-btn--sm">
+        <Link
+          href="/admin/pedidos?novo=1"
+          prefetch={false}
+          className="wf-btn wf-btn--ghost wf-btn--sm"
+        >
           <IconCheck className="wf-ico" />
           Registrar Já pago
         </Link>
@@ -237,7 +244,7 @@ export default async function HojePage() {
                 prefetch={false}
                 className="wf-btn wf-btn--ghost wf-btn--sm"
               >
-                Modo ao vivo
+                Abrir a live
               </Link>
             </div>
           </section>

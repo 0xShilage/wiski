@@ -8,7 +8,7 @@ import { daysOff } from '@/server/live/daysoff';
 import { queue, sessionsWithEntries } from '@/server/live/schedule';
 import { staffRole } from '@/lib/roles';
 
-export const metadata: Metadata = { title: 'Agenda da live' };
+export const metadata: Metadata = { title: 'Agenda' };
 
 /** /admin/agenda — sessions and the queue (MODERATOR+, passkey). */
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000);
@@ -30,8 +30,7 @@ export default async function AgendaPage() {
   return (
     <AdminShell
       active="agenda"
-      title="Agenda da live"
-      lead="Crie as sessões e coloque nelas os filmes pagos, alguns episódios de uma série ou um filme de uma franquia com meta atingida, e eventos seus (ex.: Jogando com os Viewers). Durante a live marque o que está passando e o que foi assistido — o fim de um filme, série ou franquia abre as avaliações."
+      lead="Crie as lives e coloque nelas os títulos pagos, episódios e eventos seus. Durante a live, marque o que está passando e o que terminou: o fim de um título abre as avaliações."
       {...p.shell}
     >
       <AgendaBoard initial={initial} role={staffRole(p.ctx.user.role)} />

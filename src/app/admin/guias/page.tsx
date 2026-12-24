@@ -15,7 +15,6 @@ export default async function GuidesAdminPage() {
   return (
     <AdminShell
       active="guias"
-      title="Guia de Winden"
       lead="As fotos dos personagens do guia de Dark (/guias/dark), das duas temporadas. Cada foto só aparece no guia junto com a pessoa, no episódio em que ela aparece."
       {...p.shell}
     >

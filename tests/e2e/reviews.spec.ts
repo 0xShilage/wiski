@@ -215,7 +215,7 @@ test('a moderator dismisses a report and hides a review from the queue', async (
   const mod = await seedUser({ role: 'MODERATOR', passkeyVerified: true });
   await signIn(context, mod.token);
   await page.goto('/admin/moderacao');
-  await expect(page.getByRole('heading', { name: 'Moderação', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Avaliações', level: 1 })).toBeVisible();
 
   const entryA = page.locator('.wf-mod__entry', { hasText: 'Fila: dispensar' });
   await expect(entryA.getByText('denúncia e2e')).toBeVisible();

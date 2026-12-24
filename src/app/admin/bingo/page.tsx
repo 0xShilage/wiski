@@ -13,7 +13,6 @@ export default async function BingoAdminPage() {
   return (
     <AdminShell
       active="bingo"
-      title="Bingo"
       lead="Marque cada item quando ele acontecer no chat ou na live. Quem completar uma linha aparece na live (alerta de Novo patrocínio) e no chat. Tudo recomeça às 16h."
       {...p.shell}
     >

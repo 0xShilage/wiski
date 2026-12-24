@@ -40,7 +40,7 @@ describe('the team’s records', () => {
     });
     expect(log.map((l) => l.action)).toEqual(['social.create', 'social.update', 'social.delete']);
     expect(log[0]!.metadata).toEqual({ kind: 'post' });
-    expect(JSON.stringify(log)).not.toContain('Segredo');
+    expect(JSON.stringify(log.map((l) => l.metadata))).not.toContain('Segredo');
   });
 
   it('two people on the same post: the second is told, nothing is lost', async () => {

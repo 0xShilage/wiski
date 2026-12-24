@@ -11,6 +11,7 @@ export function AdminShell({
   user,
   counts,
   hidden,
+  viewOnly = false,
   children,
 }: {
   active: AdminSection;
@@ -18,6 +19,7 @@ export function AdminShell({
   user: { username: string | null; role: Role };
   counts: AdminCounts;
   hidden: AdminSection[];
+  viewOnly?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -25,6 +27,9 @@ export function AdminShell({
       <AdminNav active={active} counts={counts} hidden={hidden} user={user} />
       <section className="wf-mod" aria-labelledby="adm-title">
         <AdminHead active={active} counts={counts} hidden={hidden} headingId="adm-title" />
+        {viewOnly ? (
+          <p className="wf-warnbox">Aqui você só pode ver. Para mudar algo, fale com o Streamer.</p>
+        ) : null}
         {lead ? <p className="wf-ahead__lead">{lead}</p> : null}
         {children}
       </section>

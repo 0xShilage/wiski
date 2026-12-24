@@ -18,7 +18,8 @@ import {
 } from '@/server/payments/jobs';
 import { closeRealtime } from '@/server/realtime/events';
 import { disconnectDb } from '@/server/db';
-import { disconnectRedis } from '@/server/redis';
+import { disconnectRedis, redis } from '@/server/redis';
+import { WORKER_SEEN_KEY } from '@/server/admin/health-keys';
 import { purgeContact } from '@/server/contact/contact';
 import { purgeSuggestions } from '@/server/suggestions/suggestions';
 import { purgeRoletaNada } from '@/server/roleta/roleta';
@@ -83,6 +84,12 @@ const jobs: Job[] = [
   { name: 'users.nameBadges', everyMs: 6 * 3_600_000, run: () => revalidateNameBadges() },
   // "Agendar publicação" (2026-11-15): movie drafts whose time has come go live
   { name: 'catalog.scheduled', everyMs: 30_000, run: () => publishScheduled() },
+  // "Saúde do site" (2026-12-24): the panel sees that the worker is alive
+  {
+    name: 'worker.seen',
+    everyMs: 30_000,
+    run: () => redis().set(WORKER_SEEN_KEY, String(Date.now()), 'EX', 600),
+  },
   // the panel's lists from outside (2026-12-24): cases, searches, most read, Netflix
   { name: 'panel.feeds', everyMs: 60_000, run: () => refreshDueFeeds() },
   {

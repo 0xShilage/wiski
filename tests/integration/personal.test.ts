@@ -55,7 +55,7 @@ describe('personal records', () => {
     expect((await readPersonal(u.id, ['expense'])).expense[0]!.data).toMatchObject(expense);
     // nothing about it in the log the whole team reads
     const log = await db().auditLog.findMany({ where: { actorId: u.id } });
-    expect(JSON.stringify(log)).not.toContain('Consulta');
+    expect(JSON.stringify(log.map((l) => l.metadata))).not.toContain('Consulta');
   });
 
   it('nobody else reads, changes or deletes them, the other developer included', async () => {

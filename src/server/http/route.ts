@@ -2,6 +2,8 @@ import 'server-only';
 import type { NextRequest } from 'next/server';
 import { type z } from 'zod';
 import type { Session, User } from '@/generated/prisma/client';
+import { apiVerdict } from '@/lib/admin/access';
+import { accessOf } from '../admin/access';
 import { type AuditAction, type AuditEntry, audit } from '../audit/audit';
 import { COOKIE } from '../auth/cookies';
 import { factorList, factorsOf, hasFactor, isMfaFresh } from '../auth/mfa';
@@ -23,7 +25,7 @@ import { requestIdFrom } from './request-id';
  * The guard pipeline (03 §2). Every Route Handler is wrapped; order matters:
  *
  *   requestId → method allow-list → body size/content-type → rate limit (IP)
- *   → session load → rate limit (user) → access/RBAC → CSRF (mutations) → passkey (admin)
+ *   → session load → rate limit (user) → access/RBAC (+ a moderator's own limits) → CSRF (mutations) → passkey (admin)
  *   → step-up → Turnstile (where marked) → Zod parse (.strict) → handler (+ audit)
  *   → problem+json mapping
  */
@@ -253,6 +255,15 @@ export function route<
       if (options.access !== 'public') {
         if (!ctxSession) throw Problems.unauthenticated();
         if (!meetsAccess(ctxSession.user.role, options.access)) throw Problems.notFound();
+        // 6b. "Quem pode o quê": a moderator's own limits, by place of the panel
+        if (options.access === 'moderator' && ctxSession.user.role === 'MODERATOR') {
+          const limits = await accessOf(ctxSession.user);
+          const verdict = apiVerdict(limits, req.nextUrl.pathname, isMutation);
+          if (verdict === 'hidden') throw Problems.notFound();
+          if (verdict === 'readonly') {
+            throw new HttpError(403, 'VIEW_ONLY', 'Aqui você só pode ver. Fale com o Streamer.');
+          }
+        }
       }
 
       // 7. CSRF on mutations

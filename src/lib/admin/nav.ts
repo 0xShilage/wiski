@@ -412,6 +412,15 @@ export function tabPending(t: AdminTab, c: AdminCounts): number {
   return t.links.reduce((sum, l) => sum + (l.badge ? c[l.badge] : 0), 0);
 }
 
+/** The badges without those of sections the person doesn't have. */
+export function countsWithout(c: AdminCounts, closed: AdminSection[]): AdminCounts {
+  const out = { ...c };
+  for (const l of ADMIN_PLACES.flatMap((p) => p.tabs.flatMap((t) => t.links))) {
+    if (l.badge && closed.includes(l.id)) out[l.badge] = 0;
+  }
+  return out;
+}
+
 /** Everything waiting, for the "Hoje" badge. */
 export function totalPending(c: AdminCounts): number {
   return c.waiting + c.attention + c.unread + c.suggestions + c.roleta + c.campaigns;

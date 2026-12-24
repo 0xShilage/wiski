@@ -2,6 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 import type { Role } from '@/generated/prisma/enums';
 import type { Prisma, PrismaClient } from '@/generated/prisma/client';
+import { ACCESS_PLACES, LEVELS, type AccessPlace, type Level } from '@/lib/admin/access';
 import { avatarKeySchema } from '@/lib/avatars';
 import { SEASONS } from '@/lib/season';
 import { SOCIAL_KINDS, type SocialKind } from '@/lib/social/schema';
@@ -44,6 +45,8 @@ const orderStatus = z.enum([
 const moderationStatus = z.enum(['VISIBLE', 'AUTO_HIDDEN', 'HIDDEN', 'REMOVED']);
 const textDecision = z.enum(['APPROVED', 'REJECTED']);
 const role = z.enum(['USER', 'MODERATOR', 'SUPER_MODERATOR', 'STREAMER']);
+const accessPlace = z.enum(ACCESS_PLACES.map((p) => p.id) as [AccessPlace, ...AccessPlace[]]);
+const accessLevel = z.enum(LEVELS.map((l) => l.id) as [Level, ...Level[]]);
 const socialKind = z.enum(SOCIAL_KINDS as [SocialKind, ...SocialKind[]]);
 const overlayWidget = z.enum(['agora', 'fila', 'meta', 'meta-total', 'patrocinio', 'subathon']);
 const goalMetric = z.enum(['SPONSORSHIP_COUNT', 'SPONSORSHIP_REVENUE_CENTS', 'WATCHED_MINUTES']);
@@ -317,6 +320,8 @@ export const AUDIT_ACTIONS = {
     .strict(),
   'user.unsuspend': z.object({}).strict(),
   'user.role': z.object({ from: role, to: role }).strict(),
+  /** "Quem pode o quê" (2026-12-24) */
+  'team.access': z.object({ place: accessPlace, level: accessLevel }).strict(),
   'user.vip': z.object({ vip: z.boolean() }).strict(),
   /** checkout counters cleared for one account (2026-11-04) */
   'user.unthrottle': z

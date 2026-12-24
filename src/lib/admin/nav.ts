@@ -75,7 +75,7 @@ export const ADMIN_PLACES: AdminPlace[] = [
     id: 'agenda',
     label: 'Agenda',
     tabs: [
-      tab({ id: 'agenda', label: 'Lives e Fila', keywords: 'montar sessões cronograma' }),
+      tab({ id: 'agenda', label: 'Lives', keywords: 'montar sessões fila cronograma' }),
       tab({ id: 'agenda-mes', label: 'Mês', keywords: 'calendário prazos folgas estreias' }),
     ],
   },

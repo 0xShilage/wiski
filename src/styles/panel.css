@@ -1985,6 +1985,15 @@
 
 /* the rest of Site (2026-12-24): history, settings, messages, the catalog's list, previews */
 @layer components {
+  /* rows that scroll sideways hold their own screen-reader words (.sr-only is absolute): without
+     this a phone's page gets wider than its screen */
+  .wf-cores__legend,
+  .wf-cores .wf-achips,
+  .wf-atabs,
+  .wf-tablebox,
+  .wf-stages {
+    position: relative;
+  }
   .wf-state {
     flex: none;
     font-size: 14px;

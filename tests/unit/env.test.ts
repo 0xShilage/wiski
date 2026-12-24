@@ -95,6 +95,15 @@ describe('env validation (refuses to boot on missing/invalid vars)', () => {
     );
   });
 
+  it('PERSONAL_DATA_KEY is optional, 32 bytes and distinct', () => {
+    const own = Buffer.alloc(32, 0x43).toString('base64url');
+    expect(problems({ ...production, PERSONAL_DATA_KEY: own })).toEqual(problems(production));
+    expect(problems({ ...valid, PERSONAL_DATA_KEY: 'short' })).not.toEqual([]);
+    expect(problems({ ...valid, PERSONAL_DATA_KEY: valid.COOKIE_SEAL_KEY })).toContainEqual(
+      expect.stringContaining('must all differ'),
+    );
+  });
+
   it('rejects .env.example placeholders', () => {
     expect(
       problems({ ...valid, DATABASE_URL: 'postgresql://wf_app:CHANGE_ME@localhost/db' }),

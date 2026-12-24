@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import {
   adminHref,
   placeOf,
@@ -50,6 +50,15 @@ export function AdminHead({
   const tabs = visibleTabs(place, hidden);
   const page = title ?? current.links.find((l) => l.id === active)!.label;
   const chips = current.links.filter((l) => l.id === active || !hidden.includes(l.id));
+  // on a phone the tabs scroll sideways: the open one starts in sight
+  const row = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = row.current;
+    const on = el?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!el || !on) return;
+    const [a, b] = [el.getBoundingClientRect(), on.getBoundingClientRect()];
+    el.scrollLeft += b.left - a.left - (a.width - b.width) / 2;
+  }, [active]);
   return (
     <header className="wf-ahead">
       <div className="wf-ahead__top">
@@ -60,7 +69,7 @@ export function AdminHead({
         {actions}
       </div>
       {tabs.length > 1 ? (
-        <nav aria-label={`Abas de ${place.label}`} className="wf-atabs">
+        <nav ref={row} aria-label={`Abas de ${place.label}`} className="wf-atabs">
           {tabs.map((t) => (
             <Link
               key={t.label}

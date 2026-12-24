@@ -312,7 +312,7 @@ export function BadgesAdmin({ badges }: { badges: AdminBadge[] }) {
       ) : (
         <button
           type="button"
-          className="wf-btn wf-btn--neon"
+          className="wf-btn wf-btn--neon justify-self-start"
           onClick={() => {
             setErrors({});
             setDraft(emptyDraft());

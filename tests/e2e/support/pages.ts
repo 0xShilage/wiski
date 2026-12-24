@@ -104,6 +104,22 @@ export const PAGES: PageCase[] = [
   { name: 'bingo-admin', path: '/admin/bingo', auth: 'admin', shell: false },
   // 2026-11-22: Visto em live / fora da live
   { name: 'assistidos-admin', path: '/admin/assistidos', auth: 'admin', shell: false },
+  // 2026-12-24: painel novo (Vida pessoal, Redes sociais, the rest of Site)
+  { name: 'hoje', path: '/admin/hoje', auth: 'streamer', shell: false },
+  { name: 'catalogo-lista', path: '/admin/catalogo?ver=lista', auth: 'admin', shell: false },
+  { name: 'tendencias', path: '/admin/tendencias', auth: 'admin', shell: false },
+  { name: 'vida', path: '/admin/vida', auth: 'streamer', shell: false },
+  { name: 'vida-agenda', path: '/admin/vida-agenda', auth: 'streamer', shell: false },
+  { name: 'financas', path: '/admin/financas', auth: 'streamer', shell: false },
+  { name: 'rotina', path: '/admin/rotina', auth: 'streamer', shell: false },
+  { name: 'planos', path: '/admin/planos', auth: 'admin', shell: false },
+  { name: 'redes', path: '/admin/redes', auth: 'admin', shell: false },
+  { name: 'plataformas', path: '/admin/plataformas', auth: 'admin', shell: false },
+  { name: 'calendario', path: '/admin/calendario', auth: 'admin', shell: false },
+  { name: 'ideias', path: '/admin/ideias', auth: 'admin', shell: false },
+  { name: 'criar-post', path: '/admin/criar-post', auth: 'admin', shell: false },
+  { name: 'em-alta', path: '/admin/em-alta', auth: 'admin', shell: false },
+  { name: 'noticias', path: '/admin/noticias', auth: 'admin', shell: false },
 ];
 
 /** The home page opens on the carousel; the list of movies is one press away (2026-12-21). */

@@ -4,6 +4,8 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { listCampaigns } from '@/server/admin/campaigns';
+import { monthEvents } from '@/server/admin/month';
+import { dayOf, monthOf } from '@/lib/admin/month';
 import { opsCounts } from '@/server/admin/counts';
 import { adminSearch } from '@/server/admin/search';
 import { todayOverview } from '@/server/admin/today';
@@ -62,6 +64,37 @@ describe('Financeiro › Vaquinhas', () => {
       [funded.id, 'FUNDED', false],
     ]);
     expect(rows[2]).toMatchObject({ raisedCents: 1_500, goalCents: 2_000, kind: 'MOVIE' });
+  });
+});
+
+describe('Agenda › Mês', () => {
+  it('lives, days off, deadlines and releases on their São Paulo day; nothing cancelled', async () => {
+    await db().liveDayOff.deleteMany({});
+    const movie = await campaignFor(4);
+    const live = await makeSession({ inHours: 48, capacity: 180 });
+    const gone = await makeSession({ inHours: 50, capacity: 180 });
+    await db().streamSession.update({
+      where: { id: gone.id },
+      data: { status: 'CANCELLED', cancelledAt: new Date() },
+    });
+    const team = await makeUser({ role: 'MODERATOR' });
+    const off = dayOf(new Date(Date.now() + 3 * DAY));
+    await db().liveDayOff.create({
+      data: {
+        startsOn: new Date(`${off}T00:00:00Z`),
+        endsOn: new Date(`${off}T00:00:00Z`),
+        reason: 'FOLGA',
+        createdById: team.id,
+      },
+    });
+    // near a month's end the days fall in two months: read each event's own
+    const on = async (day: string) =>
+      (await monthEvents(monthOf(day))).filter((e) => e.day === day).map((e) => [e.kind, e.title]);
+    expect(await on(dayOf(live.startsAt))).toEqual([['live', 'Live sem títulos']]);
+    expect(await on(off)).toEqual([['folga', 'Folga']]);
+    expect(await on(dayOf(new Date(Date.now() + 4 * DAY)))).toEqual([
+      ['prazo', `Prazo: ${movie.title}`],
+    ]);
   });
 });
 

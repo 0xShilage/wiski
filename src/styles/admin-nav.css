@@ -627,6 +627,171 @@
     color: var(--color-lavender);
   }
 
+  /* Agenda › Mês */
+  .wf-month__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+  .wf-month__nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .wf-month__nav h2 {
+    min-width: 9.5em;
+    margin: 0;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .wf-month__nav h2::first-letter {
+    text-transform: uppercase;
+  }
+  .wf-month__nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid rgb(229 221 237 / 0.28);
+    color: var(--color-lilac);
+    text-decoration: none;
+  }
+  .wf-month__nav a .wf-ico {
+    width: 18px;
+    height: 18px;
+  }
+  .wf-month__nav .wf-month__today {
+    padding: 0 16px;
+    font-size: 14px;
+  }
+  .wf-month__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+  .wf-month__legend li::before {
+    content: '';
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    margin-right: 7px;
+    border-radius: 4px;
+    vertical-align: -1px;
+    background: var(--kind);
+  }
+  .wf-month [data-kind='live'],
+  .wf-month__legend [data-kind='live'] {
+    --kind: #a99de0;
+  }
+  .wf-month [data-kind='folga'],
+  .wf-month__legend [data-kind='folga'] {
+    --kind: #cfc4dc;
+  }
+  .wf-month [data-kind='prazo'],
+  .wf-month__legend [data-kind='prazo'] {
+    --kind: #ffd27a;
+  }
+  .wf-month [data-kind='estreia'],
+  .wf-month__legend [data-kind='estreia'] {
+    --kind: #9be3b4;
+  }
+  .wf-month {
+    min-width: 0;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--color-surface-1);
+  }
+  .wf-month__week,
+  .wf-month__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .wf-month__week span {
+    padding: 2px 9px 9px;
+    font-size: 13.5px;
+    color: var(--fg-78);
+  }
+  .wf-month__day {
+    min-width: 0;
+    min-height: 112px;
+    padding: 6px;
+    border-radius: 9px;
+    background: var(--color-surface-2);
+  }
+  .wf-month__day.is-out {
+    background: transparent;
+  }
+  .wf-month__day.is-out .wf-month__n {
+    color: var(--fg-70);
+  }
+  .wf-month__day[aria-current='date'] {
+    box-shadow: inset 0 0 0 1.5px #ffd27a;
+  }
+  .wf-month__n {
+    display: block;
+    padding: 1px 4px 5px;
+    font-size: 14px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .wf-month__day[aria-current='date'] .wf-month__n {
+    color: #ffd27a;
+    font-weight: 600;
+  }
+  /* the whole date: read aloud here, shown on a phone */
+  .wf-month__long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .wf-month__day ul {
+    display: grid;
+    gap: 3px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .wf-month__day li a {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--kind);
+    color: var(--color-ink);
+    font-size: 12.5px;
+    line-height: 1.35;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .wf-month__day li a b {
+    font-weight: 600;
+  }
+  .wf-month__none {
+    margin: 14px 4px 2px;
+    font-size: 14.5px;
+    color: var(--fg-78);
+  }
+
   /* Hoje */
   .wf-today__actions {
     display: flex;
@@ -917,6 +1082,44 @@
     }
     .wf-today__item .wf-btn {
       flex: 1 1 100%;
+    }
+    /* the month as a list: only the days with something, with their whole date */
+    .wf-month__week,
+    .wf-month__n,
+    .wf-month__day.is-out,
+    .wf-month__day.is-empty {
+      display: none;
+    }
+    .wf-month__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    .wf-month__day {
+      min-height: 0;
+      padding: 12px;
+    }
+    .wf-month__long {
+      position: static;
+      display: block;
+      width: auto;
+      height: auto;
+      margin-bottom: 8px;
+      clip-path: none;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .wf-month__long::first-letter {
+      text-transform: uppercase;
+    }
+    .wf-month__day li a {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 6px;
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: 14px;
     }
     .wf-camps {
       padding: 4px 16px;

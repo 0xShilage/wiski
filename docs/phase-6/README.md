@@ -1238,3 +1238,18 @@ Two bugs the user reported.
 - Tests: `tests/e2e/premium-feel.spec.ts` holds the images back and measures them while they load and after, in both places.
 
 No migration.
+
+## 89. The panel's new frame, first delivery (2026-12-24)
+
+The user approved a full sketch of a new panel in three areas (personal life, social media, site). This is the first delivery: the site area's structure. The other two areas come in later ones, so the bar on top doesn't show areas yet.
+
+- **Seven places at the side, tabs inside** (`src/lib/admin/nav.ts`, `ADMIN_PLACES`): Hoje, Agenda, Live, Catálogo, Financeiro, Comunidade, Site. It replaces the seven folding groups of 2026-12-19 and their cookie. A tab that holds several pages shows them as chips (Brincadeiras: Roleta, Bingo, Subathon; OBS e chat; Especiais; Pessoas: Contas, Aniversários). Every page kept its address, components, endpoints and permissions.
+- **Heading** (`AdminHead`): the place's name; the page's own name completes it for a screen reader ("Financeiro: Pedidos").
+- **Two pages joined a neighbour:** Metas is under Cupons, Media kit under Links. `/admin/metas` and `/admin/media-kit` redirect to their part.
+- **"Criar"** (a native popover) and **things to do in Ctrl+K** ("já pago", "criar cupom"): one list, `ADMIN_ACTIONS`. `?novo=1` opens an empty title or the "Já pago" form.
+- **Financeiro › Vaquinhas** (`/admin/vaquinhas`, `src/server/admin/campaigns.ts`): every campaign on the site, the closest deadline first, with a longer deadline and a lower goal in place. Same endpoints and confirmation as the title's editor. The form says what range a goal can take, and that the lowest one closes the campaign. Hoje's "Vaquinha pausa em…" opens it.
+- **Agenda › Mês** (`/admin/agenda-mes?mes=2026-12`, `src/server/admin/month.ts`): lives, days without one, campaign deadlines and season releases, by São Paulo day. On a phone, a list of the days that have something.
+- **Phones:** the bar at the bottom has Hoje, Live, Catálogo, Financeiro and "Mais" (every page). From 761 px the side menu shows; the catalogue's editor goes under the board below 1024 px.
+- Names that changed: Moderação → Avaliações, Contato → Mensagens, Análise → Números, Configurações → Ajustes, Auditoria → Histórico, Modo ao vivo → No ar, Overlays → Telas do OBS. The search still finds the old ones.
+
+No migration and no new endpoint. Tests: `tests/unit/admin-nav.test.ts`, `tests/integration/admin-today.test.ts`, `tests/e2e/admin-nav.spec.ts`; the new pages are in the accessibility, layout and CSP runs (`tests/e2e/support/pages.ts`).

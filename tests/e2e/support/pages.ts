@@ -47,6 +47,7 @@ export const PAGES: PageCase[] = [
   { name: 'moderacao', path: '/admin/moderacao', auth: 'admin', shell: false },
   // Phase 4: operations
   { name: 'agenda', path: '/admin/agenda', auth: 'admin', shell: false },
+  { name: 'agenda-mes', path: '/admin/agenda-mes', auth: 'admin', shell: false },
   { name: 'pedidos', path: '/admin/pedidos', auth: 'admin', shell: false },
   { name: 'pessoas', path: '/admin/pessoas', auth: 'admin', shell: false },
   { name: 'agenda-streamer', path: '/admin/agenda', auth: 'streamer', shell: false },

@@ -8,6 +8,7 @@ export type AdminSection =
   | 'hoje'
   | 'ao-vivo'
   | 'agenda'
+  | 'agenda-mes'
   | 'chat'
   | 'overlays'
   | 'roleta'
@@ -73,7 +74,10 @@ export const ADMIN_PLACES: AdminPlace[] = [
   {
     id: 'agenda',
     label: 'Agenda',
-    tabs: [tab({ id: 'agenda', label: 'Agenda', keywords: 'live sessões fila cronograma' })],
+    tabs: [
+      tab({ id: 'agenda', label: 'Lives e Fila', keywords: 'montar sessões cronograma' }),
+      tab({ id: 'agenda-mes', label: 'Mês', keywords: 'calendário prazos folgas estreias' }),
+    ],
   },
   {
     id: 'live',

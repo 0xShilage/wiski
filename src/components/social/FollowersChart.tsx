@@ -4,7 +4,8 @@ import { Empty } from '@/components/panel/Colors';
 import type { ColorId } from '@/lib/panel/colors';
 import { addDays, dayMonth, diffDays } from '@/lib/panel/days';
 import { seriesOf, short } from '@/lib/social/logic';
-import { NETWORKS, networkLabel, type NetworkId, type SocialRecord } from '@/lib/social/schema';
+import { NETWORKS, networkLabel, type NetworkId } from '@/lib/social/options';
+import type { SocialRecord } from '@/lib/social/schema';
 
 const W = 660;
 const H = 232;

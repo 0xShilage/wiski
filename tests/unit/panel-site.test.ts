@@ -1,5 +1,5 @@
 /** The rest of Site (2026-12-24): access table, history in words, the catalog's list, filling a live. */
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { API_ACCESS, apiVerdict, hiddenSections, levelOf } from '@/lib/admin/access';
@@ -124,5 +124,25 @@ describe('"Encher com a Fila"', () => {
     expect(r.take.map((e) => e.id)).toEqual(['a', 'c']);
     expect(r.left).toBe(10);
     expect(fits(q, 0, (e) => e.whole).take).toEqual([]);
+  });
+});
+
+describe('no Zod schema in the browser', () => {
+  // a Zod object tries `new Function` once when it is made: the CSP refuses it and reports it
+  it('client components take only types from the schema files', () => {
+    const src = join(import.meta.dirname, '../../src');
+    const files = (readdirSync(src, { recursive: true }) as string[]).filter(
+      (f) => /\.tsx?$/.test(f) && !f.startsWith('generated'),
+    );
+    const read = (f: string) => readFileSync(join(src, f), 'utf8');
+    const client = files.filter((f) => /^'use client'/m.test(read(f)));
+    const pure = files.filter((f) =>
+      /^lib\/(?:social|personal|feeds|panel)\/(?!schema|fields)/.test(f),
+    );
+    const bad = [...client, ...pure].filter((f) =>
+      /import (?!type )[^;]*from '[^']*(?:\/schema|panel\/fields)'/.test(read(f)),
+    );
+    expect(client.length).toBeGreaterThan(50);
+    expect(bad).toEqual([]);
   });
 });

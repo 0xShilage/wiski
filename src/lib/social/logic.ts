@@ -1,6 +1,7 @@
 /** The sums behind "Redes sociais" (2026-12-24). Pure and client-safe. */
 import { addDays, diffDays, weekday, weekOf } from '@/lib/panel/days';
-import { NETWORKS, STAGES, type NetworkId, type SocialRecord, type StageId } from './schema';
+import { NETWORKS, STAGES, type NetworkId, type StageId } from './options';
+import type { SocialRecord } from './schema';
 
 type Metric = SocialRecord<'metric'>;
 type Post = SocialRecord<'post'>;

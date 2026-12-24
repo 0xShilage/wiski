@@ -1,5 +1,5 @@
 /** Where the cases come from (2026-12-24). Fixed list: the server never calls another address. */
-import type { PlaceId } from '@/lib/social/schema';
+import type { PlaceId } from '@/lib/social/options';
 
 export type NewsSource = {
   id: string;

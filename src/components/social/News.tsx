@@ -11,15 +11,8 @@ import { NEWS_SOURCES, SUBREDDITS } from '@/lib/feeds/sources';
 import type { FeedView, Headline } from '@/lib/feeds/types';
 import { diffDays, nearDay, today } from '@/lib/panel/days';
 import type { PersonalPrefs } from '@/lib/personal/schema';
-import {
-  CASE_CHECKS,
-  CASE_KINDS,
-  PLACES,
-  type CaseKind,
-  type PlaceId,
-  type SocialData,
-  type SocialRecord,
-} from '@/lib/social/schema';
+import { CASE_CHECKS, CASE_KINDS, PLACES, type CaseKind, type PlaceId } from '@/lib/social/options';
+import type { SocialData, SocialRecord } from '@/lib/social/schema';
 import { caseHooks } from '@/lib/social/templates';
 import { FeedStamp, RefreshButton, useFeeds } from './feed-bits';
 

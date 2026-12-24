@@ -1,5 +1,5 @@
 /** What the panel reads from outside (2026-12-24): headlines, searches, most read, Netflix. */
-import type { CaseKind, PlaceId } from '@/lib/social/schema';
+import type { CaseKind, PlaceId } from '@/lib/social/options';
 
 export type SourceState = { id: string; ok: boolean; /** ISO */ at: string };
 

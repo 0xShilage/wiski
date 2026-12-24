@@ -97,7 +97,7 @@ export function ColorBar({
               />
             ))}
           </div>
-          <p>Escolha uma cor e toque no quadradinho do item.</p>
+          <p>Escolha uma cor e toque no item, ou no quadradinho dele.</p>
           {all ? (
             <button
               type="button"

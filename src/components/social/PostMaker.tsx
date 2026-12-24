@@ -15,9 +15,8 @@ import {
   stageLabel,
   type FormatId,
   type NetworkId,
-  type SocialData,
-  type SocialRecord,
-} from '@/lib/social/schema';
+} from '@/lib/social/options';
+import type { SocialData, SocialRecord } from '@/lib/social/schema';
 import { drawSlide } from '@/lib/social/slide-image';
 import { TEMPLATES, type Template } from '@/lib/social/templates';
 

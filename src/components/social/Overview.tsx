@@ -10,13 +10,8 @@ import { useNotice, usePrefs, useRecords } from '@/components/panel/records';
 import { cap, dayMonth, diffDays, fullDay, nearDay, WEEKDAYS } from '@/lib/panel/days';
 import type { PersonalPrefs } from '@/lib/personal/schema';
 import { byWeekday, late, published, rhythm, short, totals } from '@/lib/social/logic';
-import {
-  NETWORKS,
-  networkLabel,
-  type NetworkId,
-  type SocialData,
-  type SocialRecord,
-} from '@/lib/social/schema';
+import { NETWORKS, networkLabel, type NetworkId } from '@/lib/social/options';
+import type { SocialData, SocialRecord } from '@/lib/social/schema';
 import { FollowersChart } from './FollowersChart';
 
 const PERIODS = [

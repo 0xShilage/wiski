@@ -9,15 +9,8 @@ import { useNotice, usePrefs, useRecords } from '@/components/panel/records';
 import { dayMonth, nearDay, weekday } from '@/lib/panel/days';
 import type { PersonalPrefs } from '@/lib/personal/schema';
 import { networkNow, published, short } from '@/lib/social/logic';
-import {
-  FORMATS,
-  formatLabel,
-  NETWORKS,
-  networkLabel,
-  type NetworkId,
-  type SocialData,
-  type SocialRecord,
-} from '@/lib/social/schema';
+import { FORMATS, formatLabel, NETWORKS, networkLabel, type NetworkId } from '@/lib/social/options';
+import type { SocialData, SocialRecord } from '@/lib/social/schema';
 import { PostDialog, type PostDraft } from './PostDialog';
 
 type Post = SocialRecord<'post'>;

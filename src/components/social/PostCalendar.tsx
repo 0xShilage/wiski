@@ -27,9 +27,8 @@ import {
   networkLabel,
   STAGES,
   stageLabel,
-  type SocialData,
-  type SocialRecord,
-} from '@/lib/social/schema';
+} from '@/lib/social/options';
+import type { SocialData, SocialRecord } from '@/lib/social/schema';
 import { PostDialog, type PostDraft } from './PostDialog';
 
 type Post = SocialRecord<'post'>;

@@ -1,5 +1,5 @@
 /** Ready structures for a post (2026-12-24): the person fills the brackets. No AI writes here. */
-import type { FormatId } from './schema';
+import type { FormatId } from './options';
 
 export type Template = {
   id: string;

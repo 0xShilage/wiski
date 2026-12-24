@@ -6,13 +6,8 @@ import { ColorBar, Dot, Empty, NoticeLine, useColors } from '@/components/panel/
 import { EditDialog, F } from '@/components/panel/EditDialog';
 import { useNotice, usePrefs, useRecords } from '@/components/panel/records';
 import type { PersonalPrefs } from '@/lib/personal/schema';
-import {
-  FORMATS,
-  formatLabel,
-  type FormatId,
-  type SocialData,
-  type SocialRecord,
-} from '@/lib/social/schema';
+import { FORMATS, formatLabel, type FormatId } from '@/lib/social/options';
+import type { SocialData, SocialRecord } from '@/lib/social/schema';
 import { TEMPLATES } from '@/lib/social/templates';
 import type { SiteIdea } from '@/server/social/site-ideas';
 

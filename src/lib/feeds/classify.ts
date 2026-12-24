@@ -1,5 +1,5 @@
 /** Is a headline a case, and of which kind (2026-12-24)? By its words, Portuguese and English. */
-import type { CaseKind } from '@/lib/social/schema';
+import type { CaseKind } from '@/lib/social/options';
 
 const flat = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 

@@ -11,9 +11,9 @@ import {
   STAGES,
   type FormatId,
   type NetworkId,
-  type SocialData,
   type StageId,
-} from '@/lib/social/schema';
+} from '@/lib/social/options';
+import type { SocialData } from '@/lib/social/schema';
 
 type Post = SocialData<'post'>;
 export type PostDraft = { id?: string } & Partial<Post>;

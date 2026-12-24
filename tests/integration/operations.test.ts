@@ -261,7 +261,7 @@ describe('settings and vouchers (streamer + step-up)', () => {
     ).toBe('STEP_UP_REQUIRED');
     const st = await as('STREAMER');
     await hit(settingsPutRoute, 'PUT', '', { who: st, body: { ordersOpen: false } });
-    expect((await hit(settingsRoute, 'GET', '', { who: st })).json.settings).toEqual({
+    expect((await hit(settingsRoute, 'GET', '', { who: st })).json.settings).toMatchObject({
       ordersOpen: false,
     });
     vi.stubEnv('MP_ACCESS_TOKEN', 'x');

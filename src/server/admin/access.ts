@@ -1,6 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
-import type { Role, User } from '@/generated/prisma/client';
+import type { Prisma, Role, User } from '@/generated/prisma/client';
 import {
   ACCESS_PLACES,
   LEVELS,
@@ -10,7 +10,7 @@ import {
 } from '@/lib/admin/access';
 import { audit } from '../audit/audit';
 import { db } from '../db';
-import { Problems } from '../http/problem';
+import { HttpError, Problems } from '../http/problem';
 
 /** "Quem pode o quê" (2026-12-24), one row in AppSetting: { userId: { place: level } }. */
 const KEY = 'team.access';
@@ -54,33 +54,34 @@ export async function setAccess(
 ): Promise<TeamAccess> {
   const user = await db().user.findUnique({ where: { id: input.userId } });
   if (!user || user.role !== 'MODERATOR') throw Problems.notFound();
-  await db().$transaction(
-    async (t) => {
-      const row = await t.appSetting.findUnique({ where: { key: KEY } });
-      const all = row ? (stored.parse(row.value) as Record<string, AccessMap>) : {};
-      const mine: AccessMap = { ...all[user.id], [input.place]: input.level };
-      if (input.level === 'edit') delete mine[input.place]; // everything = no limit written
-      const next = { ...all, [user.id]: mine };
-      if (!Object.keys(mine).length) delete next[user.id];
-      await t.appSetting.upsert({
-        where: { key: KEY },
-        create: { key: KEY, value: next },
-        update: { value: next },
-      });
-      await audit(
-        {
-          action: 'team.access',
-          actor: ctx.actor,
-          requestId: ctx.requestId,
-          targetType: 'User',
-          targetId: user.id,
-          metadata: { place: input.place, level: input.level },
-        },
-        t,
-      );
-    },
+  const changed = () =>
+    new HttpError(409, 'ACCESS_CHANGED', 'Outra pessoa mudou isto agora. Recarregue a página.');
+  await db().$transaction(async (t) => {
+    const row = await t.appSetting.findUnique({ where: { key: KEY } });
+    const all = row ? (stored.parse(row.value) as Record<string, AccessMap>) : {};
+    const mine: AccessMap = { ...all[user.id], [input.place]: input.level };
+    if (input.level === 'edit') delete mine[input.place]; // everything = no limit written
+    const next = { ...all, [user.id]: mine };
+    if (!Object.keys(mine).length) delete next[user.id];
     // two changes at once: the second is refused instead of undoing the first
-    { isolationLevel: 'Serializable' },
-  );
+    const { count } = row
+      ? await t.appSetting.updateMany({
+          where: { key: KEY, value: { equals: row.value as Prisma.InputJsonValue } },
+          data: { value: next },
+        })
+      : await t.appSetting.createMany({ data: [{ key: KEY, value: next }], skipDuplicates: true });
+    if (count !== 1) throw changed();
+    await audit(
+      {
+        action: 'team.access',
+        actor: ctx.actor,
+        requestId: ctx.requestId,
+        targetType: 'User',
+        targetId: user.id,
+        metadata: { place: input.place, level: input.level },
+      },
+      t,
+    );
+  });
   return teamAccess();
 }

@@ -515,6 +515,18 @@ export const MATRIX: Row[] = [
   R('/api/v1/admin/badges/[id]/end', 'POST', 'moderator', {
     params: { id: '00000000-0000-7000-8000-000000000000' },
   }),
+  R('/api/v1/admin/badges/[id]/give', 'POST', 'moderator', {
+    params: { id: '00000000-0000-7000-8000-000000000000' },
+    body: { username: 'alguem' },
+  }),
+  R('/api/v1/admin/team-access', 'PUT', 'streamer', {
+    params: {}, // the moderator in the body doesn't exist: 404
+    body: { userId: '00000000-0000-7000-8000-000000000000', place: 'live', level: 'view' },
+  }),
+  R('/api/v1/admin/health', 'GET', 'moderator'),
+  R('/api/v1/admin/orders/export', 'GET', 'moderator', {
+    url: '/api/v1/admin/orders/export?month=2026-12',
+  }),
   R('/api/v1/admin/guides/[guide]/portraits', 'PUT', 'moderator', {
     params: { guide: 'dark' },
     body: { slot: 'jonas:2019', assetId: null },

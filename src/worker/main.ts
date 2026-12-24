@@ -27,6 +27,7 @@ import { syncSiteCredits } from '@/server/subathon/credits';
 import { startStreamElements } from '@/server/subathon/streamelements';
 import { finishIfDue } from '@/server/subathon/timer';
 import { announceOpenBadges } from '@/server/chat/announce';
+import { refreshDueFeeds } from '@/server/feeds/feeds';
 import { publishScheduled } from '@/server/catalog/publishing';
 import { revalidateNameBadges } from '@/server/community/name-badge';
 import { backfillLqip } from '@/server/media/lqip';
@@ -82,6 +83,8 @@ const jobs: Job[] = [
   { name: 'users.nameBadges', everyMs: 6 * 3_600_000, run: () => revalidateNameBadges() },
   // "Agendar publicação" (2026-11-15): movie drafts whose time has come go live
   { name: 'catalog.scheduled', everyMs: 30_000, run: () => publishScheduled() },
+  // the panel's lists from outside (2026-12-24): cases, searches, most read, Netflix
+  { name: 'panel.feeds', everyMs: 60_000, run: () => refreshDueFeeds() },
   {
     name: 'daily',
     everyMs: 60_000,

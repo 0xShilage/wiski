@@ -3,7 +3,18 @@
  * every write with these and stores the result encrypted (server/personal/store.ts).
  */
 import { z } from 'zod';
-import { clock, cents, color, day, httpsUrl, line, monthKey, oldDay, prose, ref } from '@/lib/panel/fields';
+import {
+  clock,
+  cents,
+  color,
+  day,
+  httpsUrl,
+  line,
+  monthKey,
+  oldDay,
+  prose,
+  ref,
+} from '@/lib/panel/fields';
 import { COLOR_IDS } from '@/lib/panel/colors';
 
 const strict = z.strictObject;
@@ -15,6 +26,11 @@ const pagePrefs = strict({
   rules: z
     .record(z.string().max(80), z.enum(COLOR_IDS))
     .refine((r) => Object.keys(r).length <= 80)
+    .optional(),
+  /** things that are not records (a headline, a network) painted by hand: key → color */
+  items: z
+    .record(z.string().max(120), z.enum(COLOR_IDS))
+    .refine((r) => Object.keys(r).length <= 200)
     .optional(),
   order: z.array(ref).max(60).optional(),
   hidden: z.array(ref).max(60).optional(),
@@ -117,7 +133,13 @@ export const PERSONAL_SCHEMAS = {
     color,
   }),
   list: strict({ title: line(80), items: steps, area: ref, color }),
-  date: strict({ title: line(80), day: oldDay, area: ref, yearly: z.boolean().default(false), color }),
+  date: strict({
+    title: line(80),
+    day: oldDay,
+    area: ref,
+    yearly: z.boolean().default(false),
+    color,
+  }),
   document: strict({ title: line(80), expires: day, area: ref, color }),
   diary: strict({ day, text: prose(4000) }),
   link: strict({ title: line(80), url: httpsUrl, group: z.enum(['ver', 'musica', 'util']) }),

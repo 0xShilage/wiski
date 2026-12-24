@@ -535,7 +535,6 @@ export const MATRIX: Row[] = [
     body: { active: false },
   }),
 
-  // ── Phase 6 (links page, suggestions) ──
   // ── the panel's personal area (2026-12-24): always the caller's own records ──
   R('/api/v1/admin/personal/[kind]', 'GET', 'moderator', { params: { kind: 'task' } }),
   R('/api/v1/admin/personal/[kind]', 'POST', 'moderator', {
@@ -573,6 +572,23 @@ export const MATRIX: Row[] = [
   }),
   R('/api/v1/admin/personal-calendar/connection', 'DELETE', 'moderator'),
   R('/api/v1/admin/personal-prefs', 'PUT', 'moderator', { body: { prefs: {} } }),
+  // ── "Redes sociais" (2026-12-24): the team's posts, ideas, cases and typed numbers ──
+  R('/api/v1/admin/social/[kind]', 'GET', 'moderator', { params: { kind: 'post' } }),
+  R('/api/v1/admin/social/[kind]', 'POST', 'moderator', {
+    params: { kind: 'idea' },
+    body: { data: { title: 'Ideia' } },
+  }),
+  R('/api/v1/admin/social/[kind]/[id]', 'PUT', 'moderator', {
+    params: { kind: 'idea', id: NO_ID },
+    body: { expectedVersion: 1, data: { title: 'Ideia' } },
+  }),
+  R('/api/v1/admin/social/[kind]/[id]', 'DELETE', 'moderator', {
+    params: { kind: 'idea', id: NO_ID },
+  }),
+  // reads outside lists: the wrong key keeps the test at home
+  R('/api/v1/admin/feeds', 'POST', 'moderator', { body: { keys: ['nenhuma'] } }),
+
+  // ── Phase 6 (links page, suggestions) ──
   R('/api/v1/admin/links', 'GET', 'moderator'),
   R('/api/v1/admin/links', 'POST', 'moderator', {
     body: { label: 'Matriz', url: 'https://example.com/matriz' },

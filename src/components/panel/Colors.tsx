@@ -12,7 +12,13 @@ import {
 } from '@/lib/panel/colors';
 import type { PagePrefs } from '@/lib/personal/schema';
 
-type Item = { color?: ColorId | null; tags: Record<string, string | null> };
+type Item = {
+  color?: ColorId | null;
+  /** for something that isn't a record: its color is kept in the page's settings under this */
+  key?: string;
+  tags: Record<string, string | null>;
+};
+const short = (key: string) => key.slice(-120);
 
 /**
  * "Cores" of a page (2026-12-24): automatic, by one of the page's dimensions, with any color
@@ -26,6 +32,7 @@ export function useColors(
 ) {
   const [tint, setTint] = useState<ColorId>('lavanda');
   const manual = !!prefs.manual;
+  const items = prefs.items ?? {};
   return {
     dims,
     prefs,
@@ -33,22 +40,37 @@ export function useColors(
     tint,
     setTint,
     manual,
-    colorOf: (item: Item) => itemColor(dims, prefs, item),
+    colorOf: (item: Item) =>
+      itemColor(dims, prefs, {
+        tags: item.tags,
+        color: item.color ?? (item.key ? (items[short(item.key)] ?? null) : null),
+      }),
+    keyed: Object.keys(items).length,
+    clearKeyed: () => setPage({ items: {} }),
+    /** paints it with the chosen color; again, and it goes back to the rule */
+    paintKey: (key: string) => {
+      const k = short(key);
+      const { [k]: now, ...rest } = items;
+      // the oldest ones give their place after 200
+      const kept = Object.fromEntries(Object.entries(rest).slice(-199));
+      setPage({ items: now === tint ? kept : { ...kept, [k]: tint } });
+    },
   };
 }
 export type Colors = ReturnType<typeof useColors>;
 
 export function ColorBar({
   colors: c,
-  painted,
+  painted = 0,
   onClear,
 }: {
   colors: Colors;
   /** how many items were painted by hand */
-  painted: number;
-  onClear: () => void;
+  painted?: number;
+  onClear?: () => void;
 }) {
   const dim = dimensionOf(c.dims, c.prefs);
+  const all = painted + c.keyed;
   return (
     <section className="wf-cores" aria-label="Cores">
       <h2>Cores</h2>
@@ -76,9 +98,16 @@ export function ColorBar({
             ))}
           </div>
           <p>Escolha uma cor e toque no quadradinho do item.</p>
-          {painted ? (
-            <button type="button" className="wf-linkbtn" onClick={onClear}>
-              Limpar {painted === 1 ? 'o item pintado' : `os ${painted} pintados`}
+          {all ? (
+            <button
+              type="button"
+              className="wf-linkbtn"
+              onClick={() => {
+                if (painted) onClear?.();
+                if (c.keyed) c.clearKeyed();
+              }}
+            >
+              Limpar {all === 1 ? 'o item pintado' : `os ${all} pintados`}
             </button>
           ) : null}
         </>
@@ -137,7 +166,8 @@ export function Dot({
   colors: Colors;
   item: Item;
   name: string;
-  onPaint: (color: ColorId | null) => void;
+  /** left out for something with a `key`: the page's settings keep its color */
+  onPaint?: (color: ColorId | null) => void;
 }) {
   const now = colors.colorOf(item);
   if (!colors.manual) return <span className="wf-dot" data-cor={now} aria-hidden="true" />;
@@ -148,7 +178,10 @@ export function Dot({
       data-cor={now}
       aria-label={`Pintar ${name}`}
       // a second press with the same color gives it back to the rule
-      onClick={() => onPaint(item.color === colors.tint ? null : colors.tint)}
+      onClick={() => {
+        if (onPaint) onPaint(item.color === colors.tint ? null : colors.tint);
+        else if (item.key) colors.paintKey(item.key);
+      }}
     />
   );
 }

@@ -18,12 +18,12 @@ export function Row({
   children,
 }: {
   colors: Colors;
-  item: { color?: ColorId | null; tags: Record<string, string | null> };
+  item: { color?: ColorId | null; key?: string; tags: Record<string, string | null> };
   name: string;
   sub?: ReactNode;
   done?: boolean;
   onTick?: (() => void) | undefined;
-  onPaint: (color: ColorId | null) => void;
+  onPaint?: ((color: ColorId | null) => void) | undefined;
   /** pressing the name opens it */
   onOpen?: (() => void) | undefined;
   children?: ReactNode;
@@ -45,7 +45,7 @@ export function Row({
           onChange={onTick}
         />
       ) : null}
-      <Dot colors={colors} item={item} name={name} onPaint={onPaint} />
+      <Dot colors={colors} item={item} name={name} {...(onPaint ? { onPaint } : {})} />
       {onOpen ? (
         <button type="button" className="wf-lines__name" onClick={onOpen}>
           {text}

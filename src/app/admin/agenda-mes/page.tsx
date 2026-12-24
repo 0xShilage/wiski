@@ -23,6 +23,7 @@ const LEGEND: { kind: MonthEventKind; label: string }[] = [
   { kind: 'folga', label: 'Dias sem live' },
   { kind: 'prazo', label: 'Prazos de vaquinha' },
   { kind: 'estreia', label: 'Estreias' },
+  { kind: 'post', label: 'Posts' },
 ];
 const longDay = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'long',

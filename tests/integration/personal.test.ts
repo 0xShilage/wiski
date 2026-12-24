@@ -107,7 +107,7 @@ describe('personal records', () => {
       await expect(createPersonal(u.id, 'expense', bad)).rejects.toMatchObject({ status: 422 });
     }
     await expect(
-      createPersonal(u.id, 'link', { title: 'x', url: 'javascript:alert(1)', group: 'ver' }),
+      createPersonal(u.id, 'link', { title: 'x', url: 'data:text/html,x', group: 'ver' }),
     ).rejects.toMatchObject({ status: 422 });
   });
 

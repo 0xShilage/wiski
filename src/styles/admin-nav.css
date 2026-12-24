@@ -705,6 +705,10 @@
   .wf-month__legend [data-kind='estreia'] {
     --kind: #9be3b4;
   }
+  .wf-month [data-kind='post'],
+  .wf-month__legend [data-kind='post'] {
+    --kind: #ffb3c7;
+  }
   .wf-month {
     min-width: 0;
     padding: 14px;

@@ -3,6 +3,7 @@ import { dayOf, daysBetween, monthDays, type Month, type MonthEvent } from '@/li
 import { DAY_OFF_LABEL } from '@/lib/live/days-off';
 import { db } from '../db';
 import { sessionsWithEntries } from '../live/schedule';
+import { readSocial } from '../social/store';
 
 const timeFmt = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo',
@@ -22,7 +23,7 @@ export async function monthEvents(month: Month): Promise<MonthEvent[]> {
   const start = new Date(Date.parse(`${from}T00:00:00Z`) - 86_400_000);
   const end = new Date(Date.parse(`${to}T00:00:00Z`) + 2 * 86_400_000);
   const dates = { gte: new Date(`${from}T00:00:00Z`), lte: new Date(`${to}T00:00:00Z`) };
-  const [sessions, offs, campaigns, releases] = await Promise.all([
+  const [sessions, offs, campaigns, releases, { post: posts }] = await Promise.all([
     sessionsWithEntries({ from: start, to: end, statuses: ['PLANNED', 'LIVE', 'DONE'], take: 80 }),
     db().liveDayOff.findMany({
       where: { startsOn: { lte: dates.lte }, endsOn: { gte: dates.gte } },
@@ -45,6 +46,7 @@ export async function monthEvents(month: Month): Promise<MonthEvent[]> {
       take: 80,
       select: { id: true, title: true, seasonLabel: true, releaseDate: true },
     }),
+    readSocial(['post']),
   ]);
 
   const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -83,6 +85,21 @@ export async function monthEvents(month: Month): Promise<MonthEvent[]> {
       title: `Estreia: ${r.title}, ${r.seasonLabel}`,
       href: '/admin/estreias',
     })),
+    // "Redes sociais" › Calendário: the posts with a day
+    ...posts.flatMap((p) =>
+      p.data.day
+        ? [
+            {
+              key: `post:${p.id}`,
+              kind: 'post' as const,
+              day: p.data.day,
+              ...(p.data.time ? { time: p.data.time } : {}),
+              title: `Post: ${p.data.title}`,
+              href: '/admin/calendario',
+            },
+          ]
+        : [],
+    ),
   ];
   return out.filter((e) => e.day >= from && e.day <= to);
 }

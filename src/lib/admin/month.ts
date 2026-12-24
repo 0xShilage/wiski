@@ -1,12 +1,12 @@
 /** Agenda › Mês (2026-12-24): the calendar's days and what falls on them. Client-safe, pure. */
 
-export type MonthEventKind = 'live' | 'folga' | 'prazo' | 'estreia';
+export type MonthEventKind = 'live' | 'folga' | 'prazo' | 'estreia' | 'post';
 export type MonthEvent = {
   key: string;
   kind: MonthEventKind;
   /** YYYY-MM-DD, a São Paulo calendar day */
   day: string;
-  /** "20:00", only for a live */
+  /** "20:00", for a live or a post */
   time?: string;
   title: string;
   href: string;

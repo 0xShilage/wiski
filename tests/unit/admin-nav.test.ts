@@ -17,8 +17,10 @@ import {
   labelOf,
   matchActions,
   matchSections,
+  onPhoneBar,
   placeOf,
   placePending,
+  placesOf,
   tabOf,
   totalPending,
   visibleTabs,
@@ -29,13 +31,14 @@ const COUNTS = { waiting: 4, attention: 1, unread: 2, suggestions: 3, roleta: 2,
 const listed = ADMIN_PLACES.flatMap((p) => p.tabs.flatMap((t) => t.links.map((l) => l.id)));
 
 describe('admin menu', () => {
-  it('lists every admin page exactly once, in seven places', () => {
+  it('lists every admin page exactly once, by area', () => {
     const pages = readdirSync(join(ROOT, 'src/app/admin')).filter((d) =>
       statSync(join(ROOT, 'src/app/admin', d)).isDirectory(),
     );
     expect(new Set(listed).size).toBe(listed.length);
     expect([...listed].sort()).toEqual([...pages].sort());
-    expect(ADMIN_PLACES.map((p) => p.label)).toEqual([
+    const labels = (area: 'site' | 'pessoal' | 'redes') => placesOf(area).map((p) => p.label);
+    expect(labels('site')).toEqual([
       'Hoje',
       'Agenda',
       'Live',
@@ -44,6 +47,19 @@ describe('admin menu', () => {
       'Comunidade',
       'Site',
     ]);
+    expect(labels('pessoal')).toEqual(['Meu dia', 'Agenda', 'Finanças', 'Rotina', 'Planos']);
+    expect(labels('redes')).toEqual([
+      'Visão geral',
+      'Calendário',
+      'Criar',
+      'Em alta',
+      'Notícias',
+      'Plataformas',
+    ]);
+    // a phone's bar has room for four and "Mais"
+    for (const area of ['site', 'pessoal', 'redes'] as const) {
+      expect(placesOf(area).filter(onPhoneBar)).toHaveLength(4);
+    }
     expect(placeOf('vaquinhas').label).toBe('Financeiro');
     expect(tabOf('bingo').label).toBe('Brincadeiras');
     expect(labelOf('ao-vivo')).toBe('No ar');
@@ -68,6 +84,9 @@ describe('admin menu', () => {
       'analise',
     ]);
     expect(matchSections('bingo')[0]?.place).toBe('Live, Brincadeiras');
+    // the same name in two areas: the place says which
+    expect(matchSections('agenda').map((l) => l.place)).toContain('Vida pessoal');
+    expect(matchSections('noticias')[0]?.place).toBe('Redes sociais');
     expect(matchSections('  ')).toEqual([]);
   });
 

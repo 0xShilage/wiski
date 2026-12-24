@@ -299,7 +299,7 @@ export const ADMIN_PLACES: AdminPlace[] = [
   one('redes-plataformas', 'redes', {
     id: 'plataformas',
     label: 'Plataformas',
-    keywords: 'contas números metas',
+    keywords: 'contas números seguidores posts',
   }),
 ];
 

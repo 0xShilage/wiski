@@ -9,7 +9,7 @@ export const GET = route<'moderator'>(
   async () => ({ settings: await getSettings() }),
 );
 
-/** PUT /api/v1/admin/settings — `{ordersOpen}` (checkout on/off); Google step-up. */
+/** PUT /api/v1/admin/settings — `{ordersOpen, closedText?}` (checkout on/off); Google step-up. */
 export const PUT = route<'moderator', typeof settingsInput>(
   {
     methods: ['PUT'],
@@ -19,6 +19,6 @@ export const PUT = route<'moderator', typeof settingsInput>(
     body: settingsInput,
   },
   async ({ user, requestId, body }) => ({
-    settings: await setOrdersOpen({ actor: user, requestId }, body.ordersOpen),
+    settings: await setOrdersOpen({ actor: user, requestId }, body.ordersOpen, body.closedText),
   }),
 );

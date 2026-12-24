@@ -1,6 +1,7 @@
 'use client';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { MediaDrop } from '@/components/admin/MediaDrop';
+import { MediaPicture } from '@/components/media/MediaPicture';
 import type { Picture } from '@/lib/media';
 import { adminFetch } from '@/lib/passkey-client';
 import { SEASON_HINT, SEASON_LABEL, SEASONS, type Season } from '@/lib/season';
@@ -36,6 +37,19 @@ export function SeasonPanel({ initial }: { initial: SeasonView }) {
   const [until, setUntil] = useState(initial.until ?? '');
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<Toast>(null);
+
+  // "Ver aqui" (2026-12-24): the real theme on this tab only; leaving the page puts it back
+  const [seeing, setSeeing] = useState<Season | null>(null);
+  useEffect(() => {
+    if (!seeing) return;
+    const root = document.documentElement;
+    const before = root.dataset.season;
+    root.dataset.season = seeing;
+    return () => {
+      if (before) root.dataset.season = before;
+      else delete root.dataset.season;
+    };
+  }, [seeing]);
 
   async function save(theme: SeasonView['theme'], last: string) {
     setBusy(true);
@@ -95,6 +109,19 @@ export function SeasonPanel({ initial }: { initial: SeasonView }) {
           </label>
         ))}
       </fieldset>
+      <div className="wf-achips mt-3" role="group" aria-label="Ver um tema nesta aba">
+        <span>Ver nesta aba, sem ligar no site</span>
+        {SEASONS.map((k) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={seeing === k}
+            onClick={() => setSeeing(seeing === k ? null : k)}
+          >
+            {SEASON_LABEL[k]}
+          </button>
+        ))}
+      </div>
       <div className="wf-ops-form mt-3">
         <label className="wf-field" htmlFor={`${id}-until`}>
           <span>Até (opcional)</span>
@@ -304,6 +331,26 @@ export function PopupPanel({ initial }: { initial: PopupView }) {
           ) : null}
         </div>
       </form>
+      <h3 className="wf-seehow">Como fica</h3>
+      {f.title.trim() || f.body.trim() ? (
+        <div className="wf-popup__card wf-popup__card--see">
+          {f.image ? (
+            <div className="wf-popup__img">
+              <MediaPicture picture={f.image} alt="" sizes="520px" />
+            </div>
+          ) : null}
+          <div className="wf-popup__body">
+            <p className="wf-popup__title">{f.title}</p>
+            <p className="wf-popup__text">{f.body}</p>
+            <div className="wf-popup__actions">
+              {f.ctaLabel.trim() ? <span className="wf-btn wf-btn--neon">{f.ctaLabel}</span> : null}
+              <span className="wf-btn wf-btn--ghost">Fechar</span>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <p className="wf-muted text-sm">Escreva o título e o texto para ver o pop-up aqui.</p>
+      )}
     </section>
   );
 }

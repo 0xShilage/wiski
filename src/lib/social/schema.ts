@@ -137,6 +137,8 @@ export const SOCIAL_SCHEMAS = {
   }),
   /** words that also make a headline a case */
   watch: strict({ title: line(60) }),
+  /** Comunidade › Mensagens: a ready answer (kept with these, seen by who sees Comunidade) */
+  reply: strict({ title: line(40), text: prose(1500) }),
   /** a news source switched off */
   source: strict({ source: ref }),
 } as const;

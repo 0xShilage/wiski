@@ -7,6 +7,7 @@ import {
   granularityOf,
   periodStart,
 } from '@/lib/analytics';
+import { today } from '@/lib/panel/days';
 import type { RoletaPrize } from '@/lib/roleta';
 import { COUNTED_ORDER_STATUSES } from '../community/achievements';
 import { db } from '../db';
@@ -64,6 +65,21 @@ export type AnalyticsView = {
     entries: number;
   }[];
 };
+
+/** "Dezembro até agora", for Hoje (2026-12-24). */
+export async function monthSoFar(now = new Date()) {
+  const [y, m] = today(now).split('-').map(Number) as [number, number];
+  const since = { gte: new Date(Date.UTC(y, m - 1, 1, 3)), lte: now };
+  const [paid, newAccounts] = await Promise.all([
+    db().order.aggregate({
+      where: { status: { in: [...COUNTED_ORDER_STATUSES] }, paidAt: since },
+      _sum: { totalCents: true },
+      _count: { _all: true },
+    }),
+    db().user.count({ where: { createdAt: since } }),
+  ]);
+  return { cents: paid._sum.totalCents ?? 0, orders: paid._count._all, newAccounts };
+}
 
 export async function analytics(days: AnalyticsDays, now = new Date()): Promise<AnalyticsView> {
   const from = periodStart(days, now);

@@ -1,5 +1,7 @@
 'use client';
 import { useId, useState } from 'react';
+import { PlatformIcon } from '@/components/links/PlatformIcon';
+import { IconArrowDown, IconArrowUp } from '@/components/ui/icons';
 import { fmtDateTime } from '@/lib/admin/types';
 import { LINK_LABEL_MAX, LINK_NOTE_MAX } from '@/lib/links';
 import type { Picture } from '@/lib/media';
@@ -104,6 +106,43 @@ function LinkFields({
   );
 }
 
+/** "Como fica no celular" (2026-12-24): the page's own buttons, not pressable. */
+function LinksPreview({ links }: { links: AdminLink[] }) {
+  return (
+    <aside className="wf-phone" aria-label="Como fica no celular">
+      <h3>Como fica no celular</h3>
+      <div className="wf-phone__screen">
+        <p className="wf-phone__title">Links</p>
+        {links.length ? (
+          <ul className="wf-links__list">
+            {links.map((l) => {
+              const where = l.platform ?? l.host;
+              return (
+                <li key={l.id}>
+                  <span className="wf-links__btn">
+                    <span className="wf-links__icon">
+                      <PlatformIcon platform={l.platform} />
+                    </span>
+                    <span className="wf-links__text">
+                      <span className="wf-links__label">{l.label}</span>
+                      {l.note ? <span className="wf-links__note">{l.note}</span> : null}
+                    </span>
+                    {where.toLowerCase() === l.label.toLowerCase() ? null : (
+                      <span className="wf-links__where">{where}</span>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="wf-links__empty">Os links chegam em breve.</p>
+        )}
+      </div>
+    </aside>
+  );
+}
+
 export function LinksPanel({ initial }: { initial: AdminLink[] }) {
   const id = useId();
   const { busy, act, view } = useAct();
@@ -128,152 +167,155 @@ export function LinksPanel({ initial }: { initial: AdminLink[] }) {
   }
 
   return (
-    <>
-      {view}
-      <form
-        className="wf-ops-card"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const r = await act('Link adicionado', '/api/v1/admin/links', {
-            method: 'POST',
-            body: { label: form.label, url: form.url, note: form.note || null },
-          });
-          if (r.ok) setForm(EMPTY);
-          await reload();
-        }}
-      >
-        <h2>Novo link</h2>
-        <div className="wf-ops-form">
-          <LinkFields id={id} form={form} onChange={setForm} />
-          <button type="submit" className="wf-btn wf-btn--neon" disabled={busy}>
-            Adicionar
-          </button>
-        </div>
-      </form>
+    <div className="wf-split2 wf-linkedit">
+      <div className="wf-stack">
+        {view}
+        <form
+          className="wf-ops-card"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const r = await act('Link adicionado', '/api/v1/admin/links', {
+              method: 'POST',
+              body: { label: form.label, url: form.url, note: form.note || null },
+            });
+            if (r.ok) setForm(EMPTY);
+            await reload();
+          }}
+        >
+          <h2>Novo link</h2>
+          <div className="wf-ops-form">
+            <LinkFields id={id} form={form} onChange={setForm} />
+            <button type="submit" className="wf-btn wf-btn--neon" disabled={busy}>
+              Adicionar
+            </button>
+          </div>
+        </form>
 
-      <ol className="wf-ops-list" aria-label="Links, na ordem da página">
-        {links.map((l, i) => (
-          <li key={l.id} className="wf-ops-card">
-            {editing?.id === l.id ? (
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const r = await act('Link salvo', `/api/v1/admin/links/${l.id}`, {
-                    method: 'PATCH',
-                    body: {
-                      label: editing.form.label,
-                      url: editing.form.url,
-                      note: editing.form.note || null,
-                    },
-                  });
-                  if (r.ok) setEditing(null);
-                  await reload();
-                }}
-              >
-                <div className="wf-ops-form">
-                  <LinkFields
-                    id={`${id}-${l.id}`}
-                    form={editing.form}
-                    onChange={(f) => setEditing({ id: l.id, form: f })}
-                  />
-                  <button type="submit" className="wf-btn wf-btn--neon" disabled={busy}>
-                    Salvar
-                  </button>
-                  <button
-                    type="button"
-                    className="wf-btn wf-btn--ghost"
-                    onClick={() => setEditing(null)}
-                  >
-                    Cancelar
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <>
-                <div className="wf-ops-row__main">
-                  <span className="wf-ops-row__title">
-                    {i + 1}. {l.label}{' '}
-                    {l.visible ? null : <span className="wf-pill wf-pill--warn">Oculto</span>}
-                  </span>
-                  <span className="wf-muted text-xs wf-break">
-                    {l.platform ? `${l.platform} · ` : ''}
-                    {l.url}
-                    {l.note ? ` · ${l.note}` : ''}
-                  </span>
-                </div>
-                <div className="wf-ops-actions">
-                  <button
-                    type="button"
-                    className="wf-btn wf-btn--sm wf-btn--ghost"
-                    disabled={busy || i === 0}
-                    aria-label={`Subir ${l.label}`}
-                    onClick={() => void move(i, -1)}
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    className="wf-btn wf-btn--sm wf-btn--ghost"
-                    disabled={busy || i === links.length - 1}
-                    aria-label={`Descer ${l.label}`}
-                    onClick={() => void move(i, 1)}
-                  >
-                    ↓
-                  </button>
-                  <button
-                    type="button"
-                    className="wf-btn wf-btn--sm wf-btn--ghost"
-                    disabled={busy}
-                    onClick={() =>
-                      setEditing({
-                        id: l.id,
-                        form: { label: l.label, url: l.url, note: l.note ?? '' },
-                      })
-                    }
-                  >
-                    Editar
-                  </button>
-                  <button
-                    type="button"
-                    className="wf-btn wf-btn--sm wf-btn--ghost"
-                    disabled={busy}
-                    onClick={async () => {
-                      await act(
-                        l.visible ? 'Link ocultado' : 'Link visível',
-                        `/api/v1/admin/links/${l.id}`,
-                        { method: 'PATCH', body: { visible: !l.visible } },
-                      );
-                      await reload();
-                    }}
-                  >
-                    {l.visible ? 'Ocultar' : 'Mostrar'}
-                  </button>
-                  <button
-                    type="button"
-                    className="wf-linkbtn text-xs"
-                    disabled={busy}
-                    onClick={async () => {
-                      if (!window.confirm(`Apagar o link "${l.label}"?`)) return;
-                      await act('Link apagado', `/api/v1/admin/links/${l.id}`, {
-                        method: 'DELETE',
-                      });
-                      await reload();
-                    }}
-                  >
-                    Apagar
-                  </button>
-                </div>
-              </>
-            )}
-          </li>
-        ))}
-      </ol>
-      {links.length ? null : (
-        <p className="wf-muted">
-          Nenhum link ainda. A página /links mostra uma mensagem de espera.
-        </p>
-      )}
-    </>
+        <ol className="wf-ops-list" aria-label="Links, na ordem da página">
+          {links.map((l, i) => (
+            <li key={l.id} className="wf-ops-card">
+              {editing?.id === l.id ? (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const r = await act('Link salvo', `/api/v1/admin/links/${l.id}`, {
+                      method: 'PATCH',
+                      body: {
+                        label: editing.form.label,
+                        url: editing.form.url,
+                        note: editing.form.note || null,
+                      },
+                    });
+                    if (r.ok) setEditing(null);
+                    await reload();
+                  }}
+                >
+                  <div className="wf-ops-form">
+                    <LinkFields
+                      id={`${id}-${l.id}`}
+                      form={editing.form}
+                      onChange={(f) => setEditing({ id: l.id, form: f })}
+                    />
+                    <button type="submit" className="wf-btn wf-btn--neon" disabled={busy}>
+                      Salvar
+                    </button>
+                    <button
+                      type="button"
+                      className="wf-btn wf-btn--ghost"
+                      onClick={() => setEditing(null)}
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <>
+                  <div className="wf-ops-row__main">
+                    <span className="wf-ops-row__title">
+                      {i + 1}. {l.label}{' '}
+                      {l.visible ? null : <span className="wf-pill wf-pill--warn">Oculto</span>}
+                    </span>
+                    <span className="wf-muted text-xs wf-break">
+                      {l.platform ? `${l.platform} · ` : ''}
+                      {l.url}
+                      {l.note ? ` · ${l.note}` : ''}
+                    </span>
+                  </div>
+                  <div className="wf-ops-actions">
+                    <button
+                      type="button"
+                      className="wf-btn wf-btn--sm wf-btn--ghost"
+                      disabled={busy || i === 0}
+                      aria-label={`Subir ${l.label}`}
+                      onClick={() => void move(i, -1)}
+                    >
+                      <IconArrowUp className="wf-ico" />
+                    </button>
+                    <button
+                      type="button"
+                      className="wf-btn wf-btn--sm wf-btn--ghost"
+                      disabled={busy || i === links.length - 1}
+                      aria-label={`Descer ${l.label}`}
+                      onClick={() => void move(i, 1)}
+                    >
+                      <IconArrowDown className="wf-ico" />
+                    </button>
+                    <button
+                      type="button"
+                      className="wf-btn wf-btn--sm wf-btn--ghost"
+                      disabled={busy}
+                      onClick={() =>
+                        setEditing({
+                          id: l.id,
+                          form: { label: l.label, url: l.url, note: l.note ?? '' },
+                        })
+                      }
+                    >
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      className="wf-btn wf-btn--sm wf-btn--ghost"
+                      disabled={busy}
+                      onClick={async () => {
+                        await act(
+                          l.visible ? 'Link ocultado' : 'Link visível',
+                          `/api/v1/admin/links/${l.id}`,
+                          { method: 'PATCH', body: { visible: !l.visible } },
+                        );
+                        await reload();
+                      }}
+                    >
+                      {l.visible ? 'Ocultar' : 'Mostrar'}
+                    </button>
+                    <button
+                      type="button"
+                      className="wf-linkbtn text-xs"
+                      disabled={busy}
+                      onClick={async () => {
+                        if (!window.confirm(`Apagar o link "${l.label}"?`)) return;
+                        await act('Link apagado', `/api/v1/admin/links/${l.id}`, {
+                          method: 'DELETE',
+                        });
+                        await reload();
+                      }}
+                    >
+                      Apagar
+                    </button>
+                  </div>
+                </>
+              )}
+            </li>
+          ))}
+        </ol>
+        {links.length ? null : (
+          <p className="wf-muted">
+            Nenhum link ainda. A página /links mostra uma mensagem de espera.
+          </p>
+        )}
+      </div>
+      <LinksPreview links={links.filter((l) => l.visible)} />
+    </div>
   );
 }
 

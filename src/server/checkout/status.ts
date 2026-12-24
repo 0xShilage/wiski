@@ -12,7 +12,10 @@ import { activeRuleSet } from '../pricing/ruleset';
  */
 export type CheckoutClosedReason =
   'PAYMENTS_NOT_CONFIGURED' | 'NO_PRICES' | 'NO_LEGAL_TEXTS' | 'CLOSED_BY_STREAMER';
-export type CheckoutStatus = { open: true } | { open: false; reason: CheckoutClosedReason };
+export type CheckoutStatus =
+  { open: true } | { open: false; reason: CheckoutClosedReason; message: string };
+/** AppSetting with the streamer's own words for the pause (2026-12-24); empty = CLOSED_COPY's. */
+export const CLOSED_TEXT_KEY = 'orders.closedText';
 
 export const LEGAL_TYPES: readonly LegalDocType[] = ['TERMS', 'PRIVACY', 'REFUND'];
 
@@ -29,11 +32,18 @@ export async function currentLegal(): Promise<CurrentLegal | null> {
 }
 
 export async function checkoutStatus(): Promise<CheckoutStatus> {
-  if (!isMpConfigured()) return { open: false, reason: 'PAYMENTS_NOT_CONFIGURED' };
-  if (!(await activeRuleSet())) return { open: false, reason: 'NO_PRICES' };
-  if (!(await currentLegal())) return { open: false, reason: 'NO_LEGAL_TEXTS' };
-  const flag = await db().appSetting.findUnique({ where: { key: 'orders.open' } });
-  if (flag && flag.value === false) return { open: false, reason: 'CLOSED_BY_STREAMER' };
+  const closed = (reason: CheckoutClosedReason, message = CLOSED_COPY[reason]) =>
+    ({ open: false, reason, message }) as const;
+  if (!isMpConfigured()) return closed('PAYMENTS_NOT_CONFIGURED');
+  if (!(await activeRuleSet())) return closed('NO_PRICES');
+  if (!(await currentLegal())) return closed('NO_LEGAL_TEXTS');
+  const rows = await db().appSetting.findMany({
+    where: { key: { in: ['orders.open', CLOSED_TEXT_KEY] } },
+  });
+  if (rows.find((r) => r.key === 'orders.open')?.value === false) {
+    const own = rows.find((r) => r.key === CLOSED_TEXT_KEY)?.value;
+    return closed('CLOSED_BY_STREAMER', typeof own === 'string' && own ? own : undefined);
+  }
   return { open: true };
 }
 

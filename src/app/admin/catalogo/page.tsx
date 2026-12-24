@@ -30,10 +30,11 @@ export default async function CatalogoPage({ searchParams }: Props) {
       : 'filmes';
   const kind = TIPO[tipo];
   const id = typeof params.item === 'string' && UUID.test(params.item) ? params.item : null;
-  const [items, counts, item] = await Promise.all([
+  const [items, counts, item, all] = await Promise.all([
     listAdmin(kind),
     adminCounts(),
     id ? getAdmin(id) : Promise.resolve(null),
+    params.ver === 'lista' ? listAdmin(null) : null,
   ]);
 
   return (
@@ -46,6 +47,7 @@ export default async function CatalogoPage({ searchParams }: Props) {
       ops={shell.counts}
       hidden={shell.hidden}
       startNew={params.novo === '1'}
+      initialAll={all}
     />
   );
 }

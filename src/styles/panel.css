@@ -1982,3 +1982,140 @@
     }
   }
 }
+
+/* the rest of Site (2026-12-24): history, settings, messages, the catalog's list, previews */
+@layer components {
+  .wf-state {
+    flex: none;
+    font-size: 14px;
+    color: var(--cor);
+  }
+  .wf-hist h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .wf-hist time {
+    flex: none;
+    width: 44px;
+    font-size: 14px;
+    color: var(--fg-78);
+  }
+  .wf-hist details {
+    font-size: 13px;
+    color: var(--fg-70);
+  }
+  .wf-hist summary {
+    width: fit-content;
+    padding: 3px 0;
+    cursor: pointer;
+  }
+  .wf-hist code {
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+  }
+  .wf-who select {
+    min-width: 132px;
+  }
+  .wf-answer {
+    display: grid;
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .wf-quick > .wf-f {
+    flex: 1;
+    min-width: 0;
+  }
+  .wf-quick:has(> .wf-f) {
+    align-items: flex-end;
+  }
+  .wf-today__team {
+    margin-top: 28px;
+  }
+  .wf-tlist {
+    margin-top: 16px;
+  }
+  .wf-tlist__acts {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--color-surface-2);
+    font-size: 14.5px;
+  }
+  .wf-tlist__acts .wf-btn {
+    width: auto;
+    margin: 0;
+  }
+  .wf-tlist__table {
+    min-width: 0;
+  }
+  .wf-tlist__table small {
+    color: var(--fg-70);
+  }
+  .wf-tlist__table .is-on {
+    background: rgb(169 157 224 / 0.12);
+  }
+  .wf-phone h3,
+  .wf-seehow {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .wf-seehow {
+    margin-top: 24px;
+  }
+  .wf-phone {
+    position: sticky;
+    top: 16px;
+    align-self: start;
+  }
+  .wf-phone__screen {
+    max-width: 330px;
+    max-height: 620px;
+    overflow-y: auto;
+    padding: 28px 16px;
+    border: 1px solid rgb(169 157 224 / 0.45);
+    border-radius: 30px;
+    background: var(--color-ink);
+  }
+  .wf-phone__title {
+    margin: 0 0 18px;
+    font-family: var(--font-display);
+    font-size: 30px;
+    text-align: center;
+  }
+  .wf-popup__card--see {
+    max-width: 520px;
+  }
+  @media (max-width: 760px) {
+    /* the list's rows become short cards */
+    .wf-tlist__table thead {
+      display: none;
+    }
+    .wf-tlist__table tr {
+      display: grid;
+      grid-template-columns: 40px 1fr auto;
+      align-items: center;
+      border-bottom: 1px solid rgb(229 221 237 / 0.1);
+    }
+    .wf-tlist__table th,
+    .wf-tlist__table td {
+      border: 0;
+      padding: 4px 0;
+    }
+    .wf-tlist__table td:nth-child(n + 4) {
+      grid-column: 2 / -1;
+    }
+    .wf-tlist__table td:empty {
+      display: none;
+    }
+  }
+}

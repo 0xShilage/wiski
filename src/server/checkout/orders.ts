@@ -104,8 +104,8 @@ export const CheckoutProblems = {
       'MOVIE_CROWDFUNDED',
       'Os filmes agora são uma vaquinha: contribua com qualquer valor a partir de R$ 5 na página do filme.',
     ),
-  closed: (reason: keyof typeof CLOSED_COPY) =>
-    new HttpError(503, 'SPONSORSHIPS_CLOSED', CLOSED_COPY[reason], { members: { reason } }),
+  closed: (reason: keyof typeof CLOSED_COPY, message = CLOSED_COPY[reason]) =>
+    new HttpError(503, 'SPONSORSHIPS_CLOSED', message, { members: { reason } }),
   movieUnavailable: () =>
     new HttpError(
       409,
@@ -174,7 +174,7 @@ export function perkFor(user: User | null): Perk {
 
 async function gate(): Promise<{ rs: ActiveRuleSet; legal: CurrentLegal }> {
   const status = await checkoutStatus();
-  if (!status.open) throw CheckoutProblems.closed(status.reason);
+  if (!status.open) throw CheckoutProblems.closed(status.reason, status.message);
   const rs = await activeRuleSet();
   const legal = await currentLegal();
   if (!rs || !legal) throw CheckoutProblems.closed(!rs ? 'NO_PRICES' : 'NO_LEGAL_TEXTS');

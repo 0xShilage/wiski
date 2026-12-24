@@ -286,3 +286,13 @@ export const IconMinus = ({ className }: P) => (
     <path d="M5 12h14" />
   </svg>
 );
+export const IconArrowUp = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </svg>
+);
+export const IconArrowDown = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M12 5v14M6 13l6 6 6-6" />
+  </svg>
+);

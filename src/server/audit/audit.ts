@@ -435,6 +435,9 @@ export const AUDIT_ACTIONS = {
   'voucher.update': z
     .object({ fields: z.array(z.enum(['active', 'endsAt', 'maxRedemptions'])).max(3) })
     .strict(),
+  'orders.export': z
+    .object({ month: z.string().regex(/^\d{4}-\d{2}$/), rows: z.int().nonnegative() })
+    .strict(),
   'audit.export': z.object({ rows: z.int().nonnegative() }).strict(),
   // ── Phase 6 ──
   'link.create': z.object({ visible: z.boolean() }).strict(),
@@ -453,6 +456,7 @@ export const AUDIT_ACTIONS = {
       minutes: z.int().min(1),
     })
     .strict(),
+  'badge.give': z.object({ badgeId: z.uuid() }).strict(),
   'badge.end': z.object({ claims: z.int().min(0) }).strict(),
   'badge.delete': z.object({ claims: z.literal(0) }).strict(),
   /** Guia de Winden photos (2026-11-12): which slot of which guide; the asset is the target */

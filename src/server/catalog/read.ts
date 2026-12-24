@@ -352,13 +352,17 @@ export async function adminCounts() {
 
 export type AdminListItem = Awaited<ReturnType<typeof listAdmin>>[number];
 
-/** Board + drafts for one kind (archived items are not listed). */
-export async function listAdmin(kind: ItemKind, now = new Date()) {
+/** Board + drafts for one kind, or every kind for the list (archived items are not listed). */
+export async function listAdmin(kind: ItemKind | null, now = new Date()) {
   const rows = await db().catalogItem.findMany({
-    where: { kind, status: { not: 'ARCHIVED' } },
+    where: { ...(kind ? { kind } : {}), status: { not: 'ARCHIVED' } },
     orderBy: [{ slot: 'asc' }, { updatedAt: 'desc' }],
-    include: { poster: mediaSelect, campaign: true },
-    take: 200,
+    include: {
+      poster: mediaSelect,
+      campaign: true,
+      _count: { select: { franchiseEntries: true } },
+    },
+    take: kind ? 200 : 500,
   });
   return rows.map((r) => ({
     id: r.id,
@@ -368,6 +372,10 @@ export async function listAdmin(kind: ItemKind, now = new Date()) {
     slot: r.slot,
     title: r.title,
     version: r.version,
+    year: r.year,
+    seasonsLabel: r.seasonsLabel,
+    /** what it still needs before it can go live */
+    missing: r.status === 'WATCHED' ? [] : missingForPublish(r, r._count.franchiseEntries),
     updatedAt: r.updatedAt.toISOString(),
     reserved: !!r.reservedUntil && r.reservedUntil > now,
     /** a movie draft scheduled to go live on its own (2026-11-15) */
@@ -378,6 +386,7 @@ export async function listAdmin(kind: ItemKind, now = new Date()) {
           state: campaignState(r.campaign, now),
           goalCents: r.campaign.goalCents,
           raisedCents: r.campaign.raisedCents,
+          deadlineAt: r.campaign.deadlineAt.toISOString(),
         }
       : null,
   }));

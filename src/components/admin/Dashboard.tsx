@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { IconPlus } from '@/components/ui/icons';
 import { adminFetch } from '@/lib/passkey-client';
 import { BulkAdd } from './BulkAdd';
+import { CatalogList } from './CatalogList';
 import { ItemEditor } from './ItemEditor';
 import { AdminNav } from './AdminNav';
 import type { AdminCounts, AdminSection } from '@/lib/admin/nav';
@@ -28,6 +29,7 @@ export function Dashboard({
   ops = { waiting: 0, attention: 0, unread: 0, suggestions: 0, roleta: 0, campaigns: 0 },
   hidden = [],
   startNew: startsNew = false,
+  initialAll = null,
 }: {
   initialKind: Kind;
   initialItems: AdminListItem[];
@@ -40,6 +42,8 @@ export function Dashboard({
   hidden?: AdminSection[];
   /** ?novo=1 (2026-12-24, "Criar › Título"): open with an empty form */
   startNew?: boolean;
+  /** ?ver=lista (2026-12-24): every title, for the list; null = the posters */
+  initialAll?: AdminListItem[] | null;
 }) {
   const [kind, setKind] = useState<Kind>(initialKind);
   const [items, setItems] = useState(initialItems);
@@ -51,23 +55,45 @@ export function Dashboard({
   const [editorKey, setEditorKey] = useState(0);
   /** "Adicionar vários" (2026-11-15) open in the editor column */
   const [bulk, setBulk] = useState(false);
+  const [all, setAll] = useState(initialAll);
   const [announce, setAnnounce] = useState('');
   const [boardError, setBoardError] = useState<string | null>(null);
 
-  const syncUrl = (k: Kind, id: string | null) => {
-    const q = new URLSearchParams({ tipo: KIND_UI[k].tipo, ...(id ? { item: id } : {}) });
-    window.history.replaceState(null, '', `/admin/catalogo?${q.toString()}`);
-  };
-
-  const reload = useCallback(async (k: Kind) => {
+  const listing = all !== null;
+  const syncUrl = useCallback(
+    (k: Kind, id: string | null, asList = listing) => {
+      const q = new URLSearchParams({
+        tipo: KIND_UI[k].tipo,
+        ...(id ? { item: id } : {}),
+        ...(asList ? { ver: 'lista' } : {}),
+      });
+      window.history.replaceState(null, '', `/admin/catalogo?${q.toString()}`);
+    },
+    [listing],
+  );
+  const loadAll = useCallback(async () => {
     const res = await adminFetch<{ counts: Counts; items: AdminListItem[] }>(
-      `/api/v1/admin/catalog/items?kind=${k}`,
+      '/api/v1/admin/catalog/items',
     );
     if (res.ok) {
-      setItems(res.data.items);
+      setAll(res.data.items);
       setCounts(res.data.counts);
-    }
+    } else setBoardError(res.problem.detail);
   }, []);
+
+  const reload = useCallback(
+    async (k: Kind) => {
+      if (listing) void loadAll();
+      const res = await adminFetch<{ counts: Counts; items: AdminListItem[] }>(
+        `/api/v1/admin/catalog/items?kind=${k}`,
+      );
+      if (res.ok) {
+        setItems(res.data.items);
+        setCounts(res.data.counts);
+      }
+    },
+    [listing, loadAll],
+  );
 
   const open = useCallback(
     async (id: string, k: Kind = kind) => {
@@ -80,8 +106,18 @@ export function Dashboard({
         syncUrl(k, id);
       }
     },
-    [kind],
+    [kind, syncUrl],
   );
+
+  /** from the list: a title of any kind */
+  const openAny = async (id: string, k: Kind) => {
+    if (k !== kind) {
+      setKind(k);
+      setItems([]);
+      void reload(k);
+    }
+    await open(id, k);
+  };
 
   const switchKind = async (k: Kind) => {
     setBulk(false);
@@ -133,12 +169,23 @@ export function Dashboard({
       <section className="wf-admin__board" aria-labelledby="board-title">
         <AdminHead
           active="catalogo"
-          title={KIND_UI[kind].many}
+          title={listing ? 'Lista' : KIND_UI[kind].many}
           counts={ops}
           hidden={hidden}
           headingId="board-title"
           actions={
             <div className="wf-admin__head-actions">
+              <button
+                type="button"
+                className="wf-btn wf-btn--ghost wf-btn--sm"
+                onClick={() => {
+                  if (listing) setAll(null);
+                  else void loadAll();
+                  syncUrl(kind, item?.id ?? null, !listing);
+                }}
+              >
+                {listing ? 'Ver como pôsteres' : 'Ver como lista'}
+              </button>
               <button
                 type="button"
                 className="wf-btn wf-btn--ghost wf-btn--sm"
@@ -162,61 +209,74 @@ export function Dashboard({
             </div>
           }
         />
-        <div className="wf-admin__head">
-          <nav aria-label="Tipos de título" className="wf-achips">
-            {KINDS.map((k) => (
-              <a
-                key={k}
-                href={`/admin/catalogo?tipo=${KIND_UI[k].tipo}`}
-                aria-current={k === kind ? 'page' : undefined}
-                onClick={(e) => {
-                  e.preventDefault();
-                  void switchKind(k);
-                }}
-              >
-                {KIND_UI[k].many}{' '}
-                <small>
-                  {counts[k] ?? 0}/{LIVE_LIMIT[k]}
-                </small>
-              </a>
-            ))}
-          </nav>
-        </div>
-        <ul className="wf-legend" aria-label="Legenda">
-          <li className="s-ACTIVE">Ativo</li>
-          {kind === 'MOVIE' ? (
-            <>
-              <li className="s-RESERVED">Reservado (Pix pendente)</li>
-              <li className="s-SPONSORED">Meta atingida</li>
-              {states.has('PAUSED') ? (
-                <li className="s-RESERVED">Pausada (prazo encerrado)</li>
-              ) : null}
-            </>
-          ) : (
-            <>
-              <li className="s-FUNDED">Meta atingida</li>
-              {states.has('PAUSED') ? (
-                <li className="s-RESERVED">Pausada (prazo encerrado)</li>
-              ) : null}
-            </>
-          )}
-          <li className="s-WATCHED">Assistido → substituir</li>
-          <li className="s-DRAFT">Rascunho</li>
-          <li className="list-none before:hidden">Arraste (ou Alt + setas) para mudar a ordem</li>
-        </ul>
-        {boardError ? (
-          <p role="alert" className="wf-toast wf-toast--err">
-            {boardError}
-          </p>
-        ) : null}
-        <SlotBoard
-          kind={kind}
-          items={items}
-          selectedId={item?.id ?? null}
-          onSelect={(id) => void open(id)}
-          onNew={startNew}
-          onMove={(id, to) => void move(id, to)}
-        />
+        {all ? (
+          <CatalogList
+            items={all}
+            selectedId={item?.id ?? null}
+            onOpen={(id, k) => void openAny(id, k)}
+            onChanged={loadAll}
+          />
+        ) : (
+          <>
+            <div className="wf-admin__head">
+              <nav aria-label="Tipos de título" className="wf-achips">
+                {KINDS.map((k) => (
+                  <a
+                    key={k}
+                    href={`/admin/catalogo?tipo=${KIND_UI[k].tipo}`}
+                    aria-current={k === kind ? 'page' : undefined}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      void switchKind(k);
+                    }}
+                  >
+                    {KIND_UI[k].many}{' '}
+                    <small>
+                      {counts[k] ?? 0}/{LIVE_LIMIT[k]}
+                    </small>
+                  </a>
+                ))}
+              </nav>
+            </div>
+            <ul className="wf-legend" aria-label="Legenda">
+              <li className="s-ACTIVE">Ativo</li>
+              {kind === 'MOVIE' ? (
+                <>
+                  <li className="s-RESERVED">Reservado (Pix pendente)</li>
+                  <li className="s-SPONSORED">Meta atingida</li>
+                  {states.has('PAUSED') ? (
+                    <li className="s-RESERVED">Pausada (prazo encerrado)</li>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <li className="s-FUNDED">Meta atingida</li>
+                  {states.has('PAUSED') ? (
+                    <li className="s-RESERVED">Pausada (prazo encerrado)</li>
+                  ) : null}
+                </>
+              )}
+              <li className="s-WATCHED">Assistido → substituir</li>
+              <li className="s-DRAFT">Rascunho</li>
+              <li className="list-none before:hidden">
+                Arraste (ou Alt + setas) para mudar a ordem
+              </li>
+            </ul>
+            {boardError ? (
+              <p role="alert" className="wf-toast wf-toast--err">
+                {boardError}
+              </p>
+            ) : null}
+            <SlotBoard
+              kind={kind}
+              items={items}
+              selectedId={item?.id ?? null}
+              onSelect={(id) => void open(id)}
+              onNew={startNew}
+              onMove={(id, to) => void move(id, to)}
+            />
+          </>
+        )}
         <p className="sr-only" aria-live="polite">
           {announce}
         </p>
@@ -258,7 +318,8 @@ export function Dashboard({
         ) : (
           <div className="grid h-full place-items-center text-center">
             <p className="wf-muted max-w-xs">
-              Escolha uma vaga para editar, ou clique em “{KIND_UI[kind].nova}”.
+              {listing ? 'Escolha um título' : 'Escolha uma vaga'} para editar, ou clique em “
+              {KIND_UI[kind].nova}”.
             </p>
           </div>
         )}

@@ -59,6 +59,7 @@ export function BadgesAdmin({ badges }: { badges: AdminBadge[] }) {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [give, setGive] = useState({ badge: '', who: '' });
 
   function edit(b: AdminBadge) {
     setErrors({});
@@ -109,6 +110,32 @@ export function BadgesAdmin({ badges }: { badges: AdminBadge[] }) {
     }
     setDraft(null);
     setToast({ ok: true, text: d.id ? 'Emblema atualizado.' : `Emblema criado: /emblemas` });
+    router.refresh();
+  }
+
+  const open = badges.filter((b) => b.state === 'open');
+  async function giveNow() {
+    const badgeId = give.badge || open[0]?.id;
+    const username = give.who.trim();
+    if (!badgeId) return;
+    if (username.length < 2) {
+      setToast({ ok: false, text: 'Escreva o nome de usuário da pessoa.' });
+      return;
+    }
+    setBusy(true);
+    setToast(null);
+    const r = await adminFetch<{ username: string }>(`/api/v1/admin/badges/${badgeId}/give`, {
+      method: 'POST',
+      body: { username },
+    });
+    setBusy(false);
+    if (!r.ok) {
+      setToast({ ok: false, text: r.problem.errors?.[0]?.message ?? r.problem.detail });
+      return;
+    }
+    const name = badges.find((b) => b.id === badgeId)!.name;
+    setToast({ ok: true, text: `@${r.data.username} ganhou “${name}”.` });
+    setGive({ ...give, who: '' });
     router.refresh();
   }
 
@@ -294,6 +321,56 @@ export function BadgesAdmin({ badges }: { badges: AdminBadge[] }) {
           Novo emblema
         </button>
       )}
+
+      <section className="wf-ops-card" aria-labelledby={`${id}-give`}>
+        <h2 id={`${id}-give`}>Dar a uma pessoa</h2>
+        {open.length ? (
+          <form
+            className="wf-ops-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void giveNow();
+            }}
+          >
+            <label className="wf-field" htmlFor={`${id}-gb`}>
+              <span>Emblema</span>
+              <select
+                id={`${id}-gb`}
+                className="wf-input"
+                value={give.badge || open[0]!.id}
+                onChange={(e) => setGive({ ...give, badge: e.target.value })}
+              >
+                {open.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="wf-field" htmlFor={`${id}-gw`}>
+              <span>Pessoa</span>
+              <input
+                id={`${id}-gw`}
+                className="wf-input"
+                placeholder="@nome_de_usuario"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                maxLength={21}
+                value={give.who}
+                onChange={(e) => setGive({ ...give, who: e.target.value })}
+              />
+            </label>
+            <button type="submit" className="wf-btn wf-btn--neon" disabled={busy}>
+              Dar emblema
+            </button>
+          </form>
+        ) : (
+          <p className="wf-muted">
+            Só dá para dar um emblema enquanto ele está aberto. Nenhum está agora.
+          </p>
+        )}
+      </section>
 
       <section className="wf-ops-card" aria-labelledby={`${id}-list`}>
         <h2 id={`${id}-list`}>Todos os emblemas</h2>

@@ -16,8 +16,7 @@ export default async function ChatAdminPage() {
   return (
     <AdminShell
       active="chat"
-      title="Chat da live"
-      lead="Escreva no chat do Twitch como o bot do StreamElements. Tudo o que sai daqui fica registrado com quem enviou (aqui e na Auditoria)."
+      lead="Escreva no chat da Twitch como o bot. Tudo o que sai daqui fica no Histórico com quem enviou."
       {...p.shell}
     >
       <ChatPanel initial={await chatPanel()} />

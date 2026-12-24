@@ -14,8 +14,7 @@ export default async function AparenciaPage() {
   return (
     <AdminShell
       active="aparencia"
-      title="Aparência"
-      lead="Tema de datas especiais para o site inteiro e o pop-up da página inicial."
+      lead="O tema de datas especiais do site inteiro e o pop-up da página inicial."
       {...p.shell}
     >
       <div className="grid gap-4">

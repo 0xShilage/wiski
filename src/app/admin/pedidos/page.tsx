@@ -9,7 +9,9 @@ import { staffRole } from '@/lib/roles';
 export const metadata: Metadata = { title: 'Pedidos' };
 
 /** /admin/pedidos — orders, hiding a name or message, streamer exceptions (MODERATOR+, passkey). */
-export default async function PedidosPage() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function PedidosPage({ searchParams }: Props) {
   const p = await adminPage('/admin/pedidos');
   if ('gate' in p) return p.gate;
   const role = staffRole(p.ctx.user.role);
@@ -18,13 +20,13 @@ export default async function PedidosPage() {
   return (
     <AdminShell
       active="pedidos"
-      title="Pedidos"
-      lead="Nomes e mensagens aparecem na hora, sem aprovação — aqui você oculta o que não quiser na live e pode mostrar de novo. Pedidos que precisam de atenção (Pix pago depois do prazo, valor que não conferiu) podem ser aceitos como venda aqui; reembolsar é só com o streamer."
+      lead="Nomes e mensagens aparecem na hora, sem aprovação. Aqui você oculta o que não quiser na live. Pix pago depois do prazo ou com valor diferente pode ser aceito como venda; reembolsar é só com o streamer."
       {...p.shell}
     >
       <OrdersBoard
         initial={{ orders: list.orders as AdminOrderView[], next: list.next, counts }}
         role={role}
+        manualOpen={(await searchParams).novo === '1'}
       />
     </AdminShell>
   );

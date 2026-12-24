@@ -3,22 +3,21 @@ import { useCallback, useState } from 'react';
 import { IconPlus } from '@/components/ui/icons';
 import { adminFetch } from '@/lib/passkey-client';
 import { BulkAdd } from './BulkAdd';
+import { CatalogList } from './CatalogList';
 import { ItemEditor } from './ItemEditor';
 import { AdminNav } from './AdminNav';
-import {
-  ADMIN_GROUPS_OPEN_BY_DEFAULT,
-  type AdminCounts,
-  type AdminGroupId,
-  type AdminSection,
-} from '@/lib/admin/nav';
+import type { AdminCounts, AdminSection } from '@/lib/admin/nav';
+import { LIVE_LIMIT } from '@/lib/catalog/pricing';
+import { AdminHead } from './AdminTabs';
 import { SlotBoard } from './SlotBoard';
 import { type AdminItem, type AdminListItem, KIND_UI, type Kind, tileState } from './types';
 import type { StaffRole } from '@/lib/roles';
 
 type Counts = Record<Kind, number>;
+const KINDS: Kind[] = ['MOVIE', 'SERIES', 'FRANCHISE', 'ANIME'];
 
 /**
- * /admin/catalogo (11 §4, design §4): sidebar with the live counts, the slot board and the editor.
+ * /admin/catalogo (11 §4, design §4): the kinds with their live counts, the slot board and the editor.
  * State lives here; every call goes through adminFetch (passkey re-check inline, step-up prompts).
  */
 export function Dashboard({
@@ -28,7 +27,9 @@ export function Dashboard({
   initialItem,
   user,
   ops = { waiting: 0, attention: 0, unread: 0, suggestions: 0, roleta: 0, campaigns: 0 },
-  nav = { open: [...ADMIN_GROUPS_OPEN_BY_DEFAULT], hidden: [] },
+  hidden = [],
+  startNew: startsNew = false,
+  initialAll = null,
 }: {
   initialKind: Kind;
   initialItems: AdminListItem[];
@@ -37,36 +38,62 @@ export function Dashboard({
   user: { username: string; role: StaffRole | 'USER' };
   /** the menu's badges (moderation, orders, contact…) */
   ops?: AdminCounts;
-  /** the menu's open groups and sections out of season (2026-12-19) */
-  nav?: { open: AdminGroupId[]; hidden: AdminSection[] };
+  /** sections out of season (2026-12-19) */
+  hidden?: AdminSection[];
+  /** ?novo=1 (2026-12-24, "Criar › Título"): open with an empty form */
+  startNew?: boolean;
+  /** ?ver=lista (2026-12-24): every title, for the list; null = the posters */
+  initialAll?: AdminListItem[] | null;
 }) {
   const [kind, setKind] = useState<Kind>(initialKind);
   const [items, setItems] = useState(initialItems);
   const [counts, setCounts] = useState(initialCounts);
   const [item, setItem] = useState<AdminItem | null>(initialItem);
   const [newSlot, setNewSlot] = useState<number | null | undefined>(
-    initialItem ? undefined : undefined,
+    startsNew && !initialItem ? null : undefined,
   );
   const [editorKey, setEditorKey] = useState(0);
   /** "Adicionar vários" (2026-11-15) open in the editor column */
   const [bulk, setBulk] = useState(false);
+  const [all, setAll] = useState(initialAll);
   const [announce, setAnnounce] = useState('');
   const [boardError, setBoardError] = useState<string | null>(null);
 
-  const syncUrl = (k: Kind, id: string | null) => {
-    const q = new URLSearchParams({ tipo: KIND_UI[k].tipo, ...(id ? { item: id } : {}) });
-    window.history.replaceState(null, '', `/admin/catalogo?${q.toString()}`);
-  };
-
-  const reload = useCallback(async (k: Kind) => {
+  const listing = all !== null;
+  const syncUrl = useCallback(
+    (k: Kind, id: string | null, asList = listing) => {
+      const q = new URLSearchParams({
+        tipo: KIND_UI[k].tipo,
+        ...(id ? { item: id } : {}),
+        ...(asList ? { ver: 'lista' } : {}),
+      });
+      window.history.replaceState(null, '', `/admin/catalogo?${q.toString()}`);
+    },
+    [listing],
+  );
+  const loadAll = useCallback(async () => {
     const res = await adminFetch<{ counts: Counts; items: AdminListItem[] }>(
-      `/api/v1/admin/catalog/items?kind=${k}`,
+      '/api/v1/admin/catalog/items',
     );
     if (res.ok) {
-      setItems(res.data.items);
+      setAll(res.data.items);
       setCounts(res.data.counts);
-    }
+    } else setBoardError(res.problem.detail);
   }, []);
+
+  const reload = useCallback(
+    async (k: Kind) => {
+      if (listing) void loadAll();
+      const res = await adminFetch<{ counts: Counts; items: AdminListItem[] }>(
+        `/api/v1/admin/catalog/items?kind=${k}`,
+      );
+      if (res.ok) {
+        setItems(res.data.items);
+        setCounts(res.data.counts);
+      }
+    },
+    [listing, loadAll],
+  );
 
   const open = useCallback(
     async (id: string, k: Kind = kind) => {
@@ -79,8 +106,18 @@ export function Dashboard({
         syncUrl(k, id);
       }
     },
-    [kind],
+    [kind, syncUrl],
   );
+
+  /** from the list: a title of any kind */
+  const openAny = async (id: string, k: Kind) => {
+    if (k !== kind) {
+      setKind(k);
+      setItems([]);
+      void reload(k);
+    }
+    await open(id, k);
+  };
 
   const switchKind = async (k: Kind) => {
     setBulk(false);
@@ -127,76 +164,119 @@ export function Dashboard({
 
   return (
     <div className="wf-admin">
-      <AdminNav
-        active="catalogo"
-        counts={ops}
-        catalog={counts}
-        open={nav.open}
-        hidden={nav.hidden}
-        user={user}
-        catalogKind={kind}
-        onCatalogKind={(k) => void switchKind(k)}
-      />
+      <AdminNav active="catalogo" counts={ops} hidden={hidden} user={user} />
 
       <section className="wf-admin__board" aria-labelledby="board-title">
-        <div className="wf-admin__head">
-          <h1 className="wf-h1" id="board-title">
-            {KIND_UI[kind].many}
-          </h1>
-          <div className="wf-admin__head-actions">
-            <button
-              type="button"
-              className="wf-btn wf-btn--ghost"
-              aria-pressed={bulk}
-              onClick={() => {
-                setItem(null);
-                setNewSlot(undefined);
-                setBulk(true);
-                syncUrl(kind, null);
-              }}
-            >
-              Adicionar vários
-            </button>
-            <button type="button" className="wf-btn wf-btn--neon" onClick={() => startNew(null)}>
-              <IconPlus /> {KIND_UI[kind].nova}
-            </button>
-          </div>
-        </div>
-        <ul className="wf-legend" aria-label="Legenda">
-          <li className="s-ACTIVE">Ativo</li>
-          {kind === 'MOVIE' ? (
-            <>
-              <li className="s-RESERVED">Reservado (Pix pendente)</li>
-              <li className="s-SPONSORED">Meta atingida</li>
-              {states.has('PAUSED') ? (
-                <li className="s-RESERVED">Pausada (prazo encerrado)</li>
-              ) : null}
-            </>
-          ) : (
-            <>
-              <li className="s-FUNDED">Meta atingida</li>
-              {states.has('PAUSED') ? (
-                <li className="s-RESERVED">Pausada (prazo encerrado)</li>
-              ) : null}
-            </>
-          )}
-          <li className="s-WATCHED">Assistido → substituir</li>
-          <li className="s-DRAFT">Rascunho</li>
-          <li className="list-none before:hidden">Arraste (ou Alt + setas) para mudar a ordem</li>
-        </ul>
-        {boardError ? (
-          <p role="alert" className="wf-toast wf-toast--err">
-            {boardError}
-          </p>
-        ) : null}
-        <SlotBoard
-          kind={kind}
-          items={items}
-          selectedId={item?.id ?? null}
-          onSelect={(id) => void open(id)}
-          onNew={startNew}
-          onMove={(id, to) => void move(id, to)}
+        <AdminHead
+          active="catalogo"
+          title={listing ? 'Lista' : KIND_UI[kind].many}
+          counts={ops}
+          hidden={hidden}
+          headingId="board-title"
+          actions={
+            <div className="wf-admin__head-actions">
+              <button
+                type="button"
+                className="wf-btn wf-btn--ghost wf-btn--sm"
+                onClick={() => {
+                  if (listing) setAll(null);
+                  else void loadAll();
+                  syncUrl(kind, item?.id ?? null, !listing);
+                }}
+              >
+                {listing ? 'Ver como pôsteres' : 'Ver como lista'}
+              </button>
+              <button
+                type="button"
+                className="wf-btn wf-btn--ghost wf-btn--sm"
+                aria-pressed={bulk}
+                onClick={() => {
+                  setItem(null);
+                  setNewSlot(undefined);
+                  setBulk(true);
+                  syncUrl(kind, null);
+                }}
+              >
+                Adicionar vários
+              </button>
+              <button
+                type="button"
+                className="wf-btn wf-btn--neon wf-btn--sm"
+                onClick={() => startNew(null)}
+              >
+                <IconPlus /> {KIND_UI[kind].nova}
+              </button>
+            </div>
+          }
         />
+        {all ? (
+          <CatalogList
+            items={all}
+            selectedId={item?.id ?? null}
+            onOpen={(id, k) => void openAny(id, k)}
+            onChanged={loadAll}
+          />
+        ) : (
+          <>
+            <div className="wf-admin__head">
+              <nav aria-label="Tipos de título" className="wf-achips">
+                {KINDS.map((k) => (
+                  <a
+                    key={k}
+                    href={`/admin/catalogo?tipo=${KIND_UI[k].tipo}`}
+                    aria-current={k === kind ? 'page' : undefined}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      void switchKind(k);
+                    }}
+                  >
+                    {KIND_UI[k].many}{' '}
+                    <small>
+                      {counts[k] ?? 0}/{LIVE_LIMIT[k]}
+                    </small>
+                  </a>
+                ))}
+              </nav>
+            </div>
+            <ul className="wf-legend" aria-label="Legenda">
+              <li className="s-ACTIVE">Ativo</li>
+              {kind === 'MOVIE' ? (
+                <>
+                  <li className="s-RESERVED">Reservado (Pix pendente)</li>
+                  <li className="s-SPONSORED">Meta atingida</li>
+                  {states.has('PAUSED') ? (
+                    <li className="s-RESERVED">Pausada (prazo encerrado)</li>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <li className="s-FUNDED">Meta atingida</li>
+                  {states.has('PAUSED') ? (
+                    <li className="s-RESERVED">Pausada (prazo encerrado)</li>
+                  ) : null}
+                </>
+              )}
+              <li className="s-WATCHED">Assistido → substituir</li>
+              <li className="s-DRAFT">Rascunho</li>
+              <li className="list-none before:hidden">
+                Arraste (ou Alt + setas) para mudar a ordem
+              </li>
+            </ul>
+            {boardError ? (
+              <p role="alert" className="wf-toast wf-toast--err">
+                {boardError}
+              </p>
+            ) : null}
+            <SlotBoard
+              kind={kind}
+              items={items}
+              selectedId={item?.id ?? null}
+              onSelect={(id) => void open(id)}
+              onNew={startNew}
+              onMove={(id, to) => void move(id, to)}
+            />
+          </>
+        )}
         <p className="sr-only" aria-live="polite">
           {announce}
         </p>
@@ -238,7 +318,8 @@ export function Dashboard({
         ) : (
           <div className="grid h-full place-items-center text-center">
             <p className="wf-muted max-w-xs">
-              Escolha uma vaga para editar, ou clique em “{KIND_UI[kind].nova}”.
+              {listing ? 'Escolha um título' : 'Escolha uma vaga'} para editar, ou clique em “
+              {KIND_UI[kind].nova}”.
             </p>
           </div>
         )}

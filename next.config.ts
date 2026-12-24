@@ -25,6 +25,9 @@ const nextConfig: NextConfig = {
       { source: '/conta', destination: '/perfil', statusCode: 301 },
       { source: '/conta/sessoes', destination: '/perfil/sessoes', statusCode: 301 },
       { source: '/admin', destination: '/admin/hoje', statusCode: 307 },
+      // 2026-12-24: two pages joined their neighbours in the new panel
+      { source: '/admin/metas', destination: '/admin/cupons#metas', statusCode: 307 },
+      { source: '/admin/media-kit', destination: '/admin/links#media-kit', statusCode: 307 },
       // 2026-11-01: Termos de uso and Privacidade are one text now (src/content/legal/privacy.ts)
       { source: '/termos', destination: '/privacidade', statusCode: 308 },
       // 2026-12-22: Cronograma and Fila are one page (chat messages and shared links keep working)

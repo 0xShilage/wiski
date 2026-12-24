@@ -159,6 +159,10 @@
     min-width: 0; /* a datetime-local input would otherwise push into the next column */
     width: 100%;
   }
+  .wf-ops-form .wf-field select {
+    min-width: 0;
+    width: 100%;
+  }
   .wf-ops-form .wf-btn {
     width: auto;
     margin-top: 0;

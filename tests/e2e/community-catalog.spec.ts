@@ -159,7 +159,7 @@ test('analytics: the streamer sees revenue, the chart and the period switch', as
   await signIn(ctx, st.token);
   const page = await ctx.newPage();
   await page.goto('/admin/analise');
-  await expect(page.getByRole('heading', { level: 1, name: 'Análise' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Números' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Receita · últimos 30 dias/ })).toBeVisible();
   await expect(page.locator('.wf-analytics__hero-value')).toHaveText(/R\$/);
   const chart = page.getByRole('group', { name: /Receita por dia/ });

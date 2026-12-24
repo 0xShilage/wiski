@@ -46,6 +46,12 @@ export const envSchema = z
      * Changing it means every moderator sets up the authenticator again.
      */
     TOTP_ENCRYPTION_KEY: optional(aesKey),
+    /**
+     * Encrypts the panel's personal records (2026-12-24, server/personal/crypto.ts). Production:
+     * created by scripts/ops/deploy.sh; without it the personal area stays closed. LOSING IT LOSES
+     * THE RECORDS: the backups hold only the ciphertext. Development/test derive one.
+     */
+    PERSONAL_DATA_KEY: optional(aesKey),
     /** Header carrying the real client IP. nginx sets X-Real-IP from CF-Connecting-IP (05 §9). */
     CLIENT_IP_HEADER: z.enum(['x-real-ip', 'none']).default('x-real-ip'),
 
@@ -161,10 +167,11 @@ export const envSchema = z
     // Distinct keys: one leaked secret must not unlock another purpose.
     const keys = [env.CSRF_SECRET, env.COOKIE_SEAL_KEY, env.IP_HASH_SECRET];
     if (env.TOTP_ENCRYPTION_KEY) keys.push(env.TOTP_ENCRYPTION_KEY);
+    if (env.PERSONAL_DATA_KEY) keys.push(env.PERSONAL_DATA_KEY);
     if (new Set(keys).size !== keys.length) {
       issue(
         'CSRF_SECRET',
-        'CSRF_SECRET, COOKIE_SEAL_KEY, IP_HASH_SECRET and TOTP_ENCRYPTION_KEY must all differ',
+        'CSRF_SECRET, COOKIE_SEAL_KEY, IP_HASH_SECRET, TOTP_ENCRYPTION_KEY and PERSONAL_DATA_KEY must all differ',
       );
     }
 

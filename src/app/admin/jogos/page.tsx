@@ -13,7 +13,6 @@ export default async function GamesAdminPage() {
   return (
     <AdminShell
       active="jogos"
-      title="Jogos"
       lead="Os jogos que passaram na live, na página Jogos: só vitrine, sem patrocínio. Capa 2:3, plataforma, situação e o link do VOD (Twitch ou YouTube)."
       {...p.shell}
     >

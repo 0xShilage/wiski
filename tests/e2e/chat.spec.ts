@@ -26,9 +26,11 @@ test('chat da live: compose with placeholders, preview, saved messages', async (
   try {
     await page.goto('/admin/chat');
     await expect(page.getByRole('heading', { name: 'Chat da live', level: 1 })).toBeVisible();
-    // the menu links here (on a phone: the breadcrumb, the menu being in "Mais")
+    // its tab holds two pages; this one is marked
     await expect(
-      page.getByRole('navigation', { name: 'Caminho' }).getByText('Chat da live'),
+      page
+        .getByRole('navigation', { name: 'OBS e chat' })
+        .getByRole('link', { name: 'Chat da live' }),
     ).toHaveAttribute('aria-current', 'page');
     // no JWT on this stack: the page says so and the send button stays off
     await expect(page.getByText('Bot do StreamElements não configurado')).toBeVisible();

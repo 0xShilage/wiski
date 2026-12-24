@@ -515,6 +515,18 @@ export const MATRIX: Row[] = [
   R('/api/v1/admin/badges/[id]/end', 'POST', 'moderator', {
     params: { id: '00000000-0000-7000-8000-000000000000' },
   }),
+  R('/api/v1/admin/badges/[id]/give', 'POST', 'moderator', {
+    params: { id: '00000000-0000-7000-8000-000000000000' },
+    body: { username: 'alguem' },
+  }),
+  R('/api/v1/admin/team-access', 'PUT', 'streamer', {
+    params: {}, // the moderator in the body doesn't exist: 404
+    body: { userId: '00000000-0000-7000-8000-000000000000', place: 'live', level: 'view' },
+  }),
+  R('/api/v1/admin/health', 'GET', 'moderator'),
+  R('/api/v1/admin/orders/export', 'GET', 'moderator', {
+    url: '/api/v1/admin/orders/export?month=2026-12',
+  }),
   R('/api/v1/admin/guides/[guide]/portraits', 'PUT', 'moderator', {
     params: { guide: 'dark' },
     body: { slot: 'jonas:2019', assetId: null },
@@ -534,6 +546,59 @@ export const MATRIX: Row[] = [
     params: { id: NO_ID },
     body: { active: false },
   }),
+
+  // ── the panel's personal area (2026-12-24): always the caller's own records ──
+  R('/api/v1/admin/personal/[kind]', 'GET', 'moderator', { params: { kind: 'task' } }),
+  R('/api/v1/admin/personal/[kind]', 'POST', 'moderator', {
+    params: { kind: 'task' },
+    body: { data: { title: 'Matriz', area: 'casa' } },
+  }),
+  R('/api/v1/admin/personal/[kind]/[id]', 'PUT', 'moderator', {
+    params: { kind: 'task', id: NO_ID },
+    body: { expectedVersion: 1, data: { title: 'Matriz', area: 'casa' } },
+  }),
+  R('/api/v1/admin/personal/[kind]/[id]', 'DELETE', 'moderator', {
+    params: { kind: 'task', id: NO_ID },
+  }),
+  R('/api/auth/google/calendar/start', 'GET', 'moderator'),
+  R('/api/auth/google/calendar/callback', 'GET', 'moderator'),
+  R('/api/v1/admin/personal-calendar', 'GET', 'moderator', {
+    url: '/api/v1/admin/personal-calendar?from=2026-12-21&to=2026-12-27',
+  }),
+  // nobody in the matrix has connected a calendar: "not connected" is past the access check
+  R('/api/v1/admin/personal-calendar', 'POST', 'moderator', {
+    body: { calendarId: 'x', title: 'Matriz', day: '2026-12-24', start: null, end: null },
+  }),
+  R('/api/v1/admin/personal-calendar', 'PATCH', 'moderator', {
+    body: {
+      calendarId: 'x',
+      eventId: 'y',
+      title: 'Matriz',
+      day: '2026-12-24',
+      start: null,
+      end: null,
+    },
+  }),
+  R('/api/v1/admin/personal-calendar', 'DELETE', 'moderator', {
+    body: { calendarId: 'x', eventId: 'y' },
+  }),
+  R('/api/v1/admin/personal-calendar/connection', 'DELETE', 'moderator'),
+  R('/api/v1/admin/personal-prefs', 'PUT', 'moderator', { body: { prefs: {} } }),
+  // ── "Redes sociais" (2026-12-24): the team's posts, ideas, cases and typed numbers ──
+  R('/api/v1/admin/social/[kind]', 'GET', 'moderator', { params: { kind: 'post' } }),
+  R('/api/v1/admin/social/[kind]', 'POST', 'moderator', {
+    params: { kind: 'idea' },
+    body: { data: { title: 'Ideia' } },
+  }),
+  R('/api/v1/admin/social/[kind]/[id]', 'PUT', 'moderator', {
+    params: { kind: 'idea', id: NO_ID },
+    body: { expectedVersion: 1, data: { title: 'Ideia' } },
+  }),
+  R('/api/v1/admin/social/[kind]/[id]', 'DELETE', 'moderator', {
+    params: { kind: 'idea', id: NO_ID },
+  }),
+  // reads outside lists: the wrong key keeps the test at home
+  R('/api/v1/admin/feeds', 'POST', 'moderator', { body: { keys: ['nenhuma'] } }),
 
   // ── Phase 6 (links page, suggestions) ──
   R('/api/v1/admin/links', 'GET', 'moderator'),

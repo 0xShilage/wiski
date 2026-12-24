@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { adminPage } from '@/components/admin/admin-page';
-import { KIND_UI } from '@/components/admin/types';
 import { IconCheck, IconPlus } from '@/components/ui/icons';
+import type { AdminSection } from '@/lib/admin/nav';
 import { formatBRL } from '@/lib/catalog/pricing';
+import { monthSoFar } from '@/server/admin/analytics';
 import { todayOverview, type TodayOverview } from '@/server/admin/today';
+import { teamActivity } from '@/server/audit/viewer';
 
 export const metadata: Metadata = { title: 'Hoje' };
 
@@ -32,6 +34,15 @@ const timeFmt = new Intl.DateTimeFormat('pt-BR', {
   hour: '2-digit',
   minute: '2-digit',
 });
+const monthFmt = new Intl.DateTimeFormat('pt-BR', { timeZone: tz, month: 'long' });
+const shortFmt = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: tz,
+  day: '2-digit',
+  month: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const hm = (min: number) =>
   min >= 60
     ? `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, '0') : ''}`
@@ -58,13 +69,13 @@ function todos(o: TodayOverview): Todo[] {
       key: `camp:${k.itemId}`,
       n: 1,
       title: k.paused
-        ? `Campanha pausada: ${k.title}`
+        ? `Vaquinha pausada: ${k.title}`
         : k.daysLeft === 0
-          ? `Campanha pausa hoje: ${k.title}`
-          : `Campanha pausa em ${plural(k.daysLeft ?? 0, 'dia', 'dias')}: ${k.title}`,
+          ? `Vaquinha pausa hoje: ${k.title}`
+          : `Vaquinha pausa em ${plural(k.daysLeft ?? 0, 'dia', 'dias')}: ${k.title}`,
       detail: `${formatBRL(k.raisedCents)} de ${formatBRL(k.goalCents)}. Prorrogue ou baixe a meta.`,
-      where: 'Catálogo',
-      href: `/admin/catalogo?${new URLSearchParams({ tipo: KIND_UI[k.kind].tipo, item: k.itemId })}`,
+      where: 'Vaquinhas',
+      href: '/admin/vaquinhas',
       action: 'Prorrogar',
       urgent: true,
     });
@@ -75,7 +86,7 @@ function todos(o: TodayOverview): Todo[] {
       n: c.waiting,
       title: c.waiting === 1 ? 'Avaliação esperando moderação' : 'Avaliações esperando moderação',
       detail: 'Escondidas automaticamente ou com denúncias abertas.',
-      where: 'Moderação',
+      where: 'Avaliações',
       href: '/admin/moderacao',
       action: 'Moderar',
     });
@@ -108,7 +119,7 @@ function todos(o: TodayOverview): Todo[] {
       n: c.unread,
       title: c.unread === 1 ? 'Mensagem de contato não lida' : 'Mensagens de contato não lidas',
       detail: 'Pelo formulário de contato do site.',
-      where: 'Contato',
+      where: 'Mensagens',
       href: '/admin/contato',
       action: 'Ler',
     });
@@ -120,7 +131,14 @@ function todos(o: TodayOverview): Todo[] {
 export default async function HojePage() {
   const p = await adminPage('/admin/hoje');
   if ('gate' in p) return p.gate;
-  const o = await todayOverview(p.shell.counts);
+  // what a moderator may not open isn't mentioned here either
+  const sees = (id: AdminSection) => !p.shell.hidden.includes(id);
+  const [o, team, month] = await Promise.all([
+    todayOverview(p.shell.counts),
+    sees('auditoria') ? teamActivity() : null,
+    sees('pedidos') ? monthSoFar() : null,
+  ]);
+  if (!sees('vaquinhas')) o.campaigns = [];
   const list = todos(o);
   const total = list.reduce((s, t) => s + t.n, 0);
   const s = o.session;
@@ -130,13 +148,21 @@ export default async function HojePage() {
       : 0;
 
   return (
-    <AdminShell active="hoje" title="Hoje" {...p.shell}>
+    <AdminShell active="hoje" {...p.shell}>
       <div className="wf-today__actions">
-        <Link href="/admin/catalogo" prefetch={false} className="wf-btn wf-btn--ghost wf-btn--sm">
+        <Link
+          href="/admin/catalogo?novo=1"
+          prefetch={false}
+          className="wf-btn wf-btn--ghost wf-btn--sm"
+        >
           <IconPlus className="wf-ico" />
           Novo título
         </Link>
-        <Link href="/admin/pedidos" prefetch={false} className="wf-btn wf-btn--ghost wf-btn--sm">
+        <Link
+          href="/admin/pedidos?novo=1"
+          prefetch={false}
+          className="wf-btn wf-btn--ghost wf-btn--sm"
+        >
           <IconCheck className="wf-ico" />
           Registrar Já pago
         </Link>
@@ -183,6 +209,31 @@ export default async function HojePage() {
           ) : (
             <p className="wf-today__empty">Nada esperando por você.</p>
           )}
+          {team ? (
+            <div className="wf-today__team">
+              <h2>Feito pela equipe</h2>
+              {team.length ? (
+                <ul className="wf-lines">
+                  {team.map((a) => (
+                    <li key={a.id}>
+                      <span className="wf-lines__name">
+                        <b>{a.who ? `@${a.who}` : 'Uma conta removida'}</b> {a.did}
+                        {a.about ? `: ${a.about}` : ''}
+                      </span>
+                      <time className="wf-muted text-sm" dateTime={a.at}>
+                        {shortFmt.format(new Date(a.at))}
+                      </time>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="wf-muted text-sm">Nada ainda.</p>
+              )}
+              <Link href="/admin/auditoria" prefetch={false} className="wf-linkbtn">
+                Ver o histórico
+              </Link>
+            </div>
+          ) : null}
         </section>
 
         <aside className="wf-today__side">
@@ -237,7 +288,7 @@ export default async function HojePage() {
                 prefetch={false}
                 className="wf-btn wf-btn--ghost wf-btn--sm"
               >
-                Modo ao vivo
+                Abrir a live
               </Link>
             </div>
           </section>
@@ -259,6 +310,19 @@ export default async function HojePage() {
               Agendar pela Fila
             </Link>
           </section>
+
+          {month ? (
+            <section className="wf-today__card" aria-labelledby="today-month">
+              <h2 id="today-month">{cap(monthFmt.format(new Date()))} até agora</h2>
+              <p className="wf-muted text-sm">
+                {formatBRL(month.cents)} em {plural(month.orders, 'pedido', 'pedidos')} e{' '}
+                {plural(month.newAccounts, 'conta nova', 'contas novas')}.
+              </p>
+              <Link href="/admin/analise" prefetch={false} className="wf-linkbtn">
+                Ver os números
+              </Link>
+            </section>
+          ) : null}
         </aside>
       </div>
     </AdminShell>

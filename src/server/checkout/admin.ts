@@ -2,6 +2,7 @@ import 'server-only';
 import type { OrderStatus, Prisma, Role } from '@/generated/prisma/client';
 import { fundedItemStatus } from '@/lib/catalog/kinds';
 import { movieGoalCents } from '@/lib/catalog/pricing';
+import { ORDER_STATUS_PT } from '@/lib/admin/types';
 import { audit } from '../audit/audit';
 import { campaignState, openMovieCampaignInTx } from '../catalog/campaigns';
 import { db } from '../db';
@@ -106,13 +107,75 @@ function view(o: Row) {
 }
 export type AdminOrder = ReturnType<typeof view>;
 
+/** What "Buscar" matches: the code, the title, the account, or the name on screen. No e-mails. */
+function searchWhere(text: string): Prisma.OrderWhereInput {
+  const has = (contains: string) => ({ contains, mode: 'insensitive' as const });
+  const person = text.replace(/^@/, '');
+  return {
+    OR: [
+      { publicCode: has(text) },
+      { item: { title: has(text) } },
+      { user: { username: has(person) } },
+      { guestDisplayName: has(text) },
+    ],
+  };
+}
+
+const spDate = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  dateStyle: 'short',
+  timeStyle: 'short',
+});
+const EXPORT_MAX = 10_000;
+
+/**
+ * The month's orders as a spreadsheet (2026-12-24): by the day they were paid, in São Paulo. Names
+ * are the public ones; e-mails and payment ids stay out of a file that will be passed around.
+ */
+export async function ordersCsv(month: string) {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  const at = (year: number, monthIndex: number) => new Date(Date.UTC(year, monthIndex, 1, 3));
+  const rows = await db().order.findMany({
+    where: { paidAt: { gte: at(y, m - 1), lt: at(y, m) } },
+    orderBy: { paidAt: 'asc' },
+    take: EXPORT_MAX,
+    select: listSelect,
+  });
+  const lines = [
+    ['Código', 'Pago em', 'Pessoa', 'Título', 'Tipo', 'Valor (R$)', 'Situação', 'Origem'],
+    ...rows.map((r) => {
+      const o = view(r);
+      return [
+        o.code,
+        spDate.format(r.paidAt!).replace(',', ''),
+        o.anonymous ? 'Anônimo' : (o.publicName ?? o.buyer),
+        o.item.title,
+        o.kind === 'MOVIE' ? 'Patrocínio' : 'Contribuição',
+        (o.totalCents / 100).toFixed(2).replace('.', ','),
+        ORDER_STATUS_PT[o.status] ?? o.status,
+        o.manual ? 'Já pago' : 'Pix no site',
+      ];
+    }),
+  ];
+  // semicolons and a BOM: Excel in Portuguese opens it as a table, accents right
+  const cell = (v: string) => {
+    const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v; // text, never a formula
+    return /[;"\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  };
+  return {
+    csv: `\ufeff${lines.map((l) => l.map(cell).join(';')).join('\r\n')}\r\n`,
+    rows: rows.length,
+  };
+}
+
 export async function listOrders(
   role: Role,
-  q: { status?: OrderStatus; withTexts?: boolean; code?: string; before?: string },
+  q: { status?: OrderStatus; withTexts?: boolean; code?: string; q?: string; before?: string },
 ) {
   const where: Prisma.OrderWhereInput = {
     ...(q.status ? { status: q.status } : { status: { not: 'PENDING_PAYMENT' } }),
     ...(q.code ? { publicCode: q.code } : {}),
+    ...(q.q ? { AND: [searchWhere(q.q)] } : {}),
     // every order that carries a text, shown or hidden: nothing waits for approval (2026-11-04)
     ...(q.withTexts
       ? { OR: [{ sponsorMessage: { not: null } }, { guestDisplayName: { not: null } }] }

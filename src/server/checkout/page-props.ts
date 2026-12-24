@@ -5,7 +5,7 @@ import { getCurrentSession } from '../auth/current';
 import { getEnv } from '../env';
 import { activeRuleSet } from '../pricing/ruleset';
 import { perkFor } from './orders';
-import { CLOSED_COPY, checkoutStatus, currentLegal } from './status';
+import { checkoutStatus, currentLegal } from './status';
 
 /** The part that is about the visitor. Never cached: it carries their e-mail. */
 type VisitorPart = Pick<CheckoutProps, 'signedIn' | 'perk'>;
@@ -19,7 +19,7 @@ async function checkoutSharedFresh(): Promise<Omit<CheckoutProps, keyof VisitorP
   ]);
   return {
     open: status.open,
-    closedCopy: status.open ? null : CLOSED_COPY[status.reason],
+    closedCopy: status.open ? null : status.message,
     siteKey: getEnv().TURNSTILE_SITE_KEY,
     legal: legal
       ? { terms: legal.TERMS.version, privacy: legal.PRIVACY.version, refund: legal.REFUND.version }

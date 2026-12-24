@@ -13,7 +13,6 @@ export default async function BirthdaysAdminPage() {
   return (
     <AdminShell
       active="aniversarios"
-      title="Aniversários"
       lead="Os aniversários que aparecem na aba Aniversários do site. Só vocês marcam: o público não escolhe o próprio."
       {...p.shell}
     >

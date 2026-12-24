@@ -213,3 +213,86 @@ export const IconGrid = ({ className }: P) => (
     <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" />
   </svg>
 );
+/* the panel's side menu (2026-12-24) */
+export const IconHome = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 11l8-7 8 7M6 10v9h12v-9" />
+  </svg>
+);
+export const IconBroadcast = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <circle cx="12" cy="12" r="2.2" />
+    <path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14" />
+  </svg>
+);
+export const IconCard = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <rect x="3" y="5.5" width="18" height="13" rx="2" />
+    <path d="M3 10h18M7 14.5h3" />
+  </svg>
+);
+export const IconPeople = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <circle cx="9" cy="8.5" r="3.5" />
+    <path d="M2.5 19.5a6.5 6.5 0 0 1 13 0M16 5.300a3.5 3.5 0 0 1 0 6.400M18 14.200a6.5 6.5 0 0 1 3.5 5.300" />
+  </svg>
+);
+export const IconWindow = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M3 9h18" />
+  </svg>
+);
+export const IconMenu = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </svg>
+);
+export const IconWallet = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3M4 7.5V17a2 2 0 0 0 2 2h14V8H4.5M16 13.5h.01" />
+  </svg>
+);
+export const IconRepeat = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3" />
+  </svg>
+);
+export const IconPen = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19 4 20zM13.5 7l3.5 3.5" />
+  </svg>
+);
+export const IconTrend = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M3.5 17l6-6 4 4 7-8M15.5 7h5v5" />
+  </svg>
+);
+export const IconNews = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7.5 9h6M7.5 12.5h6M7.5 16h3.5" />
+  </svg>
+);
+export const IconShare = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M8.6 10.7l6.8-3.4M8.6 13.3l6.8 3.4" />
+    <circle cx="6" cy="12" r="2.8" />
+    <circle cx="18" cy="6" r="2.8" />
+    <circle cx="18" cy="18" r="2.8" />
+  </svg>
+);
+export const IconMinus = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M5 12h14" />
+  </svg>
+);
+export const IconArrowUp = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </svg>
+);
+export const IconArrowDown = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M12 5v14M6 13l6 6 6-6" />
+  </svg>
+);

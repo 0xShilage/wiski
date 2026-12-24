@@ -2,8 +2,10 @@ import 'server-only';
 import { z } from 'zod';
 import type { Role } from '@/generated/prisma/enums';
 import type { Prisma, PrismaClient } from '@/generated/prisma/client';
+import { ACCESS_PLACES, LEVELS, type AccessPlace, type Level } from '@/lib/admin/access';
 import { avatarKeySchema } from '@/lib/avatars';
 import { SEASONS } from '@/lib/season';
+import { SOCIAL_KINDS, type SocialKind } from '@/lib/social/schema';
 import { USERNAME_PATTERN } from '@/lib/username';
 import { db } from '../db';
 import { invalidatePublicCache } from '@/server/cache/public';
@@ -43,6 +45,9 @@ const orderStatus = z.enum([
 const moderationStatus = z.enum(['VISIBLE', 'AUTO_HIDDEN', 'HIDDEN', 'REMOVED']);
 const textDecision = z.enum(['APPROVED', 'REJECTED']);
 const role = z.enum(['USER', 'MODERATOR', 'SUPER_MODERATOR', 'STREAMER']);
+const accessPlace = z.enum(ACCESS_PLACES.map((p) => p.id) as [AccessPlace, ...AccessPlace[]]);
+const accessLevel = z.enum(LEVELS.map((l) => l.id) as [Level, ...Level[]]);
+const socialKind = z.enum(SOCIAL_KINDS as [SocialKind, ...SocialKind[]]);
 const overlayWidget = z.enum(['agora', 'fila', 'meta', 'meta-total', 'patrocinio', 'subathon']);
 const goalMetric = z.enum(['SPONSORSHIP_COUNT', 'SPONSORSHIP_REVENUE_CENTS', 'WATCHED_MINUTES']);
 const roletaPrize = z.enum(['FILME', 'DOIS_FILMES', 'VIP_TWITCH', 'CUPOM_30']);
@@ -315,6 +320,8 @@ export const AUDIT_ACTIONS = {
     .strict(),
   'user.unsuspend': z.object({}).strict(),
   'user.role': z.object({ from: role, to: role }).strict(),
+  /** "Quem pode o quê" (2026-12-24) */
+  'team.access': z.object({ place: accessPlace, level: accessLevel }).strict(),
   'user.vip': z.object({ vip: z.boolean() }).strict(),
   /** checkout counters cleared for one account (2026-11-04) */
   'user.unthrottle': z
@@ -324,6 +331,10 @@ export const AUDIT_ACTIONS = {
     .object({ reviews: z.int().nonnegative(), orders: z.int().nonnegative() })
     .strict(),
   'user.export': z.object({}).strict(),
+  // "Redes sociais" (2026-12-24): what changed and its kind, never the text
+  'social.create': z.object({ kind: socialKind }).strict(),
+  'social.update': z.object({ kind: socialKind }).strict(),
+  'social.delete': z.object({ kind: socialKind }).strict(),
   'overlay.key.create': z.object({ widgets: z.array(overlayWidget).min(1).max(6) }).strict(),
   'overlay.key.revoke': z.object({}).strict(),
   'goal.create': z.object({ metric: goalMetric, target: z.int().positive() }).strict(),
@@ -424,6 +435,9 @@ export const AUDIT_ACTIONS = {
   'voucher.update': z
     .object({ fields: z.array(z.enum(['active', 'endsAt', 'maxRedemptions'])).max(3) })
     .strict(),
+  'orders.export': z
+    .object({ month: z.string().regex(/^\d{4}-\d{2}$/), rows: z.int().nonnegative() })
+    .strict(),
   'audit.export': z.object({ rows: z.int().nonnegative() }).strict(),
   // ── Phase 6 ──
   'link.create': z.object({ visible: z.boolean() }).strict(),
@@ -442,6 +456,7 @@ export const AUDIT_ACTIONS = {
       minutes: z.int().min(1),
     })
     .strict(),
+  'badge.give': z.object({ badgeId: z.uuid() }).strict(),
   'badge.end': z.object({ claims: z.int().min(0) }).strict(),
   'badge.delete': z.object({ claims: z.literal(0) }).strict(),
   /** Guia de Winden photos (2026-11-12): which slot of which guide; the asset is the target */

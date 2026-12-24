@@ -5,7 +5,7 @@ import { ModerationQueue } from '@/components/admin/ModerationQueue';
 import { moderationQueue } from '@/server/reviews/moderation';
 import { staffRole } from '@/lib/roles';
 
-export const metadata: Metadata = { title: 'Moderação' };
+export const metadata: Metadata = { title: 'Avaliações' };
 
 /** /admin/moderacao — review moderation queue (MODERATOR+, passkey ≤ 10 min). */
 export default async function ModeracaoPage() {
@@ -15,8 +15,7 @@ export default async function ModeracaoPage() {
   return (
     <AdminShell
       active="moderacao"
-      title="Moderação"
-      lead="Avaliações escondidas automaticamente (mais de 2 links, ou 3 denúncias de contas com 7+ dias) e avaliações com denúncias abertas. Ocultar e restaurar ficam no histórico de auditoria; remover de vez é só para o streamer."
+      lead="Avaliações escondidas sozinhas (mais de 2 links ou 3 denúncias) e avaliações com denúncias abertas. Remover de vez é só para o streamer."
       {...p.shell}
     >
       <ModerationQueue initial={queue} role={staffRole(p.ctx.user.role)} />

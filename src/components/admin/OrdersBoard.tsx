@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { formatBRL } from '@/lib/catalog/pricing';
 import { KIND_PATH } from '@/lib/catalog/kinds';
+import { today } from '@/lib/panel/days';
 import { adminFetch } from '@/lib/passkey-client';
 import { fmtDateTime, ORDER_STATUS_PT, type AdminOrderView } from '@/lib/admin/types';
 import { ManualPaymentForm } from './ManualPaymentForm';
@@ -21,6 +22,8 @@ const FILTERS: { id: Filter; label: string; qs: string }[] = [
   { id: 'paid', label: 'Pagos (na fila)', qs: 'status=PAID' },
   { id: 'all', label: 'Todos', qs: '' },
 ];
+
+const thisMonth = () => today().slice(0, 7);
 
 const REASON_PT = {
   DUPLICATE_PAYMENT: 'Pagamento em dobro',
@@ -43,15 +46,27 @@ function pill(status: string) {
  * with the order since 2026-11-04 — here they can be hidden and shown again), and — for the
  * streamer — accepting an order that needs attention or the exception refund.
  */
-export function OrdersBoard({ initial, role }: { initial: Page; role: StaffRole }) {
+export function OrdersBoard({
+  initial,
+  role,
+  manualOpen = false,
+}: {
+  initial: Page;
+  role: StaffRole;
+  /** ?novo=1 (2026-12-24, "Criar › Já pago"): the form starts open */
+  manualOpen?: boolean;
+}) {
   const [filter, setFilter] = useState<Filter>(initial.counts.attention ? 'attention' : 'all');
   const [page, setPage] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
+  const [q, setQ] = useState('');
+  const [month, setMonth] = useState(thisMonth);
 
-  async function load(f: Filter, before?: string) {
+  async function load(f: Filter, before?: string, text = q) {
     const qs = FILTERS.find((x) => x.id === f)!.qs;
-    const params = [qs, before ? `before=${encodeURIComponent(before)}` : '']
+    const find = text.trim().length > 1 ? `q=${encodeURIComponent(text.trim())}` : '';
+    const params = [qs, find, before ? `before=${encodeURIComponent(before)}` : '']
       .filter(Boolean)
       .join('&');
     const r = await adminFetch<Page>(`/api/v1/admin/orders${params ? `?${params}` : ''}`);
@@ -104,6 +119,7 @@ export function OrdersBoard({ initial, role }: { initial: Page; role: StaffRole 
       ) : null}
       <>
         <ManualPaymentForm
+          startOpen={manualOpen}
           onDone={(text, ok) => {
             setToast({ ok, text });
             void load(filter);
@@ -126,6 +142,54 @@ export function OrdersBoard({ initial, role }: { initial: Page; role: StaffRole 
             {f.id === 'attention' && page.counts.attention ? ` (${page.counts.attention})` : ''}
           </button>
         ))}
+      </div>
+      <div className="wf-bar">
+        <form
+          className="wf-quick"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void load(filter);
+          }}
+        >
+          <input
+            type="search"
+            className="wf-input"
+            aria-label="Buscar pedido"
+            placeholder="Código, pessoa ou título"
+            autoComplete="off"
+            maxLength={60}
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              if (!e.target.value) void load(filter, undefined, '');
+            }}
+          />
+          <button type="submit" className="wf-btn wf-btn--sm wf-btn--ghost">
+            Buscar
+          </button>
+        </form>
+        <div className="wf-bar__end">
+          <label className="wf-inline">
+            Planilha de
+            <input
+              className="wf-input"
+              type="month"
+              value={month}
+              max={thisMonth()}
+              onChange={(e) => setMonth(e.target.value)}
+            />
+          </label>
+          {/^20\d\d-(?:0[1-9]|1[0-2])$/.test(month) ? (
+            <a
+              className="wf-btn wf-btn--sm wf-btn--ghost"
+              href={`/api/v1/admin/orders/export?month=${encodeURIComponent(month)}`}
+              download
+            >
+              Baixar
+            </a>
+          ) : null}
+        </div>
       </div>
 
       {page.orders.length ? (
@@ -321,7 +385,9 @@ export function OrdersBoard({ initial, role }: { initial: Page; role: StaffRole 
           ))}
         </ul>
       ) : (
-        <p className="wf-muted">Nenhum pedido aqui.</p>
+        <p className="wf-muted">
+          {q.trim() ? 'Nenhum pedido com essa busca.' : 'Nenhum pedido aqui.'}
+        </p>
       )}
       {page.next ? (
         <button

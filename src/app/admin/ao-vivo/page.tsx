@@ -10,7 +10,7 @@ import { staffRole } from '@/lib/roles';
 import { chatPanel } from '@/server/chat/say';
 import { sessionsWithEntries } from '@/server/live/schedule';
 
-export const metadata: Metadata = { title: 'Modo ao vivo' };
+export const metadata: Metadata = { title: 'No ar' };
 
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000);
 
@@ -37,12 +37,7 @@ export default async function AoVivoPage() {
   };
   const roleta = p.shell.counts.roleta;
   return (
-    <AdminShell
-      active="ao-vivo"
-      title="Modo ao vivo"
-      lead="A live de agora (ou a próxima), o chat e os atalhos da transmissão numa tela só."
-      {...p.shell}
-    >
+    <AdminShell active="ao-vivo" {...p.shell}>
       <div className="wf-onair">
         <div className="wf-onair__main">
           {/* one grid cell, so a notice from the board never takes a column of its own */}

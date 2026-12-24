@@ -6,12 +6,15 @@ import { createItem } from '@/server/catalog/service';
 import { route } from '@/server/http/route';
 import { RL } from '@/server/ratelimit/rules';
 
-const query = z.object({ kind: z.enum(ITEM_KINDS) }).strict();
+const query = z.object({ kind: z.enum(ITEM_KINDS).optional() }).strict();
 
-/** GET /api/v1/admin/catalog/items?kind=MOVIE — slot board + drafts, and the live counts. */
+/** GET /api/v1/admin/catalog/items?kind=MOVIE — slot board + drafts, and the live counts (no kind: every title). */
 export const GET = route(
   { methods: ['GET'], access: 'moderator', rateLimit: RL.admin, query },
-  async ({ query }) => ({ counts: await adminCounts(), items: await listAdmin(query.kind) }),
+  async ({ query }) => ({
+    counts: await adminCounts(),
+    items: await listAdmin(query.kind ?? null),
+  }),
 );
 
 /** POST /api/v1/admin/catalog/items — new draft (version 1, first revision). */

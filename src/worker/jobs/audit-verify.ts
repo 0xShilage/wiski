@@ -6,10 +6,16 @@
  */
 import { db } from '@/server/db';
 import { logger } from '@/server/log';
+import { redis } from '@/server/redis';
+import { AUDIT_LAST_KEY } from '@/server/admin/health-keys';
 import { verifyAuditChain } from '@/server/audit/verify-chain';
 
 export async function runAuditVerify(): Promise<boolean> {
   const result = await verifyAuditChain(db());
+  // Ajustes › Saúde do site shows the last answer; Redis down changes nothing here
+  await redis()
+    .set(AUDIT_LAST_KEY, JSON.stringify({ ok: result.ok, at: new Date().toISOString() }))
+    .catch(() => undefined);
   if (result.ok) {
     logger.info(
       {

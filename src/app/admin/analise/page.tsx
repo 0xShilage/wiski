@@ -9,7 +9,7 @@ import { PRIZE_LABEL } from '@/lib/roleta';
 import { formatClock } from '@/lib/subathon-time';
 import { analytics } from '@/server/admin/analytics';
 
-export const metadata: Metadata = { title: 'Análise' };
+export const metadata: Metadata = { title: 'Números' };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -70,8 +70,7 @@ export default async function AnalisePage({ searchParams }: Props) {
   return (
     <AdminShell
       active="analise"
-      title="Análise"
-      lead="Receita, pedidos e comunidade no período, comparados com o período anterior do mesmo tamanho. Receita = pedidos pagos que não foram reembolsados, pela data do pagamento."
+      lead="Receita são os pedidos pagos e não reembolsados, pela data do pagamento. Tudo é comparado com o período anterior do mesmo tamanho."
       {...p.shell}
     >
       <nav className="wf-seg wf-analytics__periods" aria-label="Período">

@@ -1,28 +1,34 @@
 import 'server-only';
-import { cookies } from 'next/headers';
-import {
-  ADMIN_NAV_COOKIE,
-  parseOpenGroups,
-  type AdminGroupId,
-  type AdminSection,
-} from '@/lib/admin/nav';
+import type { AdminSection } from '@/lib/admin/nav';
+import type { Role } from '@/generated/prisma/enums';
+import { hiddenSections, type AccessMap } from '@/lib/admin/access';
+import { accessOf } from './access';
 import { getOscars } from '../site/oscars';
 
 /** Oscar leaves the admin menu this long after the ceremony (winners are marked before that). */
 const OSCAR_AFTER_CEREMONY_DAYS = 30;
 
 export type AdminNavState = {
-  /** groups open in the menu (cookie, else the defaults) */
-  open: AdminGroupId[];
   /** sections out of season: left out of the menu, still found by the quick search */
   hidden: AdminSection[];
+  /** sections this moderator may not open (they are in `hidden` too) */
+  closed: AdminSection[];
+  /** this moderator's limits (empty = none) */
+  access: AccessMap;
 };
 
 /** The admin menu's state for this request (2026-12-19). */
-export async function adminNavState(now = new Date()): Promise<AdminNavState> {
-  const [jar, oscars] = await Promise.all([cookies(), getOscars()]);
-  const hidden: AdminSection[] = [];
+export async function adminNavState(
+  user: { id: string; role: Role },
+  now = new Date(),
+): Promise<AdminNavState> {
+  const [oscars, access] = await Promise.all([getOscars(), accessOf(user)]);
+  const closed = hiddenSections(access);
   const after = Date.parse(oscars.board.ceremonyAt) + OSCAR_AFTER_CEREMONY_DAYS * 86_400_000;
-  if (Number.isFinite(after) && now.getTime() > after) hidden.push('oscar');
-  return { open: parseOpenGroups(jar.get(ADMIN_NAV_COOKIE)?.value), hidden };
+  const over = Number.isFinite(after) && now.getTime() > after;
+  return {
+    hidden: [...new Set<AdminSection>([...closed, ...(over ? (['oscar'] as const) : [])])],
+    closed,
+    access,
+  };
 }

@@ -13,6 +13,7 @@ import {
   normalizeCode,
 } from '@/lib/badges';
 import { pictureFrom, stillFrom } from '@/lib/media';
+import { normalizeUsername } from '@/lib/username';
 import { audit } from '../audit/audit';
 import { db } from '../db';
 import { PG, pgErrorCode } from '../db-errors';
@@ -181,6 +182,46 @@ export async function claimBadge(
     include: include(user.id),
   });
   return view(row as Row, now);
+}
+
+/**
+ * "Dar a uma pessoa" (2026-12-24): the team hands out a badge whose window is open, without the
+ * word said on stream. The limit still counts, and the person can have it once.
+ */
+export async function giveBadge(ctx: Ctx, id: string, username: string, now = new Date()) {
+  const name = normalizeUsername(username.replace(/^@/, ''));
+  const [badge, user] = await Promise.all([
+    db().badge.findUnique({ where: { id } }),
+    db().user.findFirst({ where: { username: name, status: 'ACTIVE' } }),
+  ]);
+  if (!badge) throw BadgeProblems.notFound();
+  if (!user) {
+    throw Problems.validation([{ path: 'username', message: 'Não existe conta com esse nome.' }]);
+  }
+  if (badgeState(badge, now) !== 'open') throw BadgeProblems.closed();
+  try {
+    await db().$transaction(async (t) => {
+      await t.badgeClaim.create({ data: { badgeId: id, userId: user.id } });
+      await audit(
+        {
+          action: 'badge.give',
+          actor: ctx.actor,
+          requestId: ctx.requestId,
+          targetType: 'User',
+          targetId: user.id,
+          metadata: { badgeId: id },
+        },
+        t,
+      );
+    });
+  } catch (err) {
+    const pg = pgErrorCode(err);
+    if (pg === PG.badgeClosed) throw BadgeProblems.closed();
+    if (pg === PG.badgeFull) throw BadgeProblems.full();
+    if (pg !== PG.uniqueViolation) throw err;
+    throw new HttpError(409, 'ALREADY_HAS_BADGE', 'Essa pessoa já tem esse emblema.');
+  }
+  return { username: user.username! };
 }
 
 // ── the dashboard ────────────────────────────────────────────────────────────

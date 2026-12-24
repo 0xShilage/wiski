@@ -51,8 +51,7 @@ export default async function WatchedAdminPage({ searchParams }: Props) {
   return (
     <AdminShell
       active="assistidos"
-      title="Assistidos"
-      lead="Tudo o que já foi assistido. Mude a etiqueta entre “Visto em live” e “Visto fora da live” se algum título foi registrado do jeito errado: salva na hora. A data, o patrocínio e as avaliações continuam iguais."
+      lead="Tudo o que já foi assistido. A etiqueta “Visto em live” ou “Visto fora da live” salva na hora; a data, o patrocínio e as avaliações continuam iguais."
       {...p.shell}
     >
       <div className="wf-watched-admin">

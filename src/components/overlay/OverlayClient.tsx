@@ -89,9 +89,10 @@ function signature(e: Ev): string | null {
 type Problem = 'bad-key' | 'not-in-key' | 'denied' | 'busy' | 'offline';
 /** What the streamer sees in the OBS preview when a widget can't show (never on a working one). */
 const PROBLEM_TEXT: Record<Problem, (widget: string) => string> = {
-  'bad-key': () => 'Chave inválida ou revogada: crie outra em Admin › Overlays e copie o endereço.',
+  'bad-key': () =>
+    'Chave inválida ou revogada: crie outra em Painel › Live › OBS e chat e copie o endereço.',
   'not-in-key': (w) =>
-    `Esta chave não inclui “${w}”: crie uma chave com esse widget marcado em Admin › Overlays.`,
+    `Esta chave não inclui “${w}”: crie uma chave com esse widget marcado em Painel › Live › OBS e chat.`,
   denied: (w) =>
     `Sem acesso a “${w}”: abra o endereço completo (com #k=…) de uma chave que inclua esse widget.`,
   busy: () => 'Muitas conexões agora; tentando de novo…',

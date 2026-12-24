@@ -14,8 +14,7 @@ export default async function SubathonAdminPage() {
   return (
     <AdminShell
       active="subathon"
-      title="Subathon"
-      lead="Um timer que cresce com cada contribuição: pagamentos do site e doações, bits e subs da live (StreamElements). No OBS, use o widget “Subathon (timer)” de Admin › Overlays."
+      lead="Um timer que cresce com cada contribuição: pagamentos do site e doações, bits e subs da live. No OBS, use o widget “Subathon (timer)” de Telas do OBS."
       {...p.shell}
     >
       <SubathonPanel initial={await subathonAdminView()} origin={getEnv().APP_ORIGIN} />

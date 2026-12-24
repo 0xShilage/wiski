@@ -30,6 +30,16 @@ git diff --quiet || die "local changes in /opt/wiskiflix — the server runs the
 export WF_IMAGE WF_MIGRATE_IMAGE
 COMPOSE=(docker compose -f docker/compose.prod.yml)
 
+# The key of the panel's personal records (2026-12-24): made once, on this server, by the first
+# deploy that needs it. Never printed; never changed when it exists.
+app_env=/etc/wiskiflix/app.env
+if [ -f "$app_env" ] && ! grep -q '^PERSONAL_DATA_KEY=..' "$app_env"; then
+  sed -i '/^PERSONAL_DATA_KEY=$/d' "$app_env"
+  printf '\nPERSONAL_DATA_KEY=%s\n' "$(openssl rand 32 | basenc --base64url | tr -d '=')" >> "$app_env"
+  chmod 600 "$app_env"
+  log "created PERSONAL_DATA_KEY in $app_env: copy it to your password manager (backups can't be read without it)"
+fi
+
 log "pulling $WF_IMAGE"
 "${COMPOSE[@]}" pull --quiet web worker nginx postgres redis
 docker pull --quiet "$WF_MIGRATE_IMAGE" >/dev/null

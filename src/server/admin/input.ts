@@ -1,5 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
+import { HISTORY_AREA_IDS } from '@/lib/admin/history';
 import { contactEmailSchema } from '../checkout/buyer';
 import { MANUAL_MAX_CENTS } from '../checkout/admin';
 import { codePointLength, plainText } from '../text/sanitize';
@@ -171,8 +172,14 @@ export const ordersQuery = z
       .string()
       .regex(/^WF-[0-9A-Z]{6}$/)
       .optional(),
+    /** "Buscar": the code, a title, a @person or a public name (2026-12-24) */
+    q: z.string().trim().min(2).max(60).optional(),
     before,
   })
+  .strict();
+
+export const ordersExportQuery = z
+  .object({ month: z.string().regex(/^20\d\d-(0[1-9]|1[0-2])$/) })
   .strict();
 
 const decision = z.enum(['APPROVED', 'REJECTED']);
@@ -251,7 +258,9 @@ export const statInput = z
   })
   .strict();
 
-export const settingsInput = z.object({ ordersOpen: z.boolean() }).strict();
+export const settingsInput = z
+  .object({ ordersOpen: z.boolean(), closedText: z.string().max(140).optional() })
+  .strict();
 
 // ── contact ──
 export const contactInput = z
@@ -279,6 +288,7 @@ export const auditQuery = z
       .string()
       .regex(/^[a-z][a-z.]{0,40}$/)
       .optional(),
+    area: z.enum(HISTORY_AREA_IDS).optional(),
     actor: z.uuid().optional(),
     before: z
       .string()

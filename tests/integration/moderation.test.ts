@@ -163,7 +163,8 @@ describe('moderation actions', () => {
     const [a, b] = await Promise.all([staff('MODERATOR'), staff('MODERATOR')]);
     const results = await Promise.all([
       moderateReview(a, review.id, { action: 'HIDE', expectedStatus: 'VISIBLE' }),
-      moderateReview(b, review.id, { action: 'DISMISS', expectedStatus: 'VISIBLE' }),
+      // (a DISMISS that lands first keeps it VISIBLE, and the HIDE after it is then valid too)
+      moderateReview(b, review.id, { action: 'HIDE', expectedStatus: 'VISIBLE' }),
     ]);
     expect(results.map((r) => r.res.status).sort()).toEqual([200, 409]);
     expect(

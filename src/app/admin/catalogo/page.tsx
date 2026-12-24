@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import { adminGate } from '@/components/admin/AdminGate';
+import { adminPage } from '@/components/admin/admin-page';
 import { Dashboard } from '@/components/admin/Dashboard';
 import { adminCounts, getAdmin, listAdmin } from '@/server/catalog/read';
-import { opsCounts } from '@/server/admin/counts';
-import { adminNavState } from '@/server/admin/nav';
 
 export const metadata: Metadata = { title: 'Catálogo' };
 
@@ -22,9 +20,9 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
  * 10 minutes (11 §9, O6); every API call behind it re-checks the same on the server.
  */
 export default async function CatalogoPage({ searchParams }: Props) {
-  const g = await adminGate('/admin/catalogo');
-  if ('gate' in g) return g.gate;
-  const { ctx } = g;
+  const p = await adminPage('/admin/catalogo');
+  if ('gate' in p) return p.gate;
+  const { ctx, shell } = p;
   const params = await searchParams;
   const tipo =
     typeof params.tipo === 'string' && params.tipo in TIPO
@@ -32,12 +30,11 @@ export default async function CatalogoPage({ searchParams }: Props) {
       : 'filmes';
   const kind = TIPO[tipo];
   const id = typeof params.item === 'string' && UUID.test(params.item) ? params.item : null;
-  const [items, counts, item, ops, nav] = await Promise.all([
+  const [items, counts, item, all] = await Promise.all([
     listAdmin(kind),
     adminCounts(),
     id ? getAdmin(id) : Promise.resolve(null),
-    opsCounts(),
-    adminNavState(),
+    params.ver === 'lista' ? listAdmin(null) : null,
   ]);
 
   return (
@@ -47,8 +44,10 @@ export default async function CatalogoPage({ searchParams }: Props) {
       initialCounts={counts}
       initialItem={item && item.kind === kind ? item : null}
       user={{ username: ctx.user.username ?? 'moderacao', role: ctx.user.role }}
-      ops={ops}
-      nav={nav}
+      ops={shell.counts}
+      hidden={shell.hidden}
+      startNew={params.novo === '1'}
+      initialAll={all}
     />
   );
 }

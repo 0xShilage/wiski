@@ -1,16 +1,17 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   Moderator dashboard /admin/catalogo (11 §4, design §4): sidebar · slot board · editor.
+   Moderator dashboard /admin/catalogo (11 §4, design §4): the panel frame (admin-nav.css) · slot board · editor.
    Three columns from 1200 px (each scrolls on its own, so the board stays visible while
-   editing), sidebar on top below that, one column on phones/tablets.
+   editing); board over editor below 1024 px.
    ───────────────────────────────────────────────────────────────────────────── */
 @layer components {
+  /* the bar on top, the places at the side (admin-nav.css), then the board and the editor */
   .wf-admin {
     display: grid;
-    grid-template-columns: clamp(200px, 14vw, 260px) minmax(0, 1fr) clamp(440px, 40vw, 760px);
+    grid-template-columns: 112px minmax(0, 1fr) clamp(440px, 40vw, 760px);
+    grid-template-rows: auto minmax(0, 1fr);
     height: 100dvh;
     background: var(--color-ink);
   }
-  .wf-admin__side,
   .wf-admin__board,
   .wf-admin__editor {
     position: relative; /* contains .sr-only live regions (no phantom page scroll) */
@@ -18,35 +19,11 @@
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  .wf-admin__side {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 24px 16px;
-    background: var(--color-surface-1);
-    border-right: 1px solid rgb(79 61 114 / 0.8);
-  }
-  .wf-admin__side .wf-logo {
-    align-self: center;
-    margin-bottom: 18px;
-  }
-  .wf-admin__side .wf-logo svg {
-    height: 34px;
-  }
-  .wf-admin__me {
-    margin-top: auto;
-    padding: 14px 10px 0;
-    border-top: 1px solid rgb(79 61 114 / 0.8);
-    font-size: 13px;
-  }
-  .wf-admin__ok {
-    color: var(--color-success);
-  }
-
   .wf-admin__board {
-    padding: 24px clamp(16px, 2vw, 32px) 40px;
+    padding: 18px clamp(16px, 2vw, 32px) 40px;
   }
   .wf-admin__head {
+    margin-top: 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -57,7 +34,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px 18px;
-    margin: 16px 0;
+    margin: 12px 0;
     padding: 0;
     list-style: none;
     font-size: 13px;
@@ -738,32 +715,36 @@
 
   @media (max-width: 1199px) {
     .wf-admin {
-      grid-template-columns: minmax(0, 1fr) minmax(400px, 46%);
-      grid-template-rows: auto minmax(0, 1fr);
-    }
-    .wf-admin__side {
-      grid-column: 1 / -1;
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px 14px;
-      padding: 12px 16px;
-      border-right: 0;
-      border-bottom: 1px solid rgb(79 61 114 / 0.8);
-    }
-    .wf-admin__side .wf-logo {
-      margin: 0 8px 0 0;
+      grid-template-columns: 112px minmax(0, 1fr) minmax(380px, 44%);
     }
   }
-  @media (max-width: 899px) {
+  @media (max-width: 1023px) {
     .wf-admin {
-      display: block;
       height: auto;
+      min-height: 100dvh;
+      grid-template-columns: 112px minmax(0, 1fr);
+      grid-template-rows: auto auto auto;
+      align-content: start;
+    }
+    .wf-anav {
+      position: sticky;
+      top: 0;
+      grid-row: 2 / span 2;
+      align-self: start;
+      height: 100dvh;
     }
     .wf-admin__board,
     .wf-admin__editor {
+      grid-column: 2;
       overflow: visible;
     }
+  }
+  @media (max-width: 760px) {
+    .wf-admin {
+      display: block;
+    }
+  }
+  @media (max-width: 899px) {
     .wf-form {
       grid-template-columns: 1fr;
     }

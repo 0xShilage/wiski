@@ -725,3 +725,12 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 
 - `tests/integration/visitor-cache.test.ts`: with the shared memory on, a team member, a guest and a VIP get their own account and perk one after the other; a shared read that asks for the session fails with the memory on and off. All four fail on the code before this release.
 - `tests/e2e/premium-feel.spec.ts`: with the images held back, every poster on screen fills its card while it loads and after, in the carousel and in the dashboard reached from "Painel". Before: "0 of 174" px in the carousel, 35 slots at 0 px in the dashboard (both screen sizes).
+
+## Addendum — the new panel: Vida pessoal, Redes sociais, the rest of Site (2026-12-24)
+
+- Unit: `personal`, `social`, `feeds`, `panel-site` (every admin endpoint has a place, every audit action has words, the list's filters, filling a live), `env` (`PERSONAL_DATA_KEY`).
+- Integration: `personal` (ciphertext in the database, a row moved to another owner doesn't open, nobody reads another person's), `social`, `panel-site` (access held by the server, two changes at once, health, orders' search and sheet, history, giving a badge, the pause's words); every new endpoint in the authz matrix. **1,827 / 1,827.**
+- Browser: `panel-areas.spec.ts`, and every new page in the accessibility, layout and CSP runs, desktop and phone. They found pages wider than a phone (screen-reader words outside their scrolling row) and a link told only by its colour; both fixed.
+- CI's CSP run (production build) caught Análises asking for `eval`: Zod object schemas try `new Function` once in the browser. The constants the pages need moved to `src/lib/social/options.ts`, without Zod; a unit test keeps schema files out of client components.
+- `moderation.test.ts`, "two moderators acting at once": both now hide. With one hiding and one dismissing, the result depended on which came first, and both are valid when the dismissal does.
+- The outside lists are tested with recorded shapes. Agência Brasil, the FBI and Google Trends were seen answering from here; the others are only known to work once the server reads them.

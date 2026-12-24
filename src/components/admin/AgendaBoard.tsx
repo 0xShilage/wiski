@@ -3,6 +3,7 @@ import { useId, useRef, useState } from 'react';
 import { isEpisodic } from '@/lib/catalog/kinds';
 import { MediaPicture } from '@/components/media/MediaPicture';
 import type { Picture } from '@/lib/media';
+import { fits as fitInOrder } from '@/lib/live/fill';
 import { adminFetch } from '@/lib/passkey-client';
 import { MediaDrop } from './MediaDrop';
 import {
@@ -190,6 +191,44 @@ export function AgendaBoard({
     setToast(r.ok ? { ok: true, text: `${label}: feito.` } : { ok: false, text: r.problem.detail });
     await reload();
     return r.ok;
+  }
+
+  /** "Encher com a Fila" (2026-12-24): one by one, in order; stops at the first refusal. */
+  async function fillFromQueue(s: (typeof data.sessions)[number]) {
+    const { take } = fitInOrder(
+      data.queue,
+      s.capacityMinutes - s.bookedMinutes,
+      (e) => !(e.kind === 'CAMPAIGN' && e.item?.kind !== 'MOVIE'),
+    );
+    if (!take.length) {
+      setToast({ ok: false, text: 'Nada da Fila cabe no tempo que sobra nesta live.' });
+      return;
+    }
+    const names = take.map((e) => e.item?.title ?? 'Evento');
+    if (!window.confirm(`Pôr nesta live, na ordem da Fila: ${names.join(', ')}?`)) return;
+    setBusy(true);
+    setToast(null);
+    let done = 0;
+    let problem: string | null = null;
+    for (const e of take) {
+      const r = await adminFetch(SCHEDULE, {
+        method: 'POST',
+        body: { action: 'add', target: target(e), sessionId: s.id },
+      });
+      if (!r.ok) {
+        problem = r.problem.detail;
+        break;
+      }
+      done++;
+    }
+    setBusy(false);
+    const count = done === 1 ? '1 título entrou' : `${done} títulos entraram`;
+    setToast(
+      problem
+        ? { ok: false, text: `${count} na live. ${problem}` }
+        : { ok: true, text: `${count} na live.` },
+    );
+    await reload();
   }
 
   /**
@@ -1438,6 +1477,16 @@ export function AgendaBoard({
                     }
                   >
                     Adicionar evento
+                  </button>
+                ) : null}
+                {!liveOnly && s.status === 'PLANNED' && !s.stale && data.queue.length ? (
+                  <button
+                    type="button"
+                    className="wf-btn wf-btn--sm wf-btn--ghost"
+                    disabled={busy}
+                    onClick={() => void fillFromQueue(s)}
+                  >
+                    Encher com a Fila
                   </button>
                 ) : null}
                 {s.status === 'PLANNED' || s.status === 'LIVE' ? (

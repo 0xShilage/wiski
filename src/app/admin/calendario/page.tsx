@@ -1,0 +1,23 @@
+import type { Metadata } from 'next';
+import { AdminShell } from '@/components/admin/AdminShell';
+import { PostCalendar } from '@/components/social/PostCalendar';
+import { socialPage } from '@/components/social/social-page';
+import { calendarConnected } from '@/server/personal/google-calendar';
+
+export const metadata: Metadata = { title: 'Calendário de posts' };
+
+/** /admin/calendario — every post, from the idea to the day it goes up (2026-12-24). */
+export default async function CalendarioPage() {
+  const p = await socialPage('calendario', ['post']);
+  if ('gate' in p) return p.gate;
+  return (
+    <AdminShell active="calendario" {...p.shell}>
+      <PostCalendar
+        now={p.now}
+        prefs={p.prefs}
+        posts={p.records.post}
+        google={await calendarConnected(p.ctx.user.id)}
+      />
+    </AdminShell>
+  );
+}

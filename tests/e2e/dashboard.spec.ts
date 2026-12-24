@@ -106,7 +106,7 @@ test('passkey: enrol on /perfil/seguranca, then verify to open the dashboard', a
   }
   expect(await problem.allInnerTexts(), why()).toEqual([]);
   await expect(dashboard).toBeVisible();
-  await expect(page.getByText('Verificação em duas etapas ok')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Seções do painel' })).toBeVisible();
 });
 
 test('create → upload → publish → the movie is in the carousel', async ({ page, context }) => {

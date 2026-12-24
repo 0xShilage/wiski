@@ -1,6 +1,6 @@
 /**
- * The admin panel's sections (2026-12-24, "painel novo"): eight places, each with a few tabs. A tab
- * is one page, or a small set of pages shown as chips (Brincadeiras: Roleta, Bingo, Subathon).
+ * The admin panel's sections (2026-12-24, "painel novo"): three areas (the site, your own life, the
+ * social networks), each with a few places, each place with a few tabs. A tab is one page, or a small set of pages shown as chips (Brincadeiras: Roleta, Bingo, Subathon).
  * One list for the side menu, the tabs, the phone's "Mais" sheet and the quick search. Client-safe.
  */
 
@@ -30,10 +30,23 @@ export type AdminSection =
   | 'oscar'
   | 'jogos'
   | 'aparencia'
+  | 'tendencias'
   | 'links'
   | 'analise'
   | 'configuracoes'
-  | 'auditoria';
+  | 'auditoria'
+  | 'vida'
+  | 'vida-agenda'
+  | 'financas'
+  | 'rotina'
+  | 'planos'
+  | 'redes'
+  | 'plataformas'
+  | 'calendario'
+  | 'ideias'
+  | 'criar-post'
+  | 'em-alta'
+  | 'noticias';
 
 /** What waits for someone (the badges). */
 export type AdminCounts = {
@@ -51,8 +64,32 @@ export type AdminCounts = {
   campaigns: number;
 };
 
+export type AdminAreaId = 'site' | 'pessoal' | 'redes';
+export const ADMIN_AREAS: { id: AdminAreaId; label: string }[] = [
+  { id: 'pessoal', label: 'Vida pessoal' },
+  { id: 'redes', label: 'Redes sociais' },
+  { id: 'site', label: 'Site' },
+];
+
 export type AdminPlaceId =
-  'hoje' | 'agenda' | 'live' | 'catalogo' | 'financeiro' | 'comunidade' | 'site';
+  | 'hoje'
+  | 'agenda'
+  | 'live'
+  | 'catalogo'
+  | 'financeiro'
+  | 'comunidade'
+  | 'site'
+  | 'vida'
+  | 'vida-agenda'
+  | 'vida-financas'
+  | 'vida-rotina'
+  | 'vida-planos'
+  | 'redes'
+  | 'redes-plataformas'
+  | 'redes-calendario'
+  | 'redes-criar'
+  | 'redes-alta'
+  | 'redes-noticias';
 
 export type AdminLink = {
   id: AdminSection;
@@ -65,14 +102,27 @@ export type AdminLink = {
 /** One tab: its label and the page (or pages, shown as chips under the tabs) it holds. */
 export type AdminTab = { label: string; links: AdminLink[] };
 
-export type AdminPlace = { id: AdminPlaceId; label: string; tabs: AdminTab[] };
+export type AdminPlace = { id: AdminPlaceId; area: AdminAreaId; label: string; tabs: AdminTab[] };
 
 const tab = (link: AdminLink): AdminTab => ({ label: link.label, links: [link] });
 
+const one = (id: AdminPlaceId, area: AdminAreaId, link: AdminLink): AdminPlace => ({
+  id,
+  area,
+  label: link.label,
+  tabs: [tab(link)],
+});
+
 export const ADMIN_PLACES: AdminPlace[] = [
-  { id: 'hoje', label: 'Hoje', tabs: [tab({ id: 'hoje', label: 'Hoje', keywords: 'início' })] },
+  {
+    id: 'hoje',
+    area: 'site',
+    label: 'Hoje',
+    tabs: [tab({ id: 'hoje', label: 'Hoje', keywords: 'início' })],
+  },
   {
     id: 'agenda',
+    area: 'site',
     label: 'Agenda',
     tabs: [
       tab({ id: 'agenda', label: 'Lives', keywords: 'montar sessões fila cronograma' }),
@@ -81,6 +131,7 @@ export const ADMIN_PLACES: AdminPlace[] = [
   },
   {
     id: 'live',
+    area: 'site',
     label: 'Live',
     tabs: [
       tab({ id: 'ao-vivo', label: 'No ar', keywords: 'modo ao vivo agora transmissão' }),
@@ -103,6 +154,7 @@ export const ADMIN_PLACES: AdminPlace[] = [
   },
   {
     id: 'catalogo',
+    area: 'site',
     label: 'Catálogo',
     tabs: [
       tab({
@@ -124,6 +176,7 @@ export const ADMIN_PLACES: AdminPlace[] = [
   },
   {
     id: 'financeiro',
+    area: 'site',
     label: 'Financeiro',
     tabs: [
       tab({
@@ -148,6 +201,7 @@ export const ADMIN_PLACES: AdminPlace[] = [
   },
   {
     id: 'comunidade',
+    area: 'site',
     label: 'Comunidade',
     tabs: [
       {
@@ -170,6 +224,7 @@ export const ADMIN_PLACES: AdminPlace[] = [
   },
   {
     id: 'site',
+    area: 'site',
     label: 'Site',
     tabs: [
       tab({ id: 'aparencia', label: 'Aparência', keywords: 'tema natal popup' }),
@@ -179,6 +234,11 @@ export const ADMIN_PLACES: AdminPlace[] = [
         keywords: 'redes sociais patrocínio marcas',
       }),
       tab({
+        id: 'tendencias',
+        label: 'Análises',
+        keywords: 'em alta filmes séries brasil mundo netflix popular',
+      }),
+      tab({
         id: 'configuracoes',
         label: 'Ajustes',
         keywords: 'configurações pausar patrocínios',
@@ -186,10 +246,72 @@ export const ADMIN_PLACES: AdminPlace[] = [
       tab({ id: 'auditoria', label: 'Histórico', keywords: 'auditoria registro' }),
     ],
   },
+  one('vida', 'pessoal', { id: 'vida', label: 'Meu dia', keywords: 'resumo clima anotar' }),
+  one('vida-agenda', 'pessoal', {
+    id: 'vida-agenda',
+    label: 'Agenda',
+    keywords: 'compromissos google calendário semana',
+  }),
+  one('vida-financas', 'pessoal', {
+    id: 'financas',
+    label: 'Finanças',
+    keywords: 'orçamento gastos contas guardar dinheiro',
+  }),
+  one('vida-rotina', 'pessoal', {
+    id: 'rotina',
+    label: 'Rotina',
+    keywords: 'tarefas hábitos',
+  }),
+  one('vida-planos', 'pessoal', {
+    id: 'planos',
+    label: 'Planos',
+    keywords: 'listas compras documentos diário viagem',
+  }),
+  one('redes', 'redes', {
+    id: 'redes',
+    label: 'Visão geral',
+    keywords: 'seguidores instagram tiktok youtube twitch',
+  }),
+  one('redes-calendario', 'redes', {
+    id: 'calendario',
+    label: 'Calendário',
+    keywords: 'posts agendar publicação',
+  }),
+  {
+    id: 'redes-criar',
+    area: 'redes',
+    label: 'Criar',
+    tabs: [
+      tab({ id: 'criar-post', label: 'Criar post', keywords: 'carrossel legenda roteiro' }),
+      tab({ id: 'ideias', label: 'Ideias', keywords: 'ganchos formatos' }),
+    ],
+  },
+  one('redes-alta', 'redes', {
+    id: 'em-alta',
+    label: 'Em alta',
+    keywords: 'tendências hashtags buscas google',
+  }),
+  one('redes-noticias', 'redes', {
+    id: 'noticias',
+    label: 'Notícias',
+    keywords: 'casos criminais crimes desaparecidos mistérios reddit',
+  }),
+  one('redes-plataformas', 'redes', {
+    id: 'plataformas',
+    label: 'Plataformas',
+    keywords: 'contas números metas',
+  }),
 ];
 
 /** The bar at the bottom of a phone; everything else is in its "Mais" sheet. */
-export const ADMIN_PHONE_PLACES: AdminPlaceId[] = ['hoje', 'live', 'catalogo', 'financeiro'];
+const ADMIN_PHONE_PLACES: Record<AdminAreaId, AdminPlaceId[]> = {
+  site: ['hoje', 'live', 'catalogo', 'financeiro'],
+  pessoal: ['vida', 'vida-agenda', 'vida-financas', 'vida-rotina'],
+  redes: ['redes', 'redes-calendario', 'redes-criar', 'redes-noticias'],
+};
+export const placesOf = (area: AdminAreaId) => ADMIN_PLACES.filter((p) => p.area === area);
+export const onPhoneBar = (p: AdminPlace) => ADMIN_PHONE_PLACES[p.area].includes(p.id);
+const areaLabel = (id: AdminAreaId) => ADMIN_AREAS.find((a) => a.id === id)!.label;
 
 /** Things to do, in "Criar" (`create`) and in the quick search. */
 export type AdminAction = {
@@ -241,6 +363,22 @@ export const ADMIN_ACTIONS: AdminAction[] = [
     create: { label: 'Link', hint: 'na página Links' },
     keywords: 'novo botão',
   },
+  {
+    label: 'Marcar um compromisso',
+    where: 'vida-agenda',
+    query: 'novo=1',
+    create: { label: 'Compromisso', hint: 'na sua agenda' },
+    keywords: 'pessoal google calendário',
+  },
+  {
+    label: 'Criar um post',
+    where: 'criar-post',
+    create: { label: 'Post', hint: 'nas redes sociais' },
+    keywords: 'novo instagram tiktok carrossel',
+  },
+  { label: 'Lançar um gasto', where: 'financas', keywords: 'pessoal finanças despesa' },
+  { label: 'Anotar uma tarefa', where: 'rotina', keywords: 'pessoal lembrete' },
+  { label: 'Guardar uma ideia', where: 'ideias', keywords: 'post vídeo' },
   { label: 'Prorrogar uma vaquinha', where: 'vaquinhas', keywords: 'prazo campanha' },
   { label: 'Pausar patrocínios', where: 'configuracoes', keywords: 'fechar checkout' },
   { label: 'Responder mensagens', where: 'contato', keywords: 'contato parceria' },
@@ -299,10 +437,16 @@ export function matchSections(q: string, hidden: AdminSection[] = []): SectionMa
     p.tabs.flatMap((t) =>
       t.links
         .filter((l) => !hidden.includes(l.id))
-        .filter((l) => fold(`${l.label} ${t.label} ${p.label} ${l.keywords ?? ''}`).includes(f))
+        .filter((l) =>
+          fold(
+            `${l.label} ${t.label} ${p.label} ${areaLabel(p.area)} ${l.keywords ?? ''}`,
+          ).includes(f),
+        )
         .map((l) => ({
           ...l,
-          place: [p.label, t.label].filter((x) => x !== l.label).join(', '),
+          place: [p.area === 'site' ? '' : areaLabel(p.area), p.label, t.label]
+            .filter((x, i, all) => x && x !== l.label && all.indexOf(x) === i)
+            .join(', '),
         })),
     ),
   );

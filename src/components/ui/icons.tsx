@@ -248,3 +248,41 @@ export const IconMenu = ({ className }: P) => (
     <path d="M4 7h16M4 12h16M4 17h16" />
   </svg>
 );
+export const IconWallet = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3M4 7.5V17a2 2 0 0 0 2 2h14V8H4.5M16 13.5h.01" />
+  </svg>
+);
+export const IconRepeat = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3" />
+  </svg>
+);
+export const IconPen = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19 4 20zM13.5 7l3.5 3.5" />
+  </svg>
+);
+export const IconTrend = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M3.5 17l6-6 4 4 7-8M15.5 7h5v5" />
+  </svg>
+);
+export const IconNews = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7.5 9h6M7.5 12.5h6M7.5 16h3.5" />
+  </svg>
+);
+export const IconShare = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M8.6 10.7l6.8-3.4M8.6 13.3l6.8 3.4" />
+    <circle cx="6" cy="12" r="2.8" />
+    <circle cx="18" cy="6" r="2.8" />
+    <circle cx="18" cy="18" r="2.8" />
+  </svg>
+);
+export const IconMinus = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M5 12h14" />
+  </svg>
+);

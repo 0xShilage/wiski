@@ -10,19 +10,28 @@ import {
   IconClose,
   IconFilm,
   IconHome,
+  IconGrid,
   IconMenu,
+  IconNews,
+  IconPen,
   IconPeople,
   IconPlus,
+  IconRepeat,
   IconSearch,
+  IconShare,
+  IconStar,
+  IconTrend,
+  IconWallet,
   IconWindow,
 } from '@/components/ui/icons';
 import {
   ADMIN_ACTIONS,
-  ADMIN_PHONE_PLACES,
-  ADMIN_PLACES,
+  ADMIN_AREAS,
   adminHref,
+  onPhoneBar,
   placeOf,
   placePending,
+  placesOf,
   visibleTabs,
   type AdminCounts,
   type AdminPlace,
@@ -42,6 +51,17 @@ const ICON: Record<AdminPlaceId, typeof IconHome> = {
   financeiro: IconCard,
   comunidade: IconPeople,
   site: IconWindow,
+  vida: IconHome,
+  'vida-agenda': IconCalendar,
+  'vida-financas': IconWallet,
+  'vida-rotina': IconRepeat,
+  'vida-planos': IconStar,
+  redes: IconGrid,
+  'redes-calendario': IconCalendar,
+  'redes-criar': IconPen,
+  'redes-alta': IconTrend,
+  'redes-noticias': IconNews,
+  'redes-plataformas': IconShare,
 };
 
 export type AdminNavProps = {
@@ -53,14 +73,15 @@ export type AdminNavProps = {
 
 /**
  * The panel's frame (2026-12-24, "painel novo"): a bar on top (logo, search, "Criar", the
- * profile), the eight places at the side, and on a phone a bar at the bottom with Hoje, Live,
- * Catálogo, Financeiro and "Mais". Each place's tabs are in AdminHead. Ctrl+K searches anywhere.
+ * profile, the three areas), the area's places at the side, and on a phone a bar at the bottom
+ * with four of them and "Mais". Each place's tabs are in AdminHead. Ctrl+K searches anywhere.
  */
 export function AdminNav({ active, counts, hidden, user }: AdminNavProps) {
   const id = useId();
   const sheet = useRef<HTMLDialogElement>(null);
   const [searching, setSearching] = useState(false);
-  const here = placeOf(active).id;
+  const { id: here, area } = placeOf(active);
+  const places = placesOf(area).filter((p) => visibleTabs(p, hidden).length);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -79,7 +100,7 @@ export function AdminNav({ active, counts, hidden, user }: AdminNavProps) {
     return (
       <Link
         key={p.id}
-        href={adminHref(p.tabs[0]!.links[0]!.id)}
+        href={adminHref(visibleTabs(p, hidden)[0]!.links[0]!.id)}
         prefetch={false}
         aria-current={p.id === here ? 'page' : undefined}
       >
@@ -103,7 +124,22 @@ export function AdminNav({ active, counts, hidden, user }: AdminNavProps) {
         <Link href="/" className="wf-logo" aria-label="Wiski — ver o site">
           <Logo />
         </Link>
-        <span className="wf-atop__spacer" />
+        <nav className="wf-areas" aria-label="Áreas do painel">
+          {ADMIN_AREAS.map((a) => {
+            const first = placesOf(a.id).flatMap((p) => visibleTabs(p, hidden))[0];
+            return first ? (
+              <Link
+                key={a.id}
+                href={adminHref(first.links[0]!.id)}
+                prefetch={false}
+                data-area={a.id}
+                aria-current={a.id === area ? 'page' : undefined}
+              >
+                {a.label}
+              </Link>
+            ) : null;
+          })}
+        </nav>
         <button
           type="button"
           className="wf-atop__search"
@@ -139,20 +175,19 @@ export function AdminNav({ active, counts, hidden, user }: AdminNavProps) {
         )}
       </div>
 
-      <nav className="wf-anav" aria-label="Seções do painel">
-        {ADMIN_PLACES.map(placeLink)}
+      <nav className="wf-anav" data-area={area} aria-label="Seções do painel">
+        {places.map(placeLink)}
       </nav>
 
-      <nav className="wf-abar" aria-label="Painel (celular)">
-        {ADMIN_PLACES.filter((p) => ADMIN_PHONE_PLACES.includes(p.id)).map(placeLink)}
+      <nav className="wf-abar" data-area={area} aria-label="Painel (celular)">
+        {places.filter(onPhoneBar).map(placeLink)}
         <button type="button" aria-haspopup="dialog" onClick={() => sheet.current?.showModal()}>
           <IconMenu className="wf-ico" />
           <span>Mais</span>
           <PendingCount
-            n={ADMIN_PLACES.filter((p) => !ADMIN_PHONE_PLACES.includes(p.id)).reduce(
-              (s, p) => s + placePending(p, counts),
-              0,
-            )}
+            n={places
+              .filter((p) => !onPhoneBar(p))
+              .reduce((s, p) => s + placePending(p, counts), 0)}
           />
         </button>
       </nav>
@@ -180,7 +215,7 @@ export function AdminNav({ active, counts, hidden, user }: AdminNavProps) {
           </button>
         </div>
         {me('wf-asheet__me')}
-        {ADMIN_PLACES.map((p) => (
+        {places.map((p) => (
           <section key={p.id} aria-label={p.label}>
             <h3>{p.label}</h3>
             <div className="wf-asheet__grid">

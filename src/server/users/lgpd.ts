@@ -6,6 +6,7 @@ import { db } from '../db';
 import { HttpError } from '../http/problem';
 import { USERNAME_HOLD_MS } from '../auth/accounts';
 import { randomToken } from '../security/crypto';
+import { exportPersonal } from '../personal/store';
 
 /**
  * LGPD self-service (05 §13, 02 §5, Q14): download everything we hold about you, or erase your
@@ -46,6 +47,7 @@ export async function exportMyData(user: User, requestId: string | null) {
     bingoWins,
     oscarGuesses,
     birthday,
+    personal,
   ] = await Promise.all([
     db().session.findMany({
       where: { userId: user.id },
@@ -138,6 +140,8 @@ export async function exportMyData(user: User, requestId: string | null) {
       where: { userId: user.id },
       select: { month: true, day: true, updatedAt: true },
     }),
+    // the panel's "Vida pessoal" (2026-12-24), readable: it is the owner asking
+    exportPersonal(user.id),
   ]);
   await audit({
     action: 'user.export',
@@ -182,6 +186,7 @@ export async function exportMyData(user: User, requestId: string | null) {
     },
     oscarGuesses,
     birthday,
+    personal,
     // never the secret or the codes — only whether it is on
     authenticatorApp: {
       enabledAt: user.totpEnabledAt?.toISOString() ?? null,
@@ -228,6 +233,11 @@ export async function eraseMyAccount(
     await t.bingoCard.deleteMany({ where: { userId: user.id } });
     await t.bingoWin.deleteMany({ where: { userId: user.id } });
     await t.oscarGuess.deleteMany({ where: { userId: user.id } });
+    await t.personalRecord.deleteMany({ where: { userId: user.id } });
+    await t.panelRecord.updateMany({
+      where: { editedById: user.id },
+      data: { editedById: null },
+    });
     await t.mfaRecoveryCode.deleteMany({ where: { userId: user.id } });
     await t.session.updateMany({
       where: { userId: user.id, revokedAt: null },

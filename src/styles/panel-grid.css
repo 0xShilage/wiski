@@ -1,0 +1,577 @@
+/* The calendar's quarters of an hour as classes (2026-12-24): the CSP refuses inline styles.
+   Row n = the n-th quarter shown; span n = n quarters long. */
+@layer components {
+  .wf-r1 {
+    grid-row-start: 1;
+  }
+  .wf-r2 {
+    grid-row-start: 2;
+  }
+  .wf-r3 {
+    grid-row-start: 3;
+  }
+  .wf-r4 {
+    grid-row-start: 4;
+  }
+  .wf-r5 {
+    grid-row-start: 5;
+  }
+  .wf-r6 {
+    grid-row-start: 6;
+  }
+  .wf-r7 {
+    grid-row-start: 7;
+  }
+  .wf-r8 {
+    grid-row-start: 8;
+  }
+  .wf-r9 {
+    grid-row-start: 9;
+  }
+  .wf-r10 {
+    grid-row-start: 10;
+  }
+  .wf-r11 {
+    grid-row-start: 11;
+  }
+  .wf-r12 {
+    grid-row-start: 12;
+  }
+  .wf-r13 {
+    grid-row-start: 13;
+  }
+  .wf-r14 {
+    grid-row-start: 14;
+  }
+  .wf-r15 {
+    grid-row-start: 15;
+  }
+  .wf-r16 {
+    grid-row-start: 16;
+  }
+  .wf-r17 {
+    grid-row-start: 17;
+  }
+  .wf-r18 {
+    grid-row-start: 18;
+  }
+  .wf-r19 {
+    grid-row-start: 19;
+  }
+  .wf-r20 {
+    grid-row-start: 20;
+  }
+  .wf-r21 {
+    grid-row-start: 21;
+  }
+  .wf-r22 {
+    grid-row-start: 22;
+  }
+  .wf-r23 {
+    grid-row-start: 23;
+  }
+  .wf-r24 {
+    grid-row-start: 24;
+  }
+  .wf-r25 {
+    grid-row-start: 25;
+  }
+  .wf-r26 {
+    grid-row-start: 26;
+  }
+  .wf-r27 {
+    grid-row-start: 27;
+  }
+  .wf-r28 {
+    grid-row-start: 28;
+  }
+  .wf-r29 {
+    grid-row-start: 29;
+  }
+  .wf-r30 {
+    grid-row-start: 30;
+  }
+  .wf-r31 {
+    grid-row-start: 31;
+  }
+  .wf-r32 {
+    grid-row-start: 32;
+  }
+  .wf-r33 {
+    grid-row-start: 33;
+  }
+  .wf-r34 {
+    grid-row-start: 34;
+  }
+  .wf-r35 {
+    grid-row-start: 35;
+  }
+  .wf-r36 {
+    grid-row-start: 36;
+  }
+  .wf-r37 {
+    grid-row-start: 37;
+  }
+  .wf-r38 {
+    grid-row-start: 38;
+  }
+  .wf-r39 {
+    grid-row-start: 39;
+  }
+  .wf-r40 {
+    grid-row-start: 40;
+  }
+  .wf-r41 {
+    grid-row-start: 41;
+  }
+  .wf-r42 {
+    grid-row-start: 42;
+  }
+  .wf-r43 {
+    grid-row-start: 43;
+  }
+  .wf-r44 {
+    grid-row-start: 44;
+  }
+  .wf-r45 {
+    grid-row-start: 45;
+  }
+  .wf-r46 {
+    grid-row-start: 46;
+  }
+  .wf-r47 {
+    grid-row-start: 47;
+  }
+  .wf-r48 {
+    grid-row-start: 48;
+  }
+  .wf-r49 {
+    grid-row-start: 49;
+  }
+  .wf-r50 {
+    grid-row-start: 50;
+  }
+  .wf-r51 {
+    grid-row-start: 51;
+  }
+  .wf-r52 {
+    grid-row-start: 52;
+  }
+  .wf-r53 {
+    grid-row-start: 53;
+  }
+  .wf-r54 {
+    grid-row-start: 54;
+  }
+  .wf-r55 {
+    grid-row-start: 55;
+  }
+  .wf-r56 {
+    grid-row-start: 56;
+  }
+  .wf-r57 {
+    grid-row-start: 57;
+  }
+  .wf-r58 {
+    grid-row-start: 58;
+  }
+  .wf-r59 {
+    grid-row-start: 59;
+  }
+  .wf-r60 {
+    grid-row-start: 60;
+  }
+  .wf-r61 {
+    grid-row-start: 61;
+  }
+  .wf-r62 {
+    grid-row-start: 62;
+  }
+  .wf-r63 {
+    grid-row-start: 63;
+  }
+  .wf-r64 {
+    grid-row-start: 64;
+  }
+  .wf-r65 {
+    grid-row-start: 65;
+  }
+  .wf-r66 {
+    grid-row-start: 66;
+  }
+  .wf-r67 {
+    grid-row-start: 67;
+  }
+  .wf-r68 {
+    grid-row-start: 68;
+  }
+  .wf-r69 {
+    grid-row-start: 69;
+  }
+  .wf-r70 {
+    grid-row-start: 70;
+  }
+  .wf-r71 {
+    grid-row-start: 71;
+  }
+  .wf-r72 {
+    grid-row-start: 72;
+  }
+  .wf-r73 {
+    grid-row-start: 73;
+  }
+  .wf-r74 {
+    grid-row-start: 74;
+  }
+  .wf-r75 {
+    grid-row-start: 75;
+  }
+  .wf-r76 {
+    grid-row-start: 76;
+  }
+  .wf-r77 {
+    grid-row-start: 77;
+  }
+  .wf-r78 {
+    grid-row-start: 78;
+  }
+  .wf-r79 {
+    grid-row-start: 79;
+  }
+  .wf-r80 {
+    grid-row-start: 80;
+  }
+  .wf-r81 {
+    grid-row-start: 81;
+  }
+  .wf-r82 {
+    grid-row-start: 82;
+  }
+  .wf-r83 {
+    grid-row-start: 83;
+  }
+  .wf-r84 {
+    grid-row-start: 84;
+  }
+  .wf-r85 {
+    grid-row-start: 85;
+  }
+  .wf-r86 {
+    grid-row-start: 86;
+  }
+  .wf-r87 {
+    grid-row-start: 87;
+  }
+  .wf-r88 {
+    grid-row-start: 88;
+  }
+  .wf-r89 {
+    grid-row-start: 89;
+  }
+  .wf-r90 {
+    grid-row-start: 90;
+  }
+  .wf-r91 {
+    grid-row-start: 91;
+  }
+  .wf-r92 {
+    grid-row-start: 92;
+  }
+  .wf-r93 {
+    grid-row-start: 93;
+  }
+  .wf-r94 {
+    grid-row-start: 94;
+  }
+  .wf-r95 {
+    grid-row-start: 95;
+  }
+  .wf-r96 {
+    grid-row-start: 96;
+  }
+  .wf-s2 {
+    grid-row-end: span 2;
+  }
+  .wf-s3 {
+    grid-row-end: span 3;
+  }
+  .wf-s4 {
+    grid-row-end: span 4;
+  }
+  .wf-s5 {
+    grid-row-end: span 5;
+  }
+  .wf-s6 {
+    grid-row-end: span 6;
+  }
+  .wf-s7 {
+    grid-row-end: span 7;
+  }
+  .wf-s8 {
+    grid-row-end: span 8;
+  }
+  .wf-s9 {
+    grid-row-end: span 9;
+  }
+  .wf-s10 {
+    grid-row-end: span 10;
+  }
+  .wf-s11 {
+    grid-row-end: span 11;
+  }
+  .wf-s12 {
+    grid-row-end: span 12;
+  }
+  .wf-s13 {
+    grid-row-end: span 13;
+  }
+  .wf-s14 {
+    grid-row-end: span 14;
+  }
+  .wf-s15 {
+    grid-row-end: span 15;
+  }
+  .wf-s16 {
+    grid-row-end: span 16;
+  }
+  .wf-s17 {
+    grid-row-end: span 17;
+  }
+  .wf-s18 {
+    grid-row-end: span 18;
+  }
+  .wf-s19 {
+    grid-row-end: span 19;
+  }
+  .wf-s20 {
+    grid-row-end: span 20;
+  }
+  .wf-s21 {
+    grid-row-end: span 21;
+  }
+  .wf-s22 {
+    grid-row-end: span 22;
+  }
+  .wf-s23 {
+    grid-row-end: span 23;
+  }
+  .wf-s24 {
+    grid-row-end: span 24;
+  }
+  .wf-s25 {
+    grid-row-end: span 25;
+  }
+  .wf-s26 {
+    grid-row-end: span 26;
+  }
+  .wf-s27 {
+    grid-row-end: span 27;
+  }
+  .wf-s28 {
+    grid-row-end: span 28;
+  }
+  .wf-s29 {
+    grid-row-end: span 29;
+  }
+  .wf-s30 {
+    grid-row-end: span 30;
+  }
+  .wf-s31 {
+    grid-row-end: span 31;
+  }
+  .wf-s32 {
+    grid-row-end: span 32;
+  }
+  .wf-s33 {
+    grid-row-end: span 33;
+  }
+  .wf-s34 {
+    grid-row-end: span 34;
+  }
+  .wf-s35 {
+    grid-row-end: span 35;
+  }
+  .wf-s36 {
+    grid-row-end: span 36;
+  }
+  .wf-s37 {
+    grid-row-end: span 37;
+  }
+  .wf-s38 {
+    grid-row-end: span 38;
+  }
+  .wf-s39 {
+    grid-row-end: span 39;
+  }
+  .wf-s40 {
+    grid-row-end: span 40;
+  }
+  .wf-s41 {
+    grid-row-end: span 41;
+  }
+  .wf-s42 {
+    grid-row-end: span 42;
+  }
+  .wf-s43 {
+    grid-row-end: span 43;
+  }
+  .wf-s44 {
+    grid-row-end: span 44;
+  }
+  .wf-s45 {
+    grid-row-end: span 45;
+  }
+  .wf-s46 {
+    grid-row-end: span 46;
+  }
+  .wf-s47 {
+    grid-row-end: span 47;
+  }
+  .wf-s48 {
+    grid-row-end: span 48;
+  }
+  .wf-s49 {
+    grid-row-end: span 49;
+  }
+  .wf-s50 {
+    grid-row-end: span 50;
+  }
+  .wf-s51 {
+    grid-row-end: span 51;
+  }
+  .wf-s52 {
+    grid-row-end: span 52;
+  }
+  .wf-s53 {
+    grid-row-end: span 53;
+  }
+  .wf-s54 {
+    grid-row-end: span 54;
+  }
+  .wf-s55 {
+    grid-row-end: span 55;
+  }
+  .wf-s56 {
+    grid-row-end: span 56;
+  }
+  .wf-s57 {
+    grid-row-end: span 57;
+  }
+  .wf-s58 {
+    grid-row-end: span 58;
+  }
+  .wf-s59 {
+    grid-row-end: span 59;
+  }
+  .wf-s60 {
+    grid-row-end: span 60;
+  }
+  .wf-s61 {
+    grid-row-end: span 61;
+  }
+  .wf-s62 {
+    grid-row-end: span 62;
+  }
+  .wf-s63 {
+    grid-row-end: span 63;
+  }
+  .wf-s64 {
+    grid-row-end: span 64;
+  }
+  .wf-s65 {
+    grid-row-end: span 65;
+  }
+  .wf-s66 {
+    grid-row-end: span 66;
+  }
+  .wf-s67 {
+    grid-row-end: span 67;
+  }
+  .wf-s68 {
+    grid-row-end: span 68;
+  }
+  .wf-s69 {
+    grid-row-end: span 69;
+  }
+  .wf-s70 {
+    grid-row-end: span 70;
+  }
+  .wf-s71 {
+    grid-row-end: span 71;
+  }
+  .wf-s72 {
+    grid-row-end: span 72;
+  }
+  .wf-s73 {
+    grid-row-end: span 73;
+  }
+  .wf-s74 {
+    grid-row-end: span 74;
+  }
+  .wf-s75 {
+    grid-row-end: span 75;
+  }
+  .wf-s76 {
+    grid-row-end: span 76;
+  }
+  .wf-s77 {
+    grid-row-end: span 77;
+  }
+  .wf-s78 {
+    grid-row-end: span 78;
+  }
+  .wf-s79 {
+    grid-row-end: span 79;
+  }
+  .wf-s80 {
+    grid-row-end: span 80;
+  }
+  .wf-s81 {
+    grid-row-end: span 81;
+  }
+  .wf-s82 {
+    grid-row-end: span 82;
+  }
+  .wf-s83 {
+    grid-row-end: span 83;
+  }
+  .wf-s84 {
+    grid-row-end: span 84;
+  }
+  .wf-s85 {
+    grid-row-end: span 85;
+  }
+  .wf-s86 {
+    grid-row-end: span 86;
+  }
+  .wf-s87 {
+    grid-row-end: span 87;
+  }
+  .wf-s88 {
+    grid-row-end: span 88;
+  }
+  .wf-s89 {
+    grid-row-end: span 89;
+  }
+  .wf-s90 {
+    grid-row-end: span 90;
+  }
+  .wf-s91 {
+    grid-row-end: span 91;
+  }
+  .wf-s92 {
+    grid-row-end: span 92;
+  }
+  .wf-s93 {
+    grid-row-end: span 93;
+  }
+  .wf-s94 {
+    grid-row-end: span 94;
+  }
+  .wf-s95 {
+    grid-row-end: span 95;
+  }
+  .wf-s96 {
+    grid-row-end: span 96;
+  }
+}

@@ -536,6 +536,43 @@ export const MATRIX: Row[] = [
   }),
 
   // ── Phase 6 (links page, suggestions) ──
+  // ── the panel's personal area (2026-12-24): always the caller's own records ──
+  R('/api/v1/admin/personal/[kind]', 'GET', 'moderator', { params: { kind: 'task' } }),
+  R('/api/v1/admin/personal/[kind]', 'POST', 'moderator', {
+    params: { kind: 'task' },
+    body: { data: { title: 'Matriz', area: 'casa' } },
+  }),
+  R('/api/v1/admin/personal/[kind]/[id]', 'PUT', 'moderator', {
+    params: { kind: 'task', id: NO_ID },
+    body: { expectedVersion: 1, data: { title: 'Matriz', area: 'casa' } },
+  }),
+  R('/api/v1/admin/personal/[kind]/[id]', 'DELETE', 'moderator', {
+    params: { kind: 'task', id: NO_ID },
+  }),
+  R('/api/auth/google/calendar/start', 'GET', 'moderator'),
+  R('/api/auth/google/calendar/callback', 'GET', 'moderator'),
+  R('/api/v1/admin/personal-calendar', 'GET', 'moderator', {
+    url: '/api/v1/admin/personal-calendar?from=2026-12-21&to=2026-12-27',
+  }),
+  // nobody in the matrix has connected a calendar: "not connected" is past the access check
+  R('/api/v1/admin/personal-calendar', 'POST', 'moderator', {
+    body: { calendarId: 'x', title: 'Matriz', day: '2026-12-24', start: null, end: null },
+  }),
+  R('/api/v1/admin/personal-calendar', 'PATCH', 'moderator', {
+    body: {
+      calendarId: 'x',
+      eventId: 'y',
+      title: 'Matriz',
+      day: '2026-12-24',
+      start: null,
+      end: null,
+    },
+  }),
+  R('/api/v1/admin/personal-calendar', 'DELETE', 'moderator', {
+    body: { calendarId: 'x', eventId: 'y' },
+  }),
+  R('/api/v1/admin/personal-calendar/connection', 'DELETE', 'moderator'),
+  R('/api/v1/admin/personal-prefs', 'PUT', 'moderator', { body: { prefs: {} } }),
   R('/api/v1/admin/links', 'GET', 'moderator'),
   R('/api/v1/admin/links', 'POST', 'moderator', {
     body: { label: 'Matriz', url: 'https://example.com/matriz' },

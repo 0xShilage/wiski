@@ -107,6 +107,8 @@ model User {
   bingoWins          BingoWin[]
   oscarGuesses       OscarGuess[]
   birthday           Birthday?
+  personalRecords    PersonalRecord[]
+  panelRecords       PanelRecord[]       @relation("PanelEditor")
   bingoCalls         BingoCall[]         @relation("BingoCaller")
   bingoItemEdits     BingoItem[]         @relation("BingoItemEditor")
 
@@ -1490,4 +1492,49 @@ model Birthday {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([month, day])
+}
+
+/// The panel's "Vida pessoal" (2026-12-24): one row per thing a member of the team keeps for
+/// themselves (an appointment, an expense, a task…). `data` is AES-256-GCM ciphertext with
+/// PERSONAL_DATA_KEY, bound to the owner, the kind and the row; the database, its backups and
+/// the rest of the team see only which kind of thing it is and when it changed.
+model PersonalRecord {
+  id        String   @id @db.Uuid
+  userId    String   @db.Uuid
+  kind      String // server/personal/store.ts PERSONAL_KINDS
+  data      Bytes
+  version   Int      @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind])
+}
+
+/// The panel's "Redes sociais" (2026-12-24): posts, ideas, cases, hashtags and typed numbers,
+/// shared by the team. `data` is validated per kind on every write (lib/social/schema.ts).
+model PanelRecord {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  kind       String
+  data       Json
+  version    Int      @default(1)
+  editedById String?  @db.Uuid
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  editedBy User? @relation("PanelEditor", fields: [editedById], references: [id], onDelete: SetNull)
+
+  @@index([kind, updatedAt])
+  @@index([editedById])
+}
+
+/// Public lists the worker reads from outside (2026-12-24): headlines, Netflix's Top 10,
+/// Wikipedia's most read. One row per list, replaced whole.
+model FeedCache {
+  key       String   @id // "news", "netflix:BR", "wiki:pt"…
+  data      Json
+  fetchedAt DateTime @db.Timestamptz(3)
+  error     String? // why the last try failed (≤ 200 chars); the data stays
+  triedAt   DateTime @db.Timestamptz(3)
 }

@@ -1,5 +1,6 @@
 import 'server-only';
 import { FEED_KEYS } from '@/lib/feeds/types';
+import { NETWORKS } from '@/lib/social/options';
 import { chatBotConfigured } from '../chat/bot';
 import { db } from '../db';
 import { isMpConfigured } from '../payments/mercadopago/client';
@@ -47,7 +48,7 @@ const cached = (key: string) =>
 
 export async function siteHealth(now = new Date()): Promise<HealthItem[]> {
   const old = new Date(now.getTime() - 10 * 60_000);
-  const [dbMs, redisMs, worker, audit, se, late, last, feeds] = await Promise.all([
+  const [dbMs, redisMs, worker, audit, se, late, last, feeds, social] = await Promise.all([
     timed(() => db().appSetting.count()),
     timed(() => redis().ping()),
     cached(WORKER_SEEN_KEY),
@@ -62,6 +63,12 @@ export async function siteHealth(now = new Date()): Promise<HealthItem[]> {
     db()
       .feedCache.findMany({ select: { key: true, error: true } })
       .catch(() => []),
+    db()
+      .socialAccount.findMany({
+        where: { on: true },
+        select: { network: true, error: true, syncedAt: true },
+      })
+      .catch(() => []),
   ]);
   const answer = (id: string, label: string, ms: number | null): HealthItem => ({
     id,
@@ -73,6 +80,12 @@ export async function siteHealth(now = new Date()): Promise<HealthItem[]> {
   const check = audit ? (JSON.parse(audit) as { ok: boolean; at: string }) : null;
   const pay = isMpConfigured();
   const failing = feeds.filter((f) => f.error).length;
+  const ended = NETWORKS.filter((n) =>
+    social.some((a) => a.network === n.id && /^(?:renovar|permissao)/.test(a.error ?? '')),
+  ).map((n) => n.label);
+  const socialBad = social.filter(
+    (a) => a.error || !a.syncedAt || now.getTime() - a.syncedAt.getTime() > 2 * 3_600_000,
+  ).length;
   const seOff = !se || se.state === 'disabled';
   return [
     answer('banco', 'Banco de dados', dbMs),
@@ -130,6 +143,16 @@ export async function siteHealth(now = new Date()): Promise<HealthItem[]> {
       note: failing
         ? `${failing} de ${FEED_KEYS.length} não responderam na última busca`
         : 'Nenhuma falha na última busca',
+    },
+    {
+      id: 'redes',
+      label: 'Números das redes sociais',
+      state: !social.length ? 'desligado' : ended.length || socialBad > 1 ? 'atencao' : 'ok',
+      note: !social.length
+        ? 'Nenhuma rede conectada'
+        : ended.length
+          ? `Conectar de novo em Plataformas: ${ended.join(', ')}`
+          : `${social.length - socialBad} de ${social.length} lidas na última hora`,
     },
     {
       id: 'cofre',

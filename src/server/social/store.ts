@@ -15,7 +15,8 @@ import { db } from '../db';
 import { HttpError, Problems } from '../http/problem';
 
 /**
- * The panel's "Redes sociais" (2026-12-24): the team's posts, ideas, cases and typed numbers.
+ * The panel's "Redes sociais" (2026-12-24): the team's posts, ideas, cases and goals. The numbers
+ * come from the networks (sync.ts).
  * Every write is validated by kind and goes to the audit log (the kind and the id, never the text).
  */
 export const SOCIAL_MAX = 5000;
@@ -35,6 +36,16 @@ function parse<K extends SocialKind>(kind: K, input: unknown): SocialData<K> {
   return r.data;
 }
 
+/** A row as stored; a post from before the numbers came by themselves still has typed ones. */
+function stored(kind: string, data: unknown): unknown {
+  if (kind !== 'post' || typeof data !== 'object' || data === null) return data;
+  const { views: _v, likes: _l, comments: _c, ...rest } = data as Record<string, unknown>;
+  return rest;
+}
+export function postOf(data: unknown): SocialData<'post'> | null {
+  return SOCIAL_SCHEMAS.post.safeParse(stored('post', data)).data ?? null;
+}
+
 type Bag<K extends SocialKind> = { [P in K]: SocialRecord<P>[] };
 
 /** The team's records of these kinds, oldest first. A row of an older shape is left out. */
@@ -46,7 +57,7 @@ export async function readSocial<K extends SocialKind>(kinds: readonly K[]): Pro
     take: SOCIAL_MAX,
   });
   for (const row of rows) {
-    const r = SOCIAL_SCHEMAS[row.kind as K].safeParse(row.data);
+    const r = SOCIAL_SCHEMAS[row.kind as K].safeParse(stored(row.kind, row.data));
     if (r.success) {
       (out[row.kind as K] as { id: string; version: number; data: unknown }[]).push({
         id: row.id,

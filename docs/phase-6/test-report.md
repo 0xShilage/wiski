@@ -734,3 +734,10 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 - CI's CSP run (production build) caught Análises asking for `eval`: Zod object schemas try `new Function` once in the browser. The constants the pages need moved to `src/lib/social/options.ts`, without Zod; a unit test keeps schema files out of client components.
 - `moderation.test.ts`, "two moderators acting at once": both now hide. With one hiding and one dismissing, the result depended on which came first, and both are valid when the dismissal does.
 - The outside lists are tested with recorded shapes. Agência Brasil, the FBI and Google Trends were seen answering from here; the others are only known to work once the server reads them.
+
+## Addendum — the networks' own numbers (2026-12-24)
+
+- `tests/integration/social-sync.test.ts`: connecting (encrypted, another person's or network's answer, half a permission, another account), each network against its documented answer shapes, a planned post going up, a renewed key, an ended one, a failure, two workers at once, the database's checks, and what was typed before becoming history.
+- `tests/unit/social.test.ts`: the week, the people watching, one post on two networks, and which caption is which post; the typed fields are refused.
+- `tests/e2e/panel-areas.spec.ts`: a moderator sees the numbers and nothing to type; the streamer can disconnect and set a goal.
+- **Not tested with a real account:** that needs each network's app. The first connection of each one is the real test.

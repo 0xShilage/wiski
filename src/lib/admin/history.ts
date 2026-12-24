@@ -114,6 +114,8 @@ const PT: Record<string, string> = {
   'social.create': 'criou algo em Redes sociais',
   'social.update': 'mudou algo em Redes sociais',
   'social.delete': 'apagou algo em Redes sociais',
+  'social.connect': 'conectou uma rede social',
+  'social.disconnect': 'desconectou uma rede social',
   'overlay.key.create': 'criou uma chave do OBS',
   'overlay.key.revoke': 'desligou uma chave do OBS',
   'goal.create': 'criou uma meta da live',
@@ -171,6 +173,7 @@ const PT: Record<string, string> = {
 const SOCIAL_WHAT: Record<string, string> = {
   account: 'um perfil',
   metric: 'os números de uma rede',
+  goal: 'uma meta de seguidores',
   post: 'um post',
   idea: 'uma ideia',
   hashtag: 'uma hashtag',

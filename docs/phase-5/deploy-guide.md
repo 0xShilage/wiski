@@ -69,6 +69,31 @@ Everything else (`DATABASE_URL`, `REDIS_URL`, `CSRF_SECRET`, `COOKIE_SEAL_KEY`, 
   4. The calendar scopes are "sensitive": until Google verifies the app, its page warns that the app isn't verified. You can go on through **Advanced**, or ask for the verification in **Verification Center**.
   Until this is done, everything else in "Vida pessoal" works and the page says what is missing.
 
+### 3.2 "Redes sociais": the networks' numbers (2026-12-24)
+
+One free app per network, made once. Each works without the others, in any order. The keys go only in `/etc/wiskiflix/app.env` (`sudo nano /etc/wiskiflix/app.env`), never in a chat or in the repository. After changing the file, run the deploy again with the same `/root/release.env`. Then connect in **Redes sociais › Plataformas**. Sites change their menus: go by the names in bold.
+
+- **YouTube** (no new key; the site's Google client). In Google Cloud:
+  1. **APIs & Services › Library**: enable **YouTube Data API v3** and **YouTube Analytics API**.
+  2. **Clients › the site's client › Authorized redirect URIs**: add `https://wiski.fun/api/auth/social/youtube/callback`.
+  3. The app must be **In production** (§3.1), or Google drops the permission after 7 days. The "app isn't verified" page: **Advanced**, then go on.
+- **Twitch**, at `dev.twitch.tv/console` (needs two-factor on the Twitch account):
+  1. **Register Your Application**: any name, OAuth Redirect URL `https://wiski.fun`, category **Website Integration**, client type **Confidential**.
+  2. **Manage**: copy the **Client ID**, press **New Secret**.
+  3. `TWITCH_CLIENT_ID=` and `TWITCH_CLIENT_SECRET=`. It connects by itself within a minute.
+- **Instagram**, at `developers.facebook.com`:
+  1. The Instagram account must be professional: in the app, **Settings › Account type and tools › Switch to professional account** (Creator or Business; free, can be undone).
+  2. **My Apps › Create App**, with the use case for managing messages and content on **Instagram**. Choose **API setup with Instagram login**.
+  3. **App roles › Roles**: add the account as **Instagram Tester**. Accept it in that Instagram account: **Settings › Website permissions › Apps and websites › Tester invites**.
+  4. **Business login settings › OAuth redirect URIs**: `https://wiski.fun/api/auth/social/instagram/callback`.
+  5. Permissions: `instagram_business_basic` and `instagram_business_manage_insights`. Leave the app in development: reading one's own account needs no review.
+  6. `INSTAGRAM_APP_ID=` and `INSTAGRAM_APP_SECRET=`: the **Instagram app ID** and **secret** of that same page, not the Meta app's.
+- **TikTok**, at `developers.tiktok.com`:
+  1. **Manage apps › Connect an app**, then create a **Sandbox** (no review).
+  2. In the sandbox, add **Login Kit** (Web, redirect URI `https://wiski.fun/api/auth/social/tiktok/callback`). Scopes: `user.info.basic`, `user.info.profile`, `user.info.stats`, `video.list`.
+  3. **Sandbox settings › Target users**: add the channel's TikTok account.
+  4. `TIKTOK_CLIENT_KEY=` and `TIKTOK_CLIENT_SECRET=`: the **sandbox's** ones.
+
 ## 4. First deploy
 
 1. Push to `main` (or **Actions › ci › Run workflow** on `main`, which builds a release without a new commit). When CI is green, the `image` job has:

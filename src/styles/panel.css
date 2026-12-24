@@ -1427,6 +1427,24 @@
     padding: 10px;
     background: var(--color-surface-2);
   }
+  /* a network's connection: when it was read, and "Desconectar" */
+  .wf-conn {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    font-size: 14px;
+    color: var(--fg-78);
+  }
+  .wf-conn p {
+    margin: 0;
+  }
+  .wf-conn__sure {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+  }
   .wf-lchart {
     display: block;
     width: 100%;
@@ -1456,6 +1474,19 @@
     fill: var(--cor);
     stroke: var(--color-surface-1);
     stroke-width: 2;
+  }
+  .wf-lchart circle.is-quiet {
+    opacity: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wf-lchart circle.is-quiet:hover {
+      opacity: 1;
+    }
+  }
+  /* a year of days: the table scrolls by itself */
+  .wf-asdata .wf-tablebox {
+    max-height: 360px;
+    overflow-y: auto;
   }
   .wf-bump {
     display: block;

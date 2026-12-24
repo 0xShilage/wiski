@@ -30,6 +30,17 @@ export const FORMATS = [
 ] as const;
 export type FormatId = (typeof FORMATS)[number]['id'];
 
+/** What a post is once it is on a network (read from it, not chosen). */
+export const ITEM_FORMATS = [
+  { id: 'curto', label: 'Vídeo curto', color: 'rosa' },
+  { id: 'carrossel', label: 'Carrossel', color: 'agua' },
+  { id: 'imagem', label: 'Foto', color: 'ambar' },
+  { id: 'longo', label: 'Vídeo longo', color: 'azul' },
+  { id: 'live', label: 'Live gravada', color: 'lavanda' },
+] as const;
+export type ItemFormat = (typeof ITEM_FORMATS)[number]['id'];
+export const itemFormatLabel = (id: ItemFormat) => ITEM_FORMATS.find((f) => f.id === id)!.label;
+
 export const CASE_KINDS = [
   { id: 'homicidio', label: 'Homicídio', color: 'coral' },
   { id: 'desaparecimento', label: 'Desaparecimento', color: 'azul' },
@@ -54,5 +65,8 @@ export const CASE_CHECKS = [
 ] as const;
 
 export const networkLabel = (id: NetworkId) => NETWORKS.find((n) => n.id === id)!.label;
+/** "no Instagram", "da Twitch": the name with its article, alone or after "em" and "de" */
+export const networkWith = (word: 'o' | 'no' | 'do', id: NetworkId) =>
+  `${id === 'twitch' ? word.replace('o', 'a') : word} ${networkLabel(id)}`;
 export const formatLabel = (id: FormatId) => FORMATS.find((n) => n.id === id)!.label;
 export const stageLabel = (id: StageId) => STAGES.find((n) => n.id === id)!.label;

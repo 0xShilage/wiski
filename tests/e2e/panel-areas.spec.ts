@@ -138,6 +138,61 @@ test('"Quem pode o quê": what the streamer closes disappears for that moderator
   await st.ctx.close();
 });
 
+test('Redes sociais: numbers come from the networks, and nobody types any', async ({
+  browser,
+}, info) => {
+  test.skip(info.project.name === 'mobile-360', 'desktop layout');
+  await withDb(async (c) => {
+    await c.query(
+      `INSERT INTO "SocialAccount" (network, "accountId", handle, url, "connectedAt", "syncedAt", "triedAt")
+       VALUES ('youtube', 'e2e', '@iarawiski', 'https://www.youtube.com/channel/e2e', now(), now(), now())
+       ON CONFLICT (network) DO UPDATE SET "on" = true, "syncedAt" = now(), error = NULL`,
+    );
+    await c.query(
+      `INSERT INTO "SocialDay" (network, day, followers, views)
+       SELECT 'youtube', (now() AT TIME ZONE 'America/Sao_Paulo')::date - n, 2500 - n * 10, 100
+       FROM generate_series(0, 40) n ON CONFLICT (network, day) DO NOTHING`,
+    );
+    await c.query(
+      `INSERT INTO "SocialItem" (network, id, title, url, format, "publishedAt", views, likes, "readAt")
+       SELECT 'youtube', 'e2e' || n, 'Reel de teste ' || n, 'https://www.youtube.com/watch?v=' || n,
+              'curto', now() - n * interval '2 days', 1000 * n, 50, now()
+       FROM generate_series(1, 5) n ON CONFLICT (network, id) DO NOTHING`,
+    );
+  });
+  const mod = await staff(browser, 'MODERATOR');
+  await mod.page.goto('/admin/redes');
+  await expect(mod.page.getByText(/^Atualizados às \d\d:\d\d$/)).toBeVisible();
+  await expect(mod.page.getByText('Chegaram').locator('..')).toContainText('+280');
+  await expect(mod.page.getByRole('button', { name: /digitar/i })).toHaveCount(0);
+  await mod.page.goto('/admin/plataformas?rede=youtube');
+  await expect(mod.page.getByRole('row', { name: /Reel de teste 5/ })).toContainText('5.000');
+  // a moderator sees the numbers, and doesn't touch the connection
+  await expect(mod.page.getByRole('button', { name: 'Desconectar' })).toHaveCount(0);
+  expect((await mod.page.request.get('/api/auth/social/youtube/start')).status()).toBe(404);
+  await mod.ctx.close();
+
+  const st = await staff(browser, 'STREAMER');
+  await st.page.goto('/admin/plataformas?rede=youtube');
+  await st.page.getByRole('button', { name: 'Desconectar' }).click();
+  await expect(st.page.getByText('Os números de até agora ficam')).toBeVisible();
+  await st.page.getByRole('button', { name: 'Voltar' }).click();
+  await st.page.getByRole('button', { name: 'Pôr uma meta' }).click();
+  await st.page.getByLabel('Seguidores que você quer ter').fill('5.000');
+  await st.page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(st.page.getByText('2.500 de 5.000')).toBeVisible();
+  // the others say what is missing
+  for (const n of ['Instagram', 'TikTok', 'Twitch']) {
+    await st.page.getByRole('button', { name: n, exact: true }).click();
+    await expect(st.page.getByRole('region', { name: `Conexão com ${n}` })).toBeVisible();
+  }
+  await st.ctx.close();
+  await withDb((c) =>
+    c.query(`DELETE FROM "SocialItem"; DELETE FROM "SocialDay"; DELETE FROM "SocialAccount";
+             DELETE FROM "PanelRecord" WHERE kind = 'goal'`),
+  );
+});
+
 test('phone: the areas, the open tab in sight and no sideways scroll', async ({
   browser,
 }, info) => {

@@ -583,6 +583,17 @@ export const MATRIX: Row[] = [
     body: { calendarId: 'x', eventId: 'y' },
   }),
   R('/api/v1/admin/personal-calendar/connection', 'DELETE', 'moderator'),
+  // the accounts "Redes sociais" reads (2026-12-24): connected by the Streamer or the Desenvolvedor
+  R('/api/auth/social/[network]/start', 'GET', 'streamer', { params: { network: 'tiktok' } }),
+  R('/api/auth/social/[network]/callback', 'GET', 'streamer', { params: { network: 'tiktok' } }),
+  // no key in the tests: "the network did not answer" is past the access check
+  R('/api/v1/admin/social-accounts/[network]', 'POST', 'streamer', {
+    params: { network: 'twitch' },
+    alsoAllowed: [502],
+  }),
+  R('/api/v1/admin/social-accounts/[network]', 'DELETE', 'streamer', {
+    params: { network: 'twitch' },
+  }),
   R('/api/v1/admin/personal-prefs', 'PUT', 'moderator', { body: { prefs: {} } }),
   // ── "Redes sociais" (2026-12-24): the team's posts, ideas, cases and typed numbers ──
   R('/api/v1/admin/social/[kind]', 'GET', 'moderator', { params: { kind: 'post' } }),

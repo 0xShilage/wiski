@@ -6,36 +6,39 @@ import { Bar } from '@/components/panel/bits';
 import { ColorBar, Dot, Empty, NoticeLine, Tickets, useColors } from '@/components/panel/Colors';
 import { EditDialog, F } from '@/components/panel/EditDialog';
 import { useNotice, usePrefs, useRecords } from '@/components/panel/records';
-import { dayMonth, nearDay, weekday } from '@/lib/panel/days';
+import { cap, nearDay, weekday } from '@/lib/panel/days';
 import type { PersonalPrefs } from '@/lib/personal/schema';
-import { networkNow, published, short } from '@/lib/social/logic';
-import { FORMATS, formatLabel, NETWORKS, networkLabel, type NetworkId } from '@/lib/social/options';
+import { networkNow, short } from '@/lib/social/logic';
+import { CONNECT_SAYS, type SocialItemView, type SocialNumbers } from '@/lib/social/numbers';
+import {
+  ITEM_FORMATS,
+  itemFormatLabel,
+  NETWORKS,
+  networkWith,
+  type NetworkId,
+} from '@/lib/social/options';
 import type { SocialData, SocialRecord } from '@/lib/social/schema';
-import { PostDialog, type PostDraft } from './PostDialog';
+import { Connection } from './Connection';
 
-type Post = SocialRecord<'post'>;
 const DAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
+const mean = (l: SocialItemView[]) => l.reduce((s, p) => s + p.views!, 0) / l.length;
 /** What does better and what does worse than the network's own average (2 posts or more each). */
-function compare(posts: Post[]) {
-  const counted = posts.filter((p) => p.data.views !== null);
+function compare(items: SocialItemView[], act: 'Postar' | 'Fazer live') {
+  const counted = items.filter((p) => p.views !== null);
   if (counted.length < 4) return null;
-  const mean = (l: Post[]) => l.reduce((s, p) => s + p.data.views!, 0) / l.length;
   const all = mean(counted);
   if (!all) return null;
   const groups = [
-    ...FORMATS.map((f) => ({
+    ...ITEM_FORMATS.map((f) => ({
       label: f.label,
-      list: counted.filter((p) => p.data.format === f.id),
+      list: counted.filter((p) => p.format === f.id),
     })),
     ...DAYS.map((d, i) => ({
-      label: `Postar ${i === 0 || i === 6 ? 'no' : 'na'} ${d}`,
-      list: counted.filter((p) => p.data.day && weekday(p.data.day) === i),
+      label: `${act} ${i === 0 || i === 6 ? 'no' : 'na'} ${d}`,
+      list: counted.filter((p) => weekday(p.day) === i),
     })),
-    {
-      label: 'Com gancho escrito',
-      list: counted.filter((p) => p.data.hook),
-    },
+    { label: 'Com gancho escrito', list: counted.filter((p) => p.hook) },
   ]
     .filter((g) => g.list.length > 1 && g.list.length < counted.length)
     .map((g) => ({ ...g, ratio: mean(g.list) / all }))
@@ -52,31 +55,31 @@ function compare(posts: Post[]) {
 export function Platforms({
   now,
   prefs: initialPrefs,
-  records,
-  google,
+  goals: initialGoals,
+  numbers,
+  canConnect,
+  network,
+  said,
 }: {
   now: string;
   prefs: PersonalPrefs;
-  records: {
-    account: SocialRecord<'account'>[];
-    metric: SocialRecord<'metric'>[];
-    post: Post[];
-  };
-  google: boolean;
+  goals: SocialRecord<'goal'>[];
+  numbers: SocialNumbers;
+  canConnect: boolean;
+  /** open on this one */
+  network: NetworkId;
+  /** what came of a connection just tried (lib/social/numbers.ts CONNECT_SAYS) */
+  said: string | null;
 }) {
   const { page, setPage } = usePrefs(initialPrefs, 'plataformas');
-  const { notice, say, fail } = useNotice();
-  const accounts = useRecords<SocialData<'account'>>('social/account', records.account, fail);
-  const posts = useRecords<SocialData<'post'>>('social/post', records.post, fail);
-  const [net, setNet] = useState<NetworkId>('instagram');
+  const { notice, fail } = useNotice();
+  const goals = useRecords<SocialData<'goal'>>('social/goal', initialGoals, fail);
+  const [net, setNet] = useState<NetworkId>(network);
   const [by, setBy] = useState<'views' | 'dia'>('views');
-  const [account, setAccount] = useState<{ handle: string; url: string; goal: string } | null>(
-    null,
-  );
-  const [edit, setEdit] = useState<PostDraft | null>(null);
+  const [goal, setGoal] = useState<string | null>(null);
   const colors = useColors(
     [
-      { id: 'formato', label: 'Formato', values: [...FORMATS] },
+      { id: 'formato', label: 'Formato', values: [...ITEM_FORMATS] },
       {
         id: 'resultado',
         label: 'Resultado',
@@ -90,30 +93,26 @@ export function Platforms({
     page,
     setPage,
   );
-  const n = networkNow(records.metric, net, now, 28);
-  const acc = accounts.list.find((a) => a.data.network === net);
-  const mine = published(posts.list).filter((p) => p.data.networks.includes(net));
-  const counted = mine.filter((p) => p.data.views !== null);
-  const mean = counted.length
-    ? counted.reduce((s, p) => s + p.data.views!, 0) / counted.length
-    : null;
-  const list = [...mine].sort((a, b) =>
-    by === 'views'
-      ? (b.data.views ?? -1) - (a.data.views ?? -1)
-      : (b.data.day ?? '').localeCompare(a.data.day ?? ''),
-  );
-  const item = (p: Post) => ({
-    color: p.data.color,
+  const account = numbers.accounts.find((a) => a.network === net)!;
+  const n = networkNow(numbers.days, net, now, 28);
+  const target = goals.list.find((g) => g.data.network === net);
+  const mine = numbers.items.filter((i) => i.network === net);
+  const counted = mine.filter((i) => i.views !== null);
+  const average = counted.length ? mean(counted) : null;
+  const live = net === 'twitch';
+  const list =
+    by === 'views' ? [...mine].sort((a, b) => (b.views ?? -1) - (a.views ?? -1)) : [...mine];
+  const item = (i: SocialItemView) => ({
+    key: `${i.network}:${i.id}`,
     tags: {
-      formato: p.data.format,
-      resultado: p.data.views === null ? 'sem' : p.data.views >= (mean ?? 0) ? 'acima' : 'abaixo',
+      formato: i.format,
+      resultado: i.views === null ? 'sem' : i.views >= (average ?? 0) ? 'acima' : 'abaixo',
     },
   });
-  const found = compare(mine);
-  const painted = posts.list.filter((p) => p.data.color);
+  const found = compare(mine, live ? 'Fazer live' : 'Postar');
   const group = (
     title: string,
-    rows: { label: string; ratio: number; list: Post[] }[],
+    rows: { label: string; ratio: number; list: SocialItemView[] }[],
     good: boolean,
   ) => (
     <section className="wf-block">
@@ -133,7 +132,7 @@ export function Platforms({
                 {g.label}
                 <small>
                   {Math.round(Math.abs(g.ratio - 1) * 100)}% {good ? 'mais' : 'menos'} views que a
-                  média, em {g.list.length} posts
+                  média, em {g.list.length} {live ? 'lives' : 'posts'}
                 </small>
               </span>
             </li>
@@ -141,9 +140,7 @@ export function Platforms({
         </ul>
       ) : (
         <Empty>
-          {found
-            ? 'Nada se destaca ainda.'
-            : 'Aparece com quatro posts publicados e com as views de cada um.'}
+          {found ? 'Nada se destaca ainda.' : 'Aparece com quatro posts com views nesta rede.'}
         </Empty>
       )}
     </section>
@@ -165,43 +162,34 @@ export function Platforms({
           ))}
         </div>
         <div className="wf-bar__end">
-          {acc ? (
+          {account.url ? (
             <a
-              href={acc.data.url}
+              href={account.url}
               target="_blank"
               rel="noopener noreferrer"
               className="wf-btn wf-btn--ghost wf-btn--sm"
             >
-              Abrir {acc.data.handle}
+              Abrir {account.handle}
             </a>
           ) : null}
           <button
             type="button"
             className="wf-btn wf-btn--ghost wf-btn--sm"
-            onClick={() =>
-              setAccount({
-                handle: acc?.data.handle ?? '',
-                url: acc?.data.url ?? 'https://',
-                goal: acc?.data.goal?.toString() ?? '',
-              })
-            }
+            onClick={() => setGoal(target?.data.goal.toString() ?? '')}
           >
-            {acc ? 'Conta e meta' : 'Cadastrar a conta'}
+            {target ? 'Mudar a meta' : 'Pôr uma meta'}
           </button>
         </div>
       </div>
-      <ColorBar
-        colors={colors}
-        painted={painted.length}
-        onClear={() => painted.forEach((p) => void posts.change(p.id, { color: null }))}
-      />
-      <NoticeLine notice={notice} />
+      <ColorBar colors={colors} />
+      <NoticeLine notice={notice ?? (said ? (CONNECT_SAYS[said] ?? null) : null)} />
+      <Connection key={net} account={account} now={now} canConnect={canConnect} fail={fail} />
       <Tickets
         items={[
           {
             label: 'Seguidores',
             value: n.followers === null ? '–' : short(n.followers),
-            note: n.day ? `Em ${dayMonth(n.day)}` : 'Digite em Visão geral',
+            note: cap(networkWith('no', net)),
             color: 'lavanda',
           },
           {
@@ -211,46 +199,54 @@ export function Platforms({
             note: 'Seguidores a mais',
             color: 'verde',
           },
+          live
+            ? {
+                label: 'Pessoas na live',
+                value: n.viewers === null ? '–' : short(n.viewers),
+                note:
+                  n.peak === null ? 'Em média, ao mesmo tempo' : `Em média; pico ${short(n.peak)}`,
+                color: 'rosa',
+              }
+            : {
+                label: 'Views na semana',
+                value: n.week === null ? '–' : short(n.week),
+                note: net === 'youtube' ? 'O YouTube demora 3 dias' : 'Os 7 dias mais novos',
+                color: 'rosa',
+              },
           {
-            label: 'Views por post',
-            value: mean === null ? '–' : short(Math.round(mean)),
-            note: `Média de ${counted.length} posts`,
-            color: 'rosa',
-          },
-          {
-            label: 'Posts publicados',
-            value: String(mine.length),
-            note: `Em ${networkLabel(net)}`,
+            label: live ? 'Views por gravação' : 'Views por post',
+            value: average === null ? '–' : short(Math.round(average)),
+            note: `Média de ${counted.length}`,
             color: 'ambar',
           },
         ]}
       />
-      {acc?.data.goal && n.followers !== null ? (
+      {target && n.followers !== null ? (
         <section className="wf-block">
           <div className="wf-block__head">
             <h2>Meta de seguidores</h2>
             <span>
-              {n.followers.toLocaleString('pt-BR')} de {acc.data.goal.toLocaleString('pt-BR')}
+              {n.followers.toLocaleString('pt-BR')} de {target.data.goal.toLocaleString('pt-BR')}
             </span>
           </div>
           <Bar
             value={n.followers}
-            max={acc.data.goal}
+            max={target.data.goal}
             color="lavanda"
-            label={`Meta em ${networkLabel(net)}`}
+            label={`Meta ${networkWith('no', net)}`}
           />
         </section>
       ) : null}
       <div className="wf-split2">
         <section className="wf-block">
           <div className="wf-block__head">
-            <h2>Posts</h2>
+            <h2>{live ? 'Lives gravadas' : 'Posts'}</h2>
             <div className="wf-pick" role="group" aria-label="Ordenar">
               <button type="button" aria-pressed={by === 'views'} onClick={() => setBy('views')}>
-                Mais vistos
+                {live ? 'Mais vistas' : 'Mais vistos'}
               </button>
               <button type="button" aria-pressed={by === 'dia'} onClick={() => setBy('dia')}>
-                Mais novos
+                {live ? 'Mais novas' : 'Mais novos'}
               </button>
             </div>
           </div>
@@ -259,40 +255,41 @@ export function Platforms({
               <table className="wf-table2">
                 <thead>
                   <tr>
-                    <th scope="col">Post</th>
+                    <th scope="col">{live ? 'Live' : 'Post'}</th>
                     <th scope="col">Formato</th>
                     <th scope="col">Views</th>
                     <th scope="col">Interações</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {list.slice(0, 40).map((p) => {
-                    const acts = (p.data.likes ?? 0) + (p.data.comments ?? 0);
+                  {list.slice(0, 40).map((i) => {
+                    const acts = (i.likes ?? 0) + (i.comments ?? 0) + (i.shares ?? 0);
                     return (
-                      <tr key={p.id}>
+                      <tr key={i.id}>
                         <th scope="row">
                           <span>
-                            <Dot
-                              colors={colors}
-                              item={item(p)}
-                              name={p.data.title}
-                              onPaint={(color) => void posts.change(p.id, { color })}
-                            />
-                            <button
-                              type="button"
+                            <Dot colors={colors} item={item(i)} name={i.title} />
+                            <a
+                              href={i.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
                               className="wf-lines__name"
-                              onClick={() => setEdit({ id: p.id, ...p.data })}
                             >
-                              {p.data.title}
-                              <small>{p.data.day ? nearDay(p.data.day, now) : 'sem data'}</small>
-                            </button>
+                              {i.title}
+                              <small>
+                                {nearDay(i.day, now)}
+                                {i.views === null ? null : (
+                                  <span className="sm:hidden">, {short(i.views)} views</span>
+                                )}
+                              </small>
+                            </a>
                           </span>
                         </th>
-                        <td>{formatLabel(p.data.format)}</td>
-                        <td>{p.data.views === null ? 'digitar' : short(p.data.views)}</td>
+                        <td>{itemFormatLabel(i.format)}</td>
+                        <td>{i.views === null ? '–' : short(i.views)}</td>
                         <td>
-                          {p.data.views && acts
-                            ? `${((acts / p.data.views) * 100).toFixed(1).replace('.', ',')}%`
+                          {i.views && acts
+                            ? `${((acts / i.views) * 100).toFixed(1).replace('.', ',')}%`
                             : '–'}
                         </td>
                       </tr>
@@ -302,7 +299,11 @@ export function Platforms({
               </table>
             </div>
           ) : (
-            <Empty>Nenhum post publicado nesta rede ainda.</Empty>
+            <Empty>
+              {account.state === 'ligada'
+                ? 'Nada publicado nesta rede ainda.'
+                : 'Aparecem aqui quando a rede estiver conectada.'}
+            </Empty>
           )}
         </section>
         <div className="wf-stack">
@@ -310,65 +311,29 @@ export function Platforms({
           {group('O que não funciona', found?.bad ?? [], false)}
         </div>
       </div>
-      {account ? (
+      {goal !== null ? (
         <EditDialog
-          title={`Conta no ${networkLabel(net)}`}
-          onClose={() => setAccount(null)}
-          onDelete={acc ? () => accounts.remove(acc.id) : undefined}
+          title={`Meta ${networkWith('no', net)}`}
+          onClose={() => setGoal(null)}
+          onDelete={target ? () => goals.remove(target.id) : undefined}
           onSave={async () => {
-            if (!account.handle.trim()) return 'Escreva o nome da conta.';
-            if (!/^https:\/\/\S+\.\S+/.test(account.url)) {
-              return 'O endereço precisa começar com https://';
-            }
-            const goal = account.goal.replace(/[.\s]/g, '');
-            if (goal && !/^\d{1,9}$/.test(goal)) return 'Na meta, escreva só algarismos.';
-            const data = {
-              network: net,
-              handle: account.handle.trim(),
-              url: account.url.trim(),
-              goal: goal ? Number(goal) : null,
-            };
-            return acc ? accounts.change(acc.id, data) : !!(await accounts.add(data));
+            const wanted = goal.replace(/[.\s]/g, '');
+            if (!/^[1-9]\d{0,8}$/.test(wanted)) return 'Escreva a meta só com algarismos.';
+            const data = { network: net, goal: Number(wanted) };
+            return target ? goals.change(target.id, data) : !!(await goals.add(data));
           }}
         >
-          <F label="Nome da conta">
+          <F label="Seguidores que você quer ter">
             <input
               className="wf-input"
               autoFocus
-              placeholder="@"
-              maxLength={60}
-              value={account.handle}
-              onChange={(e) => setAccount({ ...account, handle: e.target.value })}
-            />
-          </F>
-          <F label="Meta de seguidores (opcional)">
-            <input
-              className="wf-input"
               inputMode="numeric"
               maxLength={12}
-              value={account.goal}
-              onChange={(e) => setAccount({ ...account, goal: e.target.value })}
-            />
-          </F>
-          <F label="Endereço" wide>
-            <input
-              className="wf-input"
-              type="url"
-              maxLength={500}
-              value={account.url}
-              onChange={(e) => setAccount({ ...account, url: e.target.value })}
+              value={goal}
+              onChange={(e) => setGoal(e.target.value)}
             />
           </F>
         </EditDialog>
-      ) : null}
-      {edit ? (
-        <PostDialog
-          draft={edit}
-          posts={posts}
-          google={google}
-          say={say}
-          onClose={() => setEdit(null)}
-        />
       ) : null}
     </>
   );

@@ -1271,7 +1271,7 @@ Migration: `20261224120000_panel_records` and its constraints (new tables only).
 ## 91. "Redes sociais" and the lists from outside (2026-12-24)
 
 - **Pages:** Visão geral, Calendário (month, stages, list), Criar (posts with script, slides and caption; ideas), Em alta, Notícias, Plataformas. Instagram, TikTok, YouTube and Twitch.
-- **Records** (`PanelRecord`, `src/lib/social/schema.ts`): the team's, readable in the database, audited by kind and id without their text. Followers and views are typed: no network's API is connected.
+- **Records** (`PanelRecord`, `src/lib/social/schema.ts`): the team's, readable in the database, audited by kind and id without their text. The numbers come from the networks (§93).
 - **Nothing is published by the site.** "Criar post" gives the text to copy and the slides as images made in the browser.
 - **Notícias:** murders, disappearances and mysteries, half Brazil and half the world. RSS from Agência Brasil, g1, Metrópoles, CNN Brasil, BBC and CBS, and the FBI's list of missing people. `src/lib/feeds/classify.ts` keeps the headlines that are about a case. Only the headline, the source, the date and the link are kept, never the article. A case saved for a video has sources, a timeline and a list of checks (two sources, "suspeito" and never "culpado", no minor's name or face).
 - **Reddit is not read automatically:** it refuses servers without an approved account. The page links to the week's top posts of the main subreddits, and a pasted link becomes a case.
@@ -1293,3 +1293,27 @@ Migration: `20261224120000_panel_records` and its constraints (new tables only).
 - **Previews:** a theme on the open tab only, the pop-up as it is typed, the Links page as a phone shows it.
 
 New audit actions: `team.access`, `orders.export`, `badge.give`, `social.*`.
+
+## 93. "Redes sociais" reads its own numbers (2026-12-24)
+
+Nobody types a number any more. Each network is connected once, in **Plataformas**, and the worker reads it every hour. Setup of the apps and keys: `docs/phase-5/deploy-guide.md` §3.2.
+
+| Network | How | Followers | Views | Posts |
+|---|---|---|---|---|
+| Instagram | "Instagram API with Instagram Login"; the account must be professional | from the day it is connected | by day, four weeks back | the newest 50; views and shares hourly for two weeks, then daily |
+| TikTok | Login Kit + Display API, in the app's Sandbox | from the day it is connected | TikTok tells only each video's total: a day's views are what the videos gained between readings, so they start with the second one | the newest 100 |
+| YouTube | Data + Analytics APIs, with the site's Google client and a permission of its own | three months back, counted from today's number | by day, three months back; YouTube closes a day 2 or 3 days later | the newest 50 public ones; up to 3 minutes counts as a short |
+| Twitch | the app's own key; the channel is the site's (`src/lib/twitch.ts`), so it connects by itself | from the day it is connected | none by day; the people watching are counted every 2 minutes during a live | the recorded lives |
+
+- **Code:** `src/server/social/networks/*` (one file a network, fixed hosts, timeout, size limit, no redirects), `accounts.ts` (connecting), `sync.ts` (the worker's rounds: `social.sync`, `social.viewers`), `numbers.ts` (what the pages get).
+- **Who connects:** the Streamer and the Desenvolvedor (`streamer` access). Moderators see the numbers.
+- **Keys:** encrypted with `PERSONAL_DATA_KEY` in `SocialAccount.tokens`, tied to their network. They renew themselves. Never in a page, a log or the history: an error keeps only a short code, since Instagram's addresses carry the token.
+- **A failure keeps every number.** The page says when it was last read; it tries again in 15 minutes. Only an ended permission needs a person: the page, Visão geral and "Saúde do site" say "Conectar de novo".
+- **Disconnecting** erases the key here and gives it back there; the numbers stay. Connecting **another** account of the same network erases that network's history.
+- **A planned post goes up by itself** (`src/lib/social/match.ts`): when a network shows a post whose text begins like the caption in the calendar (or with the post's name), within two weeks of its day, it moves to "Publicado" with the real day and time. The post's window shows its numbers on each network.
+- **The same video on two networks** counts as one post in Visão geral, with the views of both. Recorded lives are not posts.
+- **Unknown is never zero:** a number a network doesn't give shows "–".
+- **Gone:** "Digitar os números", the views, likes, comments and link typed in a post, the account's name and address. The API refuses them (`metric` and `account` are no longer kinds). What was typed before becomes history, and the goals stay (now `goal`).
+- **Not read:** Stories (they are gone in 24 hours) and the media kit's own table (Site › Media kit), which is still typed.
+
+Migrations: `20261225120000_social_accounts` and its constraints (new tables; the old rows are only copied). New audit actions: `social.connect`, `social.disconnect`.

@@ -5,6 +5,7 @@ import type { Prisma, PrismaClient } from '@/generated/prisma/client';
 import { ACCESS_PLACES, LEVELS, type AccessPlace, type Level } from '@/lib/admin/access';
 import { avatarKeySchema } from '@/lib/avatars';
 import { SEASONS } from '@/lib/season';
+import { NETWORKS, type NetworkId } from '@/lib/social/options';
 import { SOCIAL_KINDS, type SocialKind } from '@/lib/social/schema';
 import { USERNAME_PATTERN } from '@/lib/username';
 import { db } from '../db';
@@ -47,6 +48,7 @@ const textDecision = z.enum(['APPROVED', 'REJECTED']);
 const role = z.enum(['USER', 'MODERATOR', 'SUPER_MODERATOR', 'STREAMER']);
 const accessPlace = z.enum(ACCESS_PLACES.map((p) => p.id) as [AccessPlace, ...AccessPlace[]]);
 const accessLevel = z.enum(LEVELS.map((l) => l.id) as [Level, ...Level[]]);
+const socialNetwork = z.enum(NETWORKS.map((n) => n.id) as [NetworkId, ...NetworkId[]]);
 const socialKind = z.enum(SOCIAL_KINDS as [SocialKind, ...SocialKind[]]);
 const overlayWidget = z.enum(['agora', 'fila', 'meta', 'meta-total', 'patrocinio', 'subathon']);
 const goalMetric = z.enum(['SPONSORSHIP_COUNT', 'SPONSORSHIP_REVENUE_CENTS', 'WATCHED_MINUTES']);
@@ -335,6 +337,9 @@ export const AUDIT_ACTIONS = {
   'social.create': z.object({ kind: socialKind }).strict(),
   'social.update': z.object({ kind: socialKind }).strict(),
   'social.delete': z.object({ kind: socialKind }).strict(),
+  // the account of a network, connected or taken off; never its name or keys
+  'social.connect': z.object({ network: socialNetwork }).strict(),
+  'social.disconnect': z.object({ network: socialNetwork }).strict(),
   'overlay.key.create': z.object({ widgets: z.array(overlayWidget).min(1).max(6) }).strict(),
   'overlay.key.revoke': z.object({}).strict(),
   'goal.create': z.object({ metric: goalMetric, target: z.int().positive() }).strict(),

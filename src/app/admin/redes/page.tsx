@@ -4,12 +4,13 @@ import { Overview } from '@/components/social/Overview';
 import { socialPage } from '@/components/social/social-page';
 import { today } from '@/lib/panel/days';
 import { sessionsWithEntries } from '@/server/live/schedule';
+import { readNumbers } from '@/server/social/numbers';
 
 export const metadata: Metadata = { title: 'Redes sociais' };
 
-/** /admin/redes — the four networks at a glance (2026-12-24): numbers typed once a week. */
+/** /admin/redes — the four networks at a glance (2026-12-24): read by the worker (§93). */
 export default async function RedesPage() {
-  const p = await socialPage('redes', ['metric', 'post', 'idea']);
+  const p = await socialPage('redes', ['post', 'idea']);
   if ('gate' in p) return p.gate;
   const now = new Date();
   const sessions = await sessionsWithEntries({
@@ -35,7 +36,7 @@ export default async function RedesPage() {
       <Overview
         now={p.now}
         prefs={p.prefs}
-        metrics={p.records.metric}
+        numbers={await readNumbers()}
         posts={p.records.post}
         ideas={p.records.idea.filter((i) => i.data.status !== 'usada').length}
         lives={lives}

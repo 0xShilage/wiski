@@ -28,6 +28,7 @@ import {
   STAGES,
   stageLabel,
 } from '@/lib/social/options';
+import type { SocialItemView } from '@/lib/social/numbers';
 import type { SocialData, SocialRecord } from '@/lib/social/schema';
 import { PostDialog, type PostDraft } from './PostDialog';
 
@@ -42,11 +43,14 @@ export function PostCalendar({
   now,
   prefs: initialPrefs,
   posts: initial,
+  items,
   google,
 }: {
   now: string;
   prefs: PersonalPrefs;
   posts: Post[];
+  /** what the networks tell of the ones already up */
+  items: SocialItemView[];
   google: boolean;
 }) {
   const { page, setPage } = usePrefs(initialPrefs, 'calendario');
@@ -401,6 +405,7 @@ export function PostCalendar({
         <PostDialog
           draft={edit}
           posts={posts}
+          up={edit.id ? items.filter((i) => i.postId === edit.id) : []}
           google={google}
           say={say}
           onClose={() => setEdit(null)}

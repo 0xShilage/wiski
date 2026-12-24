@@ -5,34 +5,35 @@ import { EditDialog, F } from '@/components/panel/EditDialog';
 import type { Records } from '@/components/panel/records';
 import { adminFetch } from '@/lib/passkey-client';
 import type { CalendarAnswer } from '@/lib/personal/google';
+import { short } from '@/lib/social/logic';
 import {
   FORMATS,
+  networkLabel,
   NETWORKS,
   STAGES,
   type FormatId,
   type NetworkId,
   type StageId,
 } from '@/lib/social/options';
+import type { SocialItemView } from '@/lib/social/numbers';
 import type { SocialData } from '@/lib/social/schema';
 
 type Post = SocialData<'post'>;
 export type PostDraft = { id?: string } & Partial<Post>;
 
-const num = (s: string) => {
-  const t = s.replace(/[.\s]/g, '');
-  return t === '' ? null : /^\d{1,10}$/.test(t) ? Number(t) : undefined;
-};
-
-/** A post's facts: what, where, when, which step, and its numbers once it is up. */
+/** A post's facts: what, where, when and which step. Once it is up, its numbers come by themselves. */
 export function PostDialog({
   draft,
   posts,
+  up = [],
   google,
   onClose,
   say,
 }: {
   draft: PostDraft;
   posts: Records<Post>;
+  /** the same post on each network, with its numbers */
+  up?: SocialItemView[];
   /** the person has Google Calendário on */
   google: boolean;
   onClose: () => void;
@@ -45,23 +46,14 @@ export function PostDialog({
     format: draft.format ?? ('curto' as FormatId),
     day: draft.day ?? '',
     time: draft.time ?? '',
-    url: draft.url ?? '',
-    views: draft.views?.toString() ?? '',
-    likes: draft.likes?.toString() ?? '',
-    comments: draft.comments?.toString() ?? '',
   });
   const [toGoogle, setToGoogle] = useState(false);
-  const up = d.stage === 'publicado';
+  const published = d.stage === 'publicado';
 
   async function save(): Promise<boolean | string> {
     if (!d.title.trim()) return 'Dê um nome ao post.';
     if (d.time && !d.day) return 'Escolha o dia também.';
-    if ((d.stage === 'agendado' || up) && !d.day) return 'Escolha o dia do post.';
-    if (d.url && !/^https:\/\/\S+\.\S+/.test(d.url)) return 'O link precisa começar com https://';
-    const [views, likes, comments] = [num(d.views), num(d.likes), num(d.comments)];
-    if (views === undefined || likes === undefined || comments === undefined) {
-      return 'Nos números, escreva só algarismos.';
-    }
+    if ((d.stage === 'agendado' || published) && !d.day) return 'Escolha o dia do post.';
     const { id, ...rest } = draft;
     const data: Partial<Post> = {
       ...rest,
@@ -71,10 +63,6 @@ export function PostDialog({
       format: d.format,
       day: d.day || null,
       time: d.time || null,
-      url: d.url || null,
-      views,
-      likes,
-      comments,
     };
     const ok = id ? await posts.change(id, data) : !!(await posts.add(data));
     if (!ok) return false;
@@ -182,38 +170,28 @@ export function PostDialog({
           onChange={(e) => setD({ ...d, time: e.target.value })}
         />
       </F>
-      {up ? (
-        <>
-          <F label="Link do post" wide>
-            <input
-              className="wf-input"
-              type="url"
-              placeholder="https://"
-              maxLength={500}
-              value={d.url}
-              onChange={(e) => setD({ ...d, url: e.target.value })}
-            />
-          </F>
-          {(
-            [
-              ['views', 'Views'],
-              ['likes', 'Curtidas'],
-              ['comments', 'Comentários'],
-            ] as const
-          ).map(([k, label]) => (
-            <F key={k} label={label}>
-              <input
-                className="wf-input"
-                inputMode="numeric"
-                maxLength={13}
-                value={d[k]}
-                onChange={(e) => setD({ ...d, [k]: e.target.value })}
-              />
-            </F>
+      {up.length ? (
+        <ul className="wf-lines wf-f is-wide">
+          {up.map((i) => (
+            <li key={`${i.network}:${i.id}`}>
+              <a href={i.url} target="_blank" rel="noopener noreferrer" className="wf-lines__name">
+                {networkLabel(i.network)}
+                <small>
+                  {i.likes === null ? '–' : short(i.likes)} curtidas,{' '}
+                  {i.comments === null ? '–' : short(i.comments)} comentários
+                </small>
+              </a>
+              <b>{i.views === null ? 'sem views ainda' : `${short(i.views)} views`}</b>
+            </li>
           ))}
-        </>
+        </ul>
+      ) : d.stage === 'agendado' || published ? (
+        <p className="wf-muted wf-f is-wide text-sm">
+          Quando ele for ao ar com a mesma legenda, o site acha o post nas redes conectadas, passa
+          para Publicado e traz os números.
+        </p>
       ) : null}
-      {google && d.day && !up ? (
+      {google && d.day && !published ? (
         <label className="wf-f--check is-wide">
           <input
             type="checkbox"

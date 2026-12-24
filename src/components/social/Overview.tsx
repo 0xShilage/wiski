@@ -4,14 +4,15 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Blocks, useEditing } from '@/components/panel/Blocks';
 import { Bar, Row } from '@/components/panel/bits';
-import { ColorBar, Empty, NoticeLine, Tickets, useColors } from '@/components/panel/Colors';
-import { EditDialog, F } from '@/components/panel/EditDialog';
-import { useNotice, usePrefs, useRecords } from '@/components/panel/records';
+import { ColorBar, Empty, Tickets, useColors } from '@/components/panel/Colors';
+import { usePrefs } from '@/components/panel/records';
 import { cap, dayMonth, diffDays, fullDay, nearDay, WEEKDAYS } from '@/lib/panel/days';
 import type { PersonalPrefs } from '@/lib/personal/schema';
-import { byWeekday, late, published, rhythm, short, totals } from '@/lib/social/logic';
-import { NETWORKS, networkLabel, type NetworkId } from '@/lib/social/options';
-import type { SocialData, SocialRecord } from '@/lib/social/schema';
+import { byWeekday, late, outPosts, rhythm, short, totals } from '@/lib/social/logic';
+import type { SocialNumbers } from '@/lib/social/numbers';
+import { NETWORKS, networkLabel } from '@/lib/social/options';
+import type { SocialRecord } from '@/lib/social/schema';
+import { readAt } from './Connection';
 import { FollowersChart } from './FollowersChart';
 
 const PERIODS = [
@@ -25,27 +26,21 @@ export type LiveNote = { id: string; day: string; title: string; minutes: number
 export function Overview({
   now,
   prefs: initialPrefs,
-  metrics: initialMetrics,
+  numbers,
   posts,
   ideas,
   lives,
 }: {
   now: string;
   prefs: PersonalPrefs;
-  metrics: SocialRecord<'metric'>[];
+  numbers: SocialNumbers;
   posts: SocialRecord<'post'>[];
   ideas: number;
   lives: LiveNote[];
 }) {
   const { page, setPage } = usePrefs(initialPrefs, 'redes');
-  const { notice, say, fail } = useNotice();
-  const metrics = useRecords<SocialData<'metric'>>('social/metric', initialMetrics, fail);
   const { editing, button } = useEditing();
   const [period, setPeriod] = useState<number>(28);
-  const [typing, setTyping] = useState<{
-    day: string;
-    values: Record<NetworkId, { followers: string; views: string }>;
-  } | null>(null);
   const colors = useColors(
     [
       { id: 'rede', label: 'Rede', values: [...NETWORKS] },
@@ -63,38 +58,23 @@ export function Overview({
     setPage,
   );
 
-  const t = totals(metrics.list, now, period);
-  const lastDay = t.networks.reduce<string | null>(
-    (d, n) => (n.day && (!d || n.day > d) ? n.day : d),
-    null,
-  );
-  const views = t.networks.filter((n) => n.network !== 'twitch' && n.views !== null);
-  const out = published(posts).filter((p) => p.data.day && diffDays(p.data.day, now) <= period);
-  const days = byWeekday(posts);
+  const t = totals(numbers.days, now, period);
+  const all = outPosts(numbers.items, posts);
+  const out = all.filter((p) => diffDays(p.day, now) <= period);
+  const on = numbers.accounts.filter((a) => a.at);
+  const last = on.reduce<string | null>((x, a) => (x && x > a.at! ? x : a.at), null);
+  const again = numbers.accounts.filter((a) => a.state === 'renovar' || a.state === 'recusada');
+  const days = byWeekday(all);
   const best = days.reduce((b, d, i) => ((d.views ?? -1) > (days[b]?.views ?? -1) ? i : b), 1);
   const counted = days.some((d) => d.views !== null);
-  const beat = rhythm(posts, now);
+  const beat = rhythm(all, now);
   const soon = late(posts, now);
-  const old = lastDay ? diffDays(lastDay, now) : null;
-  const top = [...out]
-    .filter((p) => p.data.views !== null)
-    .sort((a, b) => b.data.views! - a.data.views!)[0];
+  const top = [...out].filter((p) => p.views !== null).sort((a, b) => b.views! - a.views!)[0];
   const tags = (n: (typeof t.networks)[number]) => ({
     rede: n.network,
     ritmo: !n.gained ? 'igual' : n.gained > 0 ? 'sobe' : 'cai',
   });
   const biggest = Math.max(1, ...t.networks.map((n) => n.followers ?? 0));
-
-  const open = () => {
-    const values = Object.fromEntries(
-      NETWORKS.map((n) => [n.id, { followers: '', views: '' }]),
-    ) as Record<NetworkId, { followers: string; views: string }>;
-    setTyping({ day: now, values });
-  };
-  const num = (s: string) => {
-    const x = s.replace(/[.\s]/g, '');
-    return x === '' ? null : /^\d{1,10}$/.test(x) ? Number(x) : undefined;
-  };
 
   const todo = [
     soon[0]
@@ -115,8 +95,8 @@ export function Overview({
       : null,
     top
       ? {
-          title: `Fazer a parte 2 de “${top.data.title}”`,
-          sub: `Foi o post mais visto do período, ${short(top.data.views!)} views`,
+          title: `Fazer a parte 2 de “${top.title}”`,
+          sub: `Foi o post mais visto do período, ${short(top.views!)} views`,
           href: '/admin/criar-post',
           go: 'Criar',
         }
@@ -142,27 +122,31 @@ export function Overview({
           ))}
         </div>
         <div className="wf-bar__end">
+          {last ? <span className="wf-muted text-sm">{readAt(last, now)}</span> : null}
           {button}
-          <button type="button" className="wf-btn wf-btn--neon wf-btn--sm" onClick={open}>
-            Digitar os números
-          </button>
         </div>
       </div>
       <ColorBar colors={colors} />
-      <NoticeLine notice={notice} />
-      {old === null || old > 7 ? (
+      {on.length ? null : (
         <p className="wf-empty">
-          {old === null
-            ? 'Nenhum número ainda. Uma vez por semana, copie os seguidores de cada aplicativo e o resto aparece aqui.'
-            : `Os últimos números são de ${dayMonth(lastDay!)}. Vale digitar os desta semana.`}
+          Conecte cada rede uma vez em <Link href="/admin/plataformas">Plataformas</Link> e os
+          números passam a chegar sozinhos.
         </p>
-      ) : null}
+      )}
+      {again.map((a) => (
+        <p key={a.network} className="wf-empty">
+          {networkLabel(a.network)} parou de mandar números.{' '}
+          <Link href={`/admin/plataformas?rede=${a.network}`}>Conectar de novo</Link>
+        </p>
+      ))}
       <Tickets
         items={[
           {
             label: 'Seguidores',
             value: t.followers === null ? '–' : short(t.followers),
-            note: 'Nas quatro redes',
+            note: `Em ${t.networks.filter((n) => n.followers !== null).length || 'nenhuma'} ${
+              t.networks.filter((n) => n.followers !== null).length > 1 ? 'redes' : 'rede'
+            }`,
             color: 'lavanda',
           },
           {
@@ -174,8 +158,8 @@ export function Overview({
           },
           {
             label: 'Views na semana',
-            value: views.length ? short(views.reduce((s, n) => s + n.views!, 0)) : '–',
-            note: lastDay ? `Digitados em ${dayMonth(lastDay)}` : 'Sem números',
+            value: t.week === null ? '–' : short(t.week),
+            note: 'Os 7 dias mais novos',
             color: 'rosa',
           },
           {
@@ -197,7 +181,7 @@ export function Overview({
             wide: true,
             body: (
               <FollowersChart
-                metrics={metrics.list}
+                numbers={numbers.days}
                 now={now}
                 days={Math.max(period, 28)}
                 colorOf={(n) =>
@@ -217,6 +201,7 @@ export function Overview({
               <ul className="wf-goals">
                 {t.networks.map((n) => {
                   const item = { key: n.network, tags: tags(n) };
+                  const state = numbers.accounts.find((a) => a.network === n.network)!.state;
                   return (
                     <li key={n.network}>
                       <ul className="wf-lines">
@@ -226,7 +211,9 @@ export function Overview({
                           name={networkLabel(n.network)}
                           sub={
                             n.gained === null
-                              ? 'Falta um número antigo para comparar'
+                              ? state === 'desligada' || state === 'sem-app'
+                                ? 'Não conectada'
+                                : 'Contando a partir de agora'
                               : `${n.gained >= 0 ? '+' : '-'}${short(Math.abs(n.gained))} no período`
                           }
                         >
@@ -291,7 +278,7 @@ export function Overview({
                 </ul>
               </>
             ) : (
-              <Empty>Marque posts como publicados e digite as views de cada um.</Empty>
+              <Empty>Aparece quando os posts das redes conectadas tiverem views.</Empty>
             ),
           },
           {
@@ -341,73 +328,6 @@ export function Overview({
           },
         ]}
       />
-      {typing ? (
-        <EditDialog
-          title="Números de cada rede"
-          onClose={() => setTyping(null)}
-          onSave={async () => {
-            const rows: { network: NetworkId; followers: number; views: number | null }[] = [];
-            for (const n of NETWORKS) {
-              const v = typing.values[n.id];
-              const followers = num(v.followers);
-              const seen = num(v.views);
-              if (followers === undefined || seen === undefined) {
-                return `Em ${n.label}, escreva só algarismos.`;
-              }
-              if (followers === null) {
-                if (seen !== null) return `Em ${n.label}, faltaram os seguidores.`;
-                continue;
-              }
-              rows.push({ network: n.id, followers, views: seen });
-            }
-            if (!rows.length) return 'Preencha pelo menos uma rede.';
-            if (!typing.day || typing.day > now) return 'Escolha um dia até hoje.';
-            for (const r of rows) if (!(await metrics.add({ ...r, day: typing.day }))) return false;
-            say('Números guardados.');
-            return true;
-          }}
-        >
-          <F label="Dia">
-            <input
-              className="wf-input"
-              type="date"
-              max={now}
-              value={typing.day}
-              onChange={(e) => setTyping({ ...typing, day: e.target.value })}
-            />
-          </F>
-          <p className="wf-muted text-sm">
-            Deixe em branco o que não tiver. As views são as dos últimos 7 dias.
-          </p>
-          {NETWORKS.map((n) => {
-            const v = typing.values[n.id];
-            const set = (patch: Partial<typeof v>) =>
-              setTyping({ ...typing, values: { ...typing.values, [n.id]: { ...v, ...patch } } });
-            return (
-              <div key={n.id} className="wf-f is-wide wf-pair">
-                <F label={`${n.label}: seguidores`}>
-                  <input
-                    className="wf-input"
-                    inputMode="numeric"
-                    maxLength={13}
-                    value={v.followers}
-                    onChange={(e) => set({ followers: e.target.value })}
-                  />
-                </F>
-                <F label={n.id === 'twitch' ? 'Pessoas ao mesmo tempo, em média' : 'Views'}>
-                  <input
-                    className="wf-input"
-                    inputMode="numeric"
-                    maxLength={13}
-                    value={v.views}
-                    onChange={(e) => set({ views: e.target.value })}
-                  />
-                </F>
-              </div>
-            );
-          })}
-        </EditDialog>
-      ) : null}
     </>
   );
 }

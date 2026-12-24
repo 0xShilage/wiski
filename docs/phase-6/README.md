@@ -1241,7 +1241,7 @@ No migration.
 
 ## 89. The panel's new frame, first delivery (2026-12-24)
 
-The user approved a full sketch of a new panel in three areas (personal life, social media, site). This is the first delivery: the site area's structure. The other two areas come in later ones, so the bar on top doesn't show areas yet.
+The user approved a full sketch of a new panel in three areas (personal life, social media, site). This is the site area's structure; §90–92, in the same release, are the other two areas and the rest of the site's.
 
 - **Seven places at the side, tabs inside** (`src/lib/admin/nav.ts`, `ADMIN_PLACES`): Hoje, Agenda, Live, Catálogo, Financeiro, Comunidade, Site. It replaces the seven folding groups of 2026-12-19 and their cookie. A tab that holds several pages shows them as chips (Brincadeiras: Roleta, Bingo, Subathon; OBS e chat; Especiais; Pessoas: Contas, Aniversários). Every page kept its address, components, endpoints and permissions.
 - **Heading** (`AdminHead`): the place's name; the page's own name completes it for a screen reader ("Financeiro: Pedidos").
@@ -1253,3 +1253,43 @@ The user approved a full sketch of a new panel in three areas (personal life, so
 - Names that changed: Moderação → Avaliações, Contato → Mensagens, Análise → Números, Configurações → Ajustes, Auditoria → Histórico, Modo ao vivo → No ar, Overlays → Telas do OBS. The search still finds the old ones.
 
 No migration and no new endpoint. Tests: `tests/unit/admin-nav.test.ts`, `tests/integration/admin-today.test.ts`, `tests/e2e/admin-nav.spec.ts`; the new pages are in the accessibility, layout and CSP runs (`tests/e2e/support/pages.ts`).
+
+## 90. "Vida pessoal": one person's own planning, encrypted (2026-12-24)
+
+Five pages for each person of the team, about their own life: Meu dia, Agenda (day, week, month), Finanças, Rotina, Planos. The user asked for a calendar connected to Google Calendário, a very customisable financial plan, and colours on every page, automatic and by hand.
+
+- **Records** (`PersonalRecord`; `src/lib/personal/schema.ts` has one Zod schema per kind). `data` is AES-256-GCM ciphertext made with `PERSONAL_DATA_KEY`; the record's id, owner and kind are authenticated with it, so a row copied to someone else doesn't open. A backup or a look at the database shows how many records there are, their kind and dates, never what they say.
+- **Only for the owner.** `/api/v1/admin/personal/**` reads and writes `user.id`'s rows only: there is no parameter for someone else, for any role. Nothing personal goes to the audit log. Records are in the owner's LGPD export and go with the account. What this does not do: whoever has the server's key and the database can decrypt them.
+- **Losing the key loses the records.** `deploy.sh` creates it once and never changes it. Copy it to a password manager.
+- **Google Calendário** (`src/server/personal/google-calendar.ts`): its own OAuth permission (PKCE, state in a sealed cookie), apart from the login; the refresh token is stored encrypted. Reads the chosen calendars; creates, changes and deletes events. Disconnecting revokes the permission at Google. Setup: deploy guide §3.1.
+- **Colours** (`src/components/panel/Colors.tsx`): "Automáticas" colours by a choice of the page (area, priority, category, network…) and each value's colour can be changed; "À mão" paints one item at a time and wins over the rule. Kept per person and page.
+- **"Personalizar"** (`Blocks.tsx`): each block goes earlier or later, wider or narrower, or hidden. No drag needed.
+- **Weather** in Meu dia: MET Norway, only after the person accepts its terms; it gets the city's coordinates, from the server.
+
+Migration: `20261224120000_panel_records` and its constraints (new tables only).
+
+## 91. "Redes sociais" and the lists from outside (2026-12-24)
+
+- **Pages:** Visão geral, Calendário (month, stages, list), Criar (posts with script, slides and caption; ideas), Em alta, Notícias, Plataformas. Instagram, TikTok, YouTube and Twitch.
+- **Records** (`PanelRecord`, `src/lib/social/schema.ts`): the team's, readable in the database, audited by kind and id without their text. Followers and views are typed: no network's API is connected.
+- **Nothing is published by the site.** "Criar post" gives the text to copy and the slides as images made in the browser.
+- **Notícias:** murders, disappearances and mysteries, half Brazil and half the world. RSS from Agência Brasil, g1, Metrópoles, CNN Brasil, BBC and CBS, and the FBI's list of missing people. `src/lib/feeds/classify.ts` keeps the headlines that are about a case. Only the headline, the source, the date and the link are kept, never the article. A case saved for a video has sources, a timeline and a list of checks (two sources, "suspeito" and never "culpado", no minor's name or face).
+- **Reddit is not read automatically:** it refuses servers without an approved account. The page links to the week's top posts of the main subreddits, and a pasted link becomes a case.
+- **Em alta and Site › Análises:** Google Trends, Wikipedia's most read (typed with Wikidata) and Netflix's weekly Top 10, in Brasil and Mundo. Análises says which titles are already on the site.
+- **How they are read** (`src/server/feeds`): the worker reads one list a minute when it is due, from fixed addresses, with a time and size limit. A failure keeps the last good list and the page says so.
+
+## 92. The rest of Site (2026-12-24)
+
+- **"Quem pode o quê"** (Ajustes; `src/lib/admin/access.ts`): for each moderator, each place is "Vê e muda", "Só vê" or "Não vê". The Streamer and the Desenvolvedor change it, with step-up. `route()` enforces it for every admin endpoint (404 or 403 `VIEW_ONLY`), the pages too. **A new folder under `/api/v1/admin` needs a line in `API_ACCESS`**; a unit test fails without it. A stored table that can't be read refuses moderators.
+- **"Saúde do site"**: database, Redis, worker, Mercado Pago notices, chat bot, StreamElements, the audit check, the outside lists and the personal key, in words. No address, key or version.
+- **The pause's words** can be written by the team (`orders.closedText`).
+- **Histórico in words** (`src/lib/admin/history.ts`): filters by person and area, one block a day; the exact record is under "Detalhes". A new audit action needs words there (unit test).
+- **Hoje:** "Feito pela equipe" and the month so far.
+- **Pedidos:** search by code, person or title, and a month's spreadsheet (public names, no e-mails).
+- **Catálogo › "Ver como lista"** (`?ver=lista`): every kind together, by type, situation and what is missing; several titles at once get 7 more days, a lower goal, or are archived. Each is the editor's own request.
+- **Agenda › "Encher com a Fila"**: puts in a live what fits, in the queue's order. Series and franchises are skipped: someone chooses their part.
+- **Mensagens:** ready answers. The site has no mailbox, so "Responder" opens the person's e-mail app.
+- **Emblemas › "Dar a uma pessoa"**, while the badge is open and within its limit.
+- **Previews:** a theme on the open tab only, the pop-up as it is typed, the Links page as a phone shows it.
+
+New audit actions: `team.access`, `orders.export`, `badge.give`, `social.*`.

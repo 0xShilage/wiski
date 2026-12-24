@@ -46,6 +46,8 @@ describe('RSS', () => {
 
   it('a long text is cut at a word', () => {
     expect(words('uma frase comprida demais', 12)).toBe('uma frase…');
+    // a sloppy closing tag doesn't let a script's text through
+    expect(words('<p>Antes</p><script>x()</script\n foo><b>Depois</b>', 80)).toBe('Antes Depois');
   });
 });
 

@@ -63,7 +63,7 @@ export function words(html: string | null, max: number): string {
   const text = decode(
     html
       .slice(0, 20_000)
-      .replace(/<(?:script|style)[\s\S]*?<\/(?:script|style)>/gi, ' ')
+      .replace(/<(?:script|style)[\s\S]*?<\/(?:script|style)\b[^>]*>/gi, ' ')
       .replace(/<[^>]{0,2000}>/g, ' '),
   );
   const s = plainText(text).replace(/\s+/g, ' ').trim();

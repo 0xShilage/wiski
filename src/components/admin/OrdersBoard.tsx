@@ -180,10 +180,10 @@ export function OrdersBoard({
               onChange={(e) => setMonth(e.target.value)}
             />
           </label>
-          {month ? (
+          {/^20\d\d-(?:0[1-9]|1[0-2])$/.test(month) ? (
             <a
               className="wf-btn wf-btn--sm wf-btn--ghost"
-              href={`/api/v1/admin/orders/export?month=${month}`}
+              href={`/api/v1/admin/orders/export?month=${encodeURIComponent(month)}`}
               download
             >
               Baixar

@@ -1,0 +1,276 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   The panel's two themes (2026-12-25, docs/phase-6 §94). Dark is the site's own look, and what every
+   name below is worth by default; light is on while the panel's <main> says so (PanelTheme.tsx), and
+   never anywhere else. Unlayered, like tokens.css, so it wins.
+
+   How a panel style names a colour:
+   · --color-ink, --color-surface-*, --bar, --track   what something sits on;
+   · --strong, --bright, --color-lilac, --soft, --dim, --fg-78, --fg-70  words, strongest first;
+   · --good, --late   what went well and what is late, beside the --color-success family;
+   · --color-lavender   lavender as a word, a line or an icon. As a filling: --fill, which carries
+     --on-fill words in both themes, as the ten [data-cor] colours do;
+   · --traco   a thin line or bar of a [data-cor] colour: the pale ones disappear on white;
+   · rgb(var(--tint) / x)   a faint line or filling over any surface.
+   A piece that shows how the SITE looks (a preview) goes inside data-tema="escuro".
+   ───────────────────────────────────────────────────────────────────────────── */
+:root,
+[data-tema='escuro'] {
+  --strong: #fff;
+  --bright: #f7f2fb;
+  --soft: #cfc4dc;
+  --dim: #b9accb;
+  --good: #9be3b4;
+  --late: #ffb3a0;
+  --on-fill: #1b1225;
+  --fill: #a99de0;
+  --fill-hover: #bcb2ea;
+  --fill-strong: #e5dded;
+  --bar: #150d1c;
+  --track: #150d1c;
+  --pick-on: #3a2c53;
+  --color-amber: #ffd27a;
+  --tint: 229 221 237;
+  --page: 27 18 37;
+  --s1: 36 26 51;
+  --s2: 46 33 65;
+  --plum: 79 61 114;
+  --sunk: 26 18 38;
+  --shade: 0 0 0;
+  --shade-k: 1;
+  --glow-k: 1;
+}
+/* a dark piece inside the light panel: the base names go back too */
+[data-tema='escuro'] {
+  --color-ink: #1b1225;
+  --color-surface-1: #241a33;
+  --color-surface-2: #2e2141;
+  --color-surface-3: #3a2c53;
+  --color-plum: #4f3d72;
+  --color-violet: #736bb2;
+  --color-lavender: #a99de0;
+  --color-lilac: #e5dded;
+  --color-success: #7fd6a4;
+  --color-warning: #f2c46d;
+  --color-danger: #ff8f9a;
+  --fg-78: rgb(229 221 237 / 0.78);
+  --fg-70: rgb(229 221 237 / 0.7);
+  --veil: rgb(27 18 37 / 0.5);
+  --glow-sm: var(--glow-brand-sm);
+  --glow: var(--glow-brand);
+  --glow-strong: var(--glow-brand-strong);
+  color: var(--color-lilac);
+  color-scheme: dark;
+}
+
+/* seeing a seasonal theme in Aparência shows the site's look, so the light one steps aside */
+:root:not([data-season-preview]):has(> body > main[data-tema='claro']) {
+  color-scheme: light;
+  --strong: #1b1225;
+  --bright: #1b1225;
+  --soft: #4a3b60;
+  --dim: #5b4c72;
+  --good: #1b6b40;
+  --late: #a8283a;
+  --color-lilac: #3a2b50;
+  --fg-78: #5b4c72;
+  --fg-70: #5b4c72;
+  --color-lavender: #5540a6;
+  --color-violet: #7a68cf;
+  --color-ink: #efeaf8;
+  --color-surface-1: #fff;
+  --color-surface-2: #f5f1fb;
+  --color-surface-3: #ddd3f3;
+  --color-plum: #d3c8e8;
+  --color-success: #1b6b40;
+  --color-warning: #875000;
+  --color-danger: #a8283a;
+  --color-amber: #875000;
+  --fill-hover: #bcb2ea;
+  --fill-strong: #cabff0;
+  --bar: #fbf9fe;
+  --track: #e4dcf2;
+  --pick-on: #fff;
+  --tint: 58 32 110;
+  --page: 239 234 248;
+  --s1: 255 255 255;
+  --s2: 245 241 251;
+  --plum: 196 180 228;
+  --sunk: 245 241 251;
+  --shade: 58 32 110;
+  --shade-k: 0.3;
+  --glow-k: 0;
+  --veil: rgb(239 234 248 / 0.6);
+  --glow: 0 0 0 transparent;
+  --glow-sm: 0 0 0 transparent;
+  --glow-strong: 0 0 0 transparent;
+  --shadow-glow: 0 0 0 transparent;
+  --logo-glow: none;
+  --text-glow: none;
+  --season-tile: none;
+  --season-wash: none;
+  --season-logo: currentColor;
+
+  & [data-cor] {
+    --traco: #7d6f94;
+  }
+  & [data-cor='lavanda'] {
+    --traco: #7a68cf;
+  }
+  & [data-cor='ambar'] {
+    --traco: #b57600;
+  }
+  & [data-cor='rosa'] {
+    --traco: #cf4b93;
+  }
+  & [data-cor='azul'] {
+    --traco: #2f80c8;
+  }
+  & [data-cor='laranja'] {
+    --traco: #c56a14;
+  }
+  & [data-cor='verde'] {
+    --traco: #2f9558;
+  }
+  & [data-cor='coral'] {
+    --traco: #d6544c;
+  }
+  & [data-cor='agua'] {
+    --traco: #148a8c;
+  }
+  & [data-cor='lima'] {
+    --traco: #748a14;
+  }
+  & .wf-dot,
+  & .wf-cores__legend button::before {
+    box-shadow: inset 0 0 0 2px var(--traco);
+  }
+  & .wf-atop .wf-logo svg path {
+    fill: #4b3795;
+  }
+  & .wf-pick :is(button[aria-pressed='true'], a[aria-current='page']) {
+    box-shadow: 0 1px 3px rgb(58 32 110 / 0.22);
+  }
+  & .wf-state {
+    color: color-mix(in srgb, var(--traco) 68%, #1b1225);
+  }
+  & .wf-viz__bar {
+    fill: #7a5fd6;
+  }
+  & .wf-viz__bar.is-hover {
+    fill: #5540a6;
+  }
+  & .wf-atop__search {
+    background: var(--color-surface-1);
+  }
+  & .wf-btn--ghost:not(:hover, :disabled, .wf-btn--danger, [data-tema='escuro'] *) {
+    border-color: rgb(58 32 110 / 0.38);
+  }
+  & .wf-role-tag--streamer,
+  & .wf-watched-row__err {
+    color: #b02a70;
+  }
+  & .wf-role-tag--super {
+    color: #8a4b00;
+  }
+  & .wf-watched-row__ok {
+    color: var(--color-success);
+  }
+  & .wf-ops-stale {
+    color: var(--color-warning);
+  }
+  & .wf-bingo__place {
+    color: #a3307a;
+  }
+  /* the slot's number: over the poster it stays white, on an empty one it is plain ink */
+  & .wf-slot__n {
+    text-shadow: none;
+  }
+  /* a poster keeps the dark strip it has on the dark theme */
+  & .wf-slot:has(img) {
+    --page: 27 18 37;
+    --tint: 229 221 237;
+    --color-success: #7fd6a4;
+    --color-warning: #f2c46d;
+    background: #2e2141;
+  }
+  & .wf-slot:has(img) .wf-slot__n {
+    color: #fff;
+    text-shadow: 0 0 4px #000;
+  }
+  & .wf-month__day[aria-current='date'] {
+    box-shadow: inset 0 0 0 2px #b57600;
+  }
+  & :is(.wf-asheet, .wf-asearch, .wf-edit, .wf-stepup, .wf-modal)::backdrop {
+    background: rgb(40 26 66 / 0.5);
+  }
+  & .skip-link {
+    color: #fff;
+  }
+}
+
+/* the switch: a moon and a sun, and the light one covers whichever is on */
+@layer components {
+  .wf-tema {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 70px;
+    height: 36px;
+    padding: 0 9px;
+    border: 1px solid rgb(var(--tint) / 0.28);
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-lilac);
+    cursor: pointer;
+  }
+  /* 44 px for a finger */
+  .wf-tema::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+  }
+  .wf-tema::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--fill);
+    transition: translate var(--dur-hover) var(--ease-out);
+  }
+  .wf-tema[aria-checked='true']::after {
+    translate: 34px 0;
+  }
+  .wf-tema .wf-ico {
+    position: relative;
+    z-index: 1;
+    width: 17px;
+    height: 17px;
+  }
+  .wf-tema[aria-checked='false'] .wf-ico:first-child,
+  .wf-tema[aria-checked='true'] .wf-ico:last-child {
+    color: var(--on-fill);
+  }
+  .wf-asheet__tema {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    margin-top: 8px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: var(--color-surface-2);
+    font-size: 15px;
+  }
+  /* on a phone it lives in "Mais" */
+  @media (max-width: 760px) {
+    .wf-atop .wf-tema {
+      display: none;
+    }
+  }
+}

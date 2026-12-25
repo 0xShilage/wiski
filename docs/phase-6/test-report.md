@@ -734,3 +734,9 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 - CI's CSP run (production build) caught Análises asking for `eval`: Zod object schemas try `new Function` once in the browser. The constants the pages need moved to `src/lib/social/options.ts`, without Zod; a unit test keeps schema files out of client components.
 - `moderation.test.ts`, "two moderators acting at once": both now hide. With one hiding and one dismissing, the result depended on which came first, and both are valid when the dismissal does.
 - The outside lists are tested with recorded shapes. Agência Brasil, the FBI and Google Trends were seen answering from here; the others are only known to work once the server reads them.
+
+## Addendum — the panel's light theme (2026-12-25)
+
+- `tests/unit/panel-theme.test.ts`: the cookie, one selector only for light, and 4.5:1 for every word colour on every surface.
+- `tests/e2e/panel-theme.spec.ts`, desktop and phone: the switch, light from the server after a reload, the site and another person's panel still dark, the previews of the site, and axe's contrast rule on every page of the panel in light.
+- By hand: every page of the panel photographed before and after in the dark theme, at 1440 px. The only differences are times, random test data and the switch itself.

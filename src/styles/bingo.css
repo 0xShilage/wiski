@@ -217,7 +217,7 @@
     color: var(--fg-78);
   }
   .wf-bingo-admin__stats strong {
-    color: #fff;
+    color: var(--strong);
   }
   .wf-bingo-admin__board {
     list-style: none;
@@ -252,7 +252,7 @@
   .wf-bingo-admin__call[aria-pressed='true'] {
     background: var(--color-surface-3);
     border-color: #f2a7dd;
-    color: #fff;
+    color: var(--strong);
   }
   .wf-bingo-admin__call:disabled {
     cursor: progress;
@@ -270,7 +270,7 @@
   }
   .wf-bingo-admin__call[aria-pressed='true'] .wf-bingo-admin__num {
     background: #f2a7dd;
-    color: var(--color-ink);
+    color: var(--on-fill);
   }
   .wf-bingo-admin__items {
     display: grid;

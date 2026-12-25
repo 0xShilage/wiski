@@ -131,6 +131,13 @@ MP_WEBHOOK_SECRET=CHANGE_ME
 # ELEVENLABS_API_KEY=
 # Optional fallback voice: a Google Cloud API key restricted to Text-to-Speech
 # GOOGLE_TTS_API_KEY=
+# Optional, "Redes sociais" reads its own numbers: one free app per network (deploy guide 3.2)
+# INSTAGRAM_APP_ID=
+# INSTAGRAM_APP_SECRET=
+# TIKTOK_CLIENT_KEY=
+# TIKTOK_CLIENT_SECRET=
+# TWITCH_CLIENT_ID=
+# TWITCH_CLIENT_SECRET=
 ENV
   chmod 600 "$app"
 fi

@@ -1523,10 +1523,62 @@ model PanelRecord {
   createdAt  DateTime @default(now()) @db.Timestamptz(3)
   updatedAt  DateTime @updatedAt @db.Timestamptz(3)
 
-  editedBy User? @relation("PanelEditor", fields: [editedById], references: [id], onDelete: SetNull)
+  editedBy    User?        @relation("PanelEditor", fields: [editedById], references: [id], onDelete: SetNull)
+  socialItems SocialItem[]
 
   @@index([kind, updatedAt])
   @@index([editedById])
+}
+
+/// "Redes sociais" reads its own numbers (2026-12-24, docs/phase-6 §93): the account connected on
+/// each network. `tokens` is AES-256-GCM (server/personal/crypto.ts); null when the network needs none.
+model SocialAccount {
+  network     String    @id // instagram, tiktok, youtube, twitch
+  on          Boolean   @default(true)
+  accountId   String // the network's own id: another account starts a new history
+  handle      String
+  url         String
+  tokens      Bytes?
+  renewBy     DateTime? @db.Timestamptz(3) // a person must connect again by then; null = never
+  connectedAt DateTime  @db.Timestamptz(3)
+  syncedAt    DateTime? @db.Timestamptz(3)
+  triedAt     DateTime? @db.Timestamptz(3)
+  error       String? // "renovar", or a short technical reason
+}
+
+/// One day of one network, São Paulo's calendar. Unknown is null, never 0.
+model SocialDay {
+  network       String
+  day           DateTime @db.Date
+  followers     Int?
+  views         Int?
+  viewerSum     Int      @default(0) // Twitch: people watching, added at each look during a live…
+  viewerSamples Int      @default(0) // …and how many looks (one every 2 minutes)
+  viewerPeak    Int?
+
+  @@id([network, day])
+}
+
+/// A post as it is on the network, with its latest numbers.
+model SocialItem {
+  network     String
+  id          String
+  title       String
+  url         String
+  format      String // lib/social/options.ts ITEM_FORMATS
+  publishedAt DateTime @db.Timestamptz(3)
+  views       Int?
+  likes       Int?
+  comments    Int?
+  shares      Int?
+  postId      String?  @db.Uuid // the panel's post it came from
+  readAt      DateTime @db.Timestamptz(3)
+
+  post PanelRecord? @relation(fields: [postId], references: [id], onDelete: SetNull)
+
+  @@id([network, id])
+  @@index([publishedAt])
+  @@index([postId])
 }
 
 /// Public lists the worker reads from outside (2026-12-24): headlines, Netflix's Top 10,

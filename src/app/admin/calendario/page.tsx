@@ -3,6 +3,7 @@ import { AdminShell } from '@/components/admin/AdminShell';
 import { PostCalendar } from '@/components/social/PostCalendar';
 import { socialPage } from '@/components/social/social-page';
 import { calendarConnected } from '@/server/personal/google-calendar';
+import { readNumbers } from '@/server/social/numbers';
 
 export const metadata: Metadata = { title: 'Calendário de posts' };
 
@@ -10,12 +11,14 @@ export const metadata: Metadata = { title: 'Calendário de posts' };
 export default async function CalendarioPage() {
   const p = await socialPage('calendario', ['post']);
   if ('gate' in p) return p.gate;
+  const { items } = await readNumbers();
   return (
     <AdminShell active="calendario" {...p.shell}>
       <PostCalendar
         now={p.now}
         prefs={p.prefs}
         posts={p.records.post}
+        items={items.filter((i) => i.postId)}
         google={await calendarConnected(p.ctx.user.id)}
       />
     </AdminShell>

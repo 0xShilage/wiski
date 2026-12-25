@@ -94,6 +94,16 @@ export const envSchema = z
         ),
     ),
 
+    /** "Redes sociais" reads its own numbers (2026-12-24): the app registered on each network.
+     *  Any text is accepted: a wrong value turns that network off, never the site
+     *  (src/server/social/networks). YouTube uses GOOGLE_CLIENT_ID. */
+    INSTAGRAM_APP_ID: optional(z.string().max(256)),
+    INSTAGRAM_APP_SECRET: optional(z.string().max(256)),
+    TIKTOK_CLIENT_KEY: optional(z.string().max(256)),
+    TIKTOK_CLIENT_SECRET: optional(z.string().max(256)),
+    TWITCH_CLIENT_ID: optional(z.string().max(256)),
+    TWITCH_CLIENT_SECRET: optional(z.string().max(256)),
+
     /** "Novo patrocínio" voice (2026-11-09): a Google Cloud API key restricted to the
      *  Text-to-Speech API. Unset = the overlay plays the chime only. */
     GOOGLE_TTS_API_KEY: optional(

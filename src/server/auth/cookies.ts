@@ -12,6 +12,8 @@ export const COOKIE = {
   oauth: '__Host-wf_oauth',
   /** sealed state and PKCE verifier of the Google Calendário permission, 10 min (2026-12-24) */
   calendar: '__Host-wf_gcal',
+  /** sealed state of a network's permission in "Redes sociais", 10 min (2026-12-24) */
+  social: '__Host-wf_social',
   /** Phase 2: sealed list of guest orders */
   order: '__Host-wf_order',
   /** Phase 4: overlay read-only session */

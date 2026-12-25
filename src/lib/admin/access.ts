@@ -87,6 +87,7 @@ export const API_ACCESS: Record<string, Rule> = {
   sessions: { places: ['agenda', 'live'] },
   settings: { places: ['site'] },
   social: { places: ['redes'] },
+  'social-accounts': { places: ['redes'] },
   stats: { places: ['site'] },
   subathon: { places: ['live'] },
   suggestions: { places: ['comunidade'] },

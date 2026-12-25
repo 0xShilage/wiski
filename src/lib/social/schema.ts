@@ -26,21 +26,8 @@ const check = z.enum(CASE_CHECKS.map((c) => c.id) as [string, ...string[]]);
 const count = z.int().min(0).max(2_000_000_000);
 
 export const SOCIAL_SCHEMAS = {
-  account: strict({
-    network,
-    handle: line(60),
-    url: httpsUrl,
-    /** followers wanted */
-    goal: count.nullable().default(null),
-  }),
-  /** a week's numbers, typed from each app */
-  metric: strict({
-    network,
-    day,
-    followers: count,
-    /** views in the last 7 days (Twitch: people at the same time, on average) */
-    views: count.nullable().default(null),
-  }),
+  /** followers wanted on a network; every other number is read from it (server/social/sync.ts) */
+  goal: strict({ network, goal: count }),
   post: strict({
     title: line(120),
     networks: z.array(network).max(4).default([]),
@@ -57,11 +44,8 @@ export const SOCIAL_SCHEMAS = {
       .array(strict({ title: prose(80), text: prose(240) }))
       .max(12)
       .default([]),
-    /** once it is up */
+    /** once it is up; the numbers are the network's own (SocialItem), never typed */
     url: httpsUrl.nullable().default(null),
-    views: count.nullable().default(null),
-    likes: count.nullable().default(null),
-    comments: count.nullable().default(null),
     caseId: ref.nullable().default(null),
     color,
   }),

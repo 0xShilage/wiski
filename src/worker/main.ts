@@ -29,6 +29,7 @@ import { startStreamElements } from '@/server/subathon/streamelements';
 import { finishIfDue } from '@/server/subathon/timer';
 import { announceOpenBadges } from '@/server/chat/announce';
 import { refreshDueFeeds } from '@/server/feeds/feeds';
+import { countViewers, syncDue } from '@/server/social/sync';
 import { publishScheduled } from '@/server/catalog/publishing';
 import { revalidateNameBadges } from '@/server/community/name-badge';
 import { backfillLqip } from '@/server/media/lqip';
@@ -92,6 +93,10 @@ const jobs: Job[] = [
   },
   // the panel's lists from outside (2026-12-24): cases, searches, most read, Netflix
   { name: 'panel.feeds', everyMs: 60_000, run: () => refreshDueFeeds() },
+  // the numbers of "Redes sociais" (2026-12-24): one network at a time, each once an hour
+  { name: 'social.sync', everyMs: 30_000, run: () => syncDue() },
+  // …and how many people are watching, during a live
+  { name: 'social.viewers', everyMs: 120_000, run: () => countViewers() },
   {
     name: 'daily',
     everyMs: 60_000,

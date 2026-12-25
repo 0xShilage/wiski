@@ -4,8 +4,8 @@ import { Empty } from '@/components/panel/Colors';
 import type { ColorId } from '@/lib/panel/colors';
 import { addDays, dayMonth, diffDays } from '@/lib/panel/days';
 import { seriesOf, short } from '@/lib/social/logic';
+import type { SocialDayView } from '@/lib/social/numbers';
 import { NETWORKS, networkLabel, type NetworkId } from '@/lib/social/options';
-import type { SocialRecord } from '@/lib/social/schema';
 
 const W = 660;
 const H = 232;
@@ -19,14 +19,14 @@ function ticksFor(max: number): number[] {
   return [0, 1, 2, 3, 4].map((i) => i * step);
 }
 
-/** Followers of each network over time: one line each, named at its end; the points are typed. */
+/** Followers of each network over time: one line each, named at its end. */
 export function FollowersChart({
-  metrics,
+  numbers,
   now,
   days,
   colorOf,
 }: {
-  metrics: SocialRecord<'metric'>[];
+  numbers: SocialDayView[];
   now: string;
   days: number;
   colorOf: (n: NetworkId) => ColorId;
@@ -34,18 +34,18 @@ export function FollowersChart({
   const from = addDays(now, -days);
   const lines = NETWORKS.map((n) => ({
     id: n.id,
-    points: seriesOf(metrics, n.id).filter((m) => m.data.day >= from && m.data.day <= now),
+    points: seriesOf(numbers, n.id).filter((m) => m.day >= from && m.day <= now),
   })).filter((l) => l.points.length);
   if (!lines.some((l) => l.points.length > 1)) {
-    return <Empty>Com dois dias de números, o gráfico aparece aqui.</Empty>;
+    return <Empty>O gráfico aparece com dois dias de números, que chegam sozinhos.</Empty>;
   }
-  const ticks = ticksFor(Math.max(...lines.flatMap((l) => l.points.map((p) => p.data.followers))));
+  const ticks = ticksFor(Math.max(...lines.flatMap((l) => l.points.map((p) => p.followers))));
   const max = ticks.at(-1)!;
   const x = (d: string) => BOX.left + (diffDays(from, d) / days) * (W - BOX.left - BOX.right);
   const y = (v: number) => H - BOX.bottom - (v / max) * (H - BOX.top - BOX.bottom);
   // names at the end of each line, pushed apart when two lines end together
   const names = lines
-    .map((l) => ({ id: l.id, y: y(l.points.at(-1)!.data.followers) }))
+    .map((l) => ({ id: l.id, y: y(l.points.at(-1)!.followers) }))
     .sort((a, b) => a.y - b.y);
   for (let i = 1; i < names.length; i++) {
     names[i]!.y = Math.max(names[i]!.y, names[i - 1]!.y + 16);
@@ -60,7 +60,7 @@ export function FollowersChart({
         viewBox={`0 0 ${W} ${H}`}
         role="img"
         aria-label={lines
-          .map((l) => `${networkLabel(l.id)}: ${l.points.at(-1)!.data.followers} seguidores`)
+          .map((l) => `${networkLabel(l.id)}: ${l.points.at(-1)!.followers} seguidores`)
           .join('; ')}
       >
         {ticks.map((t) => (
@@ -91,12 +91,19 @@ export function FollowersChart({
           <g key={l.id} data-cor={colorOf(l.id)}>
             <polyline
               className="wf-lchart__line"
-              points={l.points.map((p) => `${x(p.data.day)},${y(p.data.followers)}`).join(' ')}
+              points={l.points.map((p) => `${x(p.day)},${y(p.followers)}`).join(' ')}
             />
-            {l.points.map((p) => (
-              <circle key={p.id} cx={x(p.data.day)} cy={y(p.data.followers)} r="4.5">
+            {l.points.map((p, i) => (
+              <circle
+                key={p.day}
+                cx={x(p.day)}
+                cy={y(p.followers)}
+                r="4.5"
+                // one number a day: past two weeks only the last one is drawn, the rest answer a hover
+                className={l.points.length > 14 && i < l.points.length - 1 ? 'is-quiet' : undefined}
+              >
                 <title>
-                  {`${networkLabel(l.id)}, ${dayMonth(p.data.day)}: ${p.data.followers.toLocaleString('pt-BR')}`}
+                  {`${networkLabel(l.id)}, ${dayMonth(p.day)}: ${p.followers.toLocaleString('pt-BR')}`}
                 </title>
               </circle>
             ))}
@@ -122,10 +129,10 @@ export function FollowersChart({
             <tbody>
               {lines.flatMap((l) =>
                 [...l.points].reverse().map((p) => (
-                  <tr key={p.id}>
+                  <tr key={p.day}>
                     <th scope="row">{networkLabel(l.id)}</th>
-                    <td>{dayMonth(p.data.day)}</td>
-                    <td>{p.data.followers.toLocaleString('pt-BR')}</td>
+                    <td>{dayMonth(p.day)}</td>
+                    <td>{p.followers.toLocaleString('pt-BR')}</td>
                   </tr>
                 )),
               )}

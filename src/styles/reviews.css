@@ -28,7 +28,7 @@
   .wf-star.is-on {
     fill: currentColor;
     opacity: 1;
-    filter: drop-shadow(0 0 4px rgb(169 157 224 / 0.55));
+    filter: drop-shadow(0 0 4px rgb(169 157 224 / calc(0.55 * var(--glow-k))));
   }
 
   /* section on a title page */
@@ -124,8 +124,8 @@
     padding: 4px;
     gap: 4px;
     border-radius: 999px;
-    background: rgb(46 33 65 / 0.7);
-    border: 1px solid rgb(79 61 114 / 0.95);
+    background: rgb(var(--s2) / 0.7);
+    border: 1px solid rgb(var(--plum) / 0.95);
   }
   .wf-seg button {
     min-height: 36px;
@@ -139,8 +139,8 @@
     cursor: pointer;
   }
   .wf-seg button.is-on {
-    background: var(--color-lavender);
-    color: var(--color-ink);
+    background: var(--fill);
+    color: var(--on-fill);
     font-weight: 600;
   }
   .wf-seg button:focus-visible {
@@ -196,7 +196,7 @@
   .wf-review__body {
     margin: 0;
     line-height: 1.65;
-    color: rgb(229 221 237 / 0.95);
+    color: rgb(var(--tint) / 0.95);
     white-space: pre-line;
     overflow-wrap: anywhere;
   }
@@ -313,7 +313,7 @@
   .wf-starpick label.is-on .wf-star {
     fill: currentColor;
     opacity: 1;
-    filter: drop-shadow(0 0 4px rgb(169 157 224 / 0.55));
+    filter: drop-shadow(0 0 4px rgb(169 157 224 / calc(0.55 * var(--glow-k))));
   }
   .wf-starpick label:has(input:focus-visible) {
     outline: 2px solid var(--color-lavender);
@@ -372,7 +372,7 @@
     gap: 20px;
     padding: 18px;
     border-radius: 14px;
-    background: rgb(36 26 51 / 0.92);
+    background: rgb(var(--s1) / 0.92);
     border: 1px solid rgb(169 157 224 / 0.3);
   }
   .wf-mod__entry.is-held {
@@ -389,7 +389,7 @@
   .wf-mod__reports li {
     padding: 8px 10px;
     border-radius: 8px;
-    background: rgb(46 33 65 / 0.7);
+    background: rgb(var(--s2) / 0.7);
     overflow-wrap: anywhere;
   }
   .wf-mod__actions {

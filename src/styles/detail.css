@@ -116,11 +116,11 @@
     margin: 0;
   }
   .wf-panel {
-    background: rgb(36 26 51 / 0.92);
+    background: rgb(var(--s1) / 0.92);
     border: 1px solid rgb(169 157 224 / 0.35);
     border-radius: 16px;
     padding: 24px;
-    box-shadow: 0 0 40px rgb(115 107 178 / 0.2);
+    box-shadow: 0 0 40px rgb(115 107 178 / calc(0.2 * var(--glow-k)));
   }
   /* The payment panels (sponsor, contribution, the order and its Pix) stay in the house lavender
      whatever repaints the page (Iara, 2026-12-12): the season's glow tokens are set back here,
@@ -135,7 +135,7 @@
     font-size: 18px;
     font-weight: 600;
     margin: 0 0 8px;
-    color: #f7f2fb;
+    color: var(--bright);
   }
   .wf-panel .wf-btn {
     width: 100%;

@@ -741,3 +741,9 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 - `tests/unit/social.test.ts`: the week, the people watching, one post on two networks, and which caption is which post; the typed fields are refused.
 - `tests/e2e/panel-areas.spec.ts`: a moderator sees the numbers and nothing to type; the streamer can disconnect and set a goal.
 - **Not tested with a real account:** that needs each network's app. The first connection of each one is the real test.
+
+## Addendum — the panel's light theme (2026-12-25)
+
+- `tests/unit/panel-theme.test.ts`: the cookie, one selector only for light, and 4.5:1 for every word colour on every surface.
+- `tests/e2e/panel-theme.spec.ts`, desktop and phone: the switch, light from the server after a reload, the site and another person's panel still dark, the previews of the site, and axe's contrast rule on every page of the panel in light.
+- By hand: every page of the panel photographed before and after in the dark theme, at 1440 px. The only differences are times, random test data and the switch itself.

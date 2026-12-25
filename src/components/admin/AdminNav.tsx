@@ -41,6 +41,7 @@ import {
 import type { RoleName } from '@/lib/roles';
 import { AdminSearch } from './AdminSearch';
 import { PendingCount } from './AdminTabs';
+import { ThemeSwitch } from './PanelTheme';
 import { RoleTag } from './RoleTag';
 
 const ICON: Record<AdminPlaceId, typeof IconHome> = {
@@ -154,6 +155,7 @@ export function AdminNav({ active, counts, hidden, user }: AdminNavProps) {
           <IconPlus className="wf-ico" />
           <span>Criar</span>
         </button>
+        <ThemeSwitch />
         {me('wf-admin__me')}
       </header>
 
@@ -215,6 +217,10 @@ export function AdminNav({ active, counts, hidden, user }: AdminNavProps) {
           </button>
         </div>
         {me('wf-asheet__me')}
+        <div className="wf-asheet__tema">
+          <span aria-hidden="true">Tema claro</span>
+          <ThemeSwitch />
+        </div>
         {places.map((p) => (
           <section key={p.id} aria-label={p.label}>
             <h3>{p.label}</h3>

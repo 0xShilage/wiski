@@ -111,7 +111,7 @@ function LinksPreview({ links }: { links: AdminLink[] }) {
   return (
     <aside className="wf-phone" aria-label="Como fica no celular">
       <h3>Como fica no celular</h3>
-      <div className="wf-phone__screen">
+      <div className="wf-phone__screen" data-tema="escuro">
         <p className="wf-phone__title">Links</p>
         {links.length ? (
           <ul className="wf-links__list">

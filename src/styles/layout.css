@@ -695,7 +695,7 @@
     line-height: 1;
     letter-spacing: var(--tracking-normal);
     text-transform: uppercase;
-    color: #f7f2fb;
+    color: var(--bright);
     margin: 0;
   }
   .wf-h2 {
@@ -705,7 +705,7 @@
     line-height: 1.05;
     letter-spacing: var(--tracking-normal);
     text-transform: uppercase;
-    color: #f7f2fb;
+    color: var(--bright);
     margin: 0;
   }
   .wf-lead {
@@ -715,7 +715,7 @@
     line-height: 1.6;
   }
   .wf-muted {
-    color: rgb(229 221 237 / 0.75);
+    color: rgb(var(--tint) / 0.75);
   }
 
   /* ── Meta row, age badge ── */
@@ -725,7 +725,7 @@
     flex-wrap: wrap;
     gap: 10px 20px;
     font-size: 14px;
-    color: rgb(229 221 237 / 0.85);
+    color: rgb(var(--tint) / 0.85);
   }
   .wf-meta__dot {
     margin-inline: -6px;
@@ -751,7 +751,7 @@
     width: 1px;
     height: 10px;
     translate: 0 -50%;
-    background: rgb(229 221 237 / 0.45);
+    background: rgb(var(--tint) / 0.45);
   }
   .wf-age {
     display: inline-grid;
@@ -763,7 +763,7 @@
     font-weight: 700;
     font-size: 12px;
     line-height: 1;
-    color: var(--color-ink);
+    color: var(--on-fill);
   }
   .wf-age--L {
     background: var(--color-age-l);

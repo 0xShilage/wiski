@@ -1317,3 +1317,15 @@ Nobody types a number any more. Each network is connected once, in **Plataformas
 - **Not read:** Stories (they are gone in 24 hours) and the media kit's own table (Site › Media kit), which is still typed.
 
 Migrations: `20261225120000_social_accounts` and its constraints (new tables; the old rows are only copied). New audit actions: `social.connect`, `social.disconnect`.
+
+## 94. The panel's light theme (2026-12-25)
+
+The user asked for a light and dark switch that changes only the panel, saw three sketches and chose A ("Claro"): a very light lilac page, white blocks, a deep purple logo without glow. Dark stays the default and looks the same as before. (§93 is the social numbers' own release.)
+
+- **The switch** (`src/components/admin/PanelTheme.tsx`) is in the top bar, before the name; on a phone it is in "Mais". The choice is this browser's: a cookie, `__Host-wf_painel`, that holds "claro" and nothing else. The server reads it, so a page never shows dark first.
+- **Where it reaches:** `styles/panel-theme.css` turns light on only while the page's `<main>` is the panel's and says `data-tema="claro"`. No page of the site has it.
+- **Colours have names.** The panel's styles used about 250 fixed colours; they now use the names listed at the top of `panel-theme.css`, each worth its old colour in the dark theme. A new panel style uses those names, or it will be wrong in one of the themes.
+- **Pieces that show the site stay dark** inside the light panel, with `data-tema="escuro"`: "Como fica no celular", the pop-up's preview, "Ver como visitante". Posters keep their dark strip on the catalogue's board. While a season is seen in Aparência ("Ver nesta aba"), the light theme steps aside.
+- A season that is on for the site doesn't change the light panel.
+
+No migration and no new endpoint.

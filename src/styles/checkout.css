@@ -134,7 +134,7 @@
     align-items: start;
     font-size: 14px;
     line-height: 1.45;
-    color: rgb(229 221 237 / 0.9);
+    color: rgb(var(--tint) / 0.9);
   }
   .wf-check input {
     accent-color: var(--color-lavender);

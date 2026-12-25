@@ -45,7 +45,10 @@ export function SeasonPanel({ initial }: { initial: SeasonView }) {
     const root = document.documentElement;
     const before = root.dataset.season;
     root.dataset.season = seeing;
+    // the light panel steps aside while the site's look is on (styles/panel-theme.css)
+    root.dataset.seasonPreview = '';
     return () => {
+      delete root.dataset.seasonPreview;
       if (before) root.dataset.season = before;
       else delete root.dataset.season;
     };
@@ -333,7 +336,7 @@ export function PopupPanel({ initial }: { initial: PopupView }) {
       </form>
       <h3 className="wf-seehow">Como fica</h3>
       {f.title.trim() || f.body.trim() ? (
-        <div className="wf-popup__card wf-popup__card--see">
+        <div className="wf-popup__card wf-popup__card--see" data-tema="escuro">
           {f.image ? (
             <div className="wf-popup__img">
               <MediaPicture picture={f.image} alt="" sizes="520px" />

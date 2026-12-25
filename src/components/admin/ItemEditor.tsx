@@ -1541,6 +1541,7 @@ export function ItemEditor({
       <dialog
         ref={preview}
         className="wf-preview"
+        data-tema="escuro"
         aria-label="Prévia: como o visitante vê"
         onClose={() => setPreviewOpen(false)}
       >

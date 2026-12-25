@@ -8,7 +8,7 @@
     align-items: start;
   }
   .wf-ops-card {
-    background: rgb(36 26 51 / 0.92);
+    background: rgb(var(--s1) / 0.92);
     border: 1px solid rgb(169 157 224 / 0.3);
     border-radius: 14px;
     padding: 16px 18px;
@@ -25,7 +25,7 @@
     margin: 0;
     font-size: 16px;
     font-weight: 600;
-    color: #f7f2fb;
+    color: var(--bright);
   }
   .wf-ops-list {
     list-style: none;
@@ -42,7 +42,7 @@
     gap: 8px 12px;
     padding: 10px 12px;
     border-radius: 10px;
-    background: rgb(46 33 65 / 0.7);
+    background: rgb(var(--s2) / 0.7);
     min-width: 0;
   }
   .wf-ops-row.is-now {
@@ -56,7 +56,7 @@
   }
   .wf-ops-row__title {
     font-weight: 600;
-    color: #f7f2fb;
+    color: var(--bright);
     overflow-wrap: anywhere;
   }
   .wf-ops-actions {
@@ -75,7 +75,7 @@
   .wf-ops-select {
     min-height: 36px;
     border-radius: 8px;
-    border: 1px solid rgb(79 61 114 / 0.95);
+    border: 1px solid rgb(var(--plum) / 0.95);
     background: var(--color-surface-2);
     color: var(--color-lilac);
     font: inherit;
@@ -177,7 +177,7 @@
     margin-top: 6px;
     padding: 12px;
     border-radius: 10px;
-    background: rgb(36 26 51 / 0.9);
+    background: rgb(var(--s1) / 0.9);
     border: 1px solid rgb(169 157 224 / 0.3);
   }
   .wf-ops-form.wf-ops-subform {
@@ -696,7 +696,7 @@
     font-size: 56px;
     line-height: 1.05;
     font-variant-numeric: tabular-nums;
-    color: #fff;
+    color: var(--strong);
     text-shadow: var(--glow-sm);
   }
 
@@ -1005,9 +1005,9 @@ html:has(.wf-overlay) .skip-link {
     min-height: 60px;
     padding: 12px 18px;
     border-radius: 14px;
-    background: rgb(36 26 51 / 0.92);
+    background: rgb(var(--s1) / 0.92);
     border: 1px solid rgb(169 157 224 / 0.4);
-    color: #f7f2fb;
+    color: var(--bright);
     text-decoration: none;
     transition:
       border-color var(--dur-hover) var(--ease-out),
@@ -1046,8 +1046,8 @@ html:has(.wf-overlay) .skip-link {
   }
   .wf-links__btn:hover .wf-links__icon,
   .wf-links__btn:focus-visible .wf-links__icon {
-    background: var(--color-lavender);
-    color: var(--color-ink);
+    background: var(--fill);
+    color: var(--on-fill);
   }
   .wf-links__text {
     flex: 1;
@@ -1590,7 +1590,7 @@ html:has(.wf-overlay) .skip-link {
     display: flex;
     align-items: center;
     gap: 12px;
-    color: #f4effb;
+    color: var(--bright);
     text-shadow: none;
   }
   .wf-twitch__dot {
@@ -2014,8 +2014,8 @@ html:has(.wf-overlay) .skip-link {
     }
   }
   .wf-seg a.is-on {
-    background: var(--color-lavender);
-    color: var(--color-ink);
+    background: var(--fill);
+    color: var(--on-fill);
     font-weight: 600;
   }
   .wf-seg a:focus-visible {
@@ -2335,7 +2335,7 @@ html:has(.wf-overlay) .skip-link {
     font-size: 52px;
     font-weight: 600;
     line-height: 1.05;
-    color: #f7f2fb;
+    color: var(--bright);
   }
   .wf-analytics__kpis {
     display: grid;
@@ -2350,7 +2350,7 @@ html:has(.wf-overlay) .skip-link {
   .wf-stat {
     padding: 12px 14px;
     border-radius: 12px;
-    background: rgb(36 26 51 / 0.92);
+    background: rgb(var(--s1) / 0.92);
     border: 1px solid rgb(169 157 224 / 0.22);
     min-width: 0;
   }
@@ -2363,7 +2363,7 @@ html:has(.wf-overlay) .skip-link {
     margin: 4px 0 0;
     font-size: 24px;
     font-weight: 600;
-    color: #f7f2fb;
+    color: var(--bright);
   }
   .wf-stat__delta {
     margin: 4px 0 0;
@@ -2377,7 +2377,7 @@ html:has(.wf-overlay) .skip-link {
     margin: 0;
     font-size: 16px;
     font-weight: 600;
-    color: #f7f2fb;
+    color: var(--bright);
   }
   .wf-analytics__pair {
     display: grid;
@@ -2399,7 +2399,7 @@ html:has(.wf-overlay) .skip-link {
     color: var(--color-lilac);
   }
   .wf-analytics__list b {
-    color: #f7f2fb;
+    color: var(--bright);
     font-variant-numeric: tabular-nums;
   }
   .wf-analytics__table,
@@ -2443,16 +2443,16 @@ html:has(.wf-overlay) .skip-link {
     stroke-width: 1;
   }
   .wf-viz__tick {
-    fill: rgb(229 221 237 / 0.7);
+    fill: rgb(var(--tint) / 0.7);
     font-size: 11px;
     font-variant-numeric: tabular-nums;
   }
   .wf-viz__label {
-    fill: #f7f2fb;
+    fill: var(--bright);
     font-size: 13px;
   }
   .wf-viz__value {
-    fill: rgb(229 221 237 / 0.85);
+    fill: rgb(var(--tint) / 0.85);
     font-size: 13px;
     font-variant-numeric: tabular-nums;
   }
@@ -2471,16 +2471,16 @@ html:has(.wf-overlay) .skip-link {
     stroke-width: 2;
   }
   .wf-viz__tooltip rect {
-    fill: #1f1530;
+    fill: var(--color-ink);
     stroke: rgb(201 168 255 / 0.55);
     stroke-width: 1;
   }
   .wf-viz__tooltip-label {
-    fill: rgb(229 221 237 / 0.75);
+    fill: rgb(var(--tint) / 0.75);
     font-size: 12px;
   }
   .wf-viz__tooltip-value {
-    fill: #f7f2fb;
+    fill: var(--bright);
     font-size: 13px;
     font-weight: 600;
   }

@@ -17,7 +17,7 @@ Phase 2 (payments): `docs/phase-2/README.md`; results: `docs/phase-2/test-report
 Phase 3 (reviews and moderation): `docs/phase-3/README.md`; results: `docs/phase-3/test-report.md`.
 Phase 4 (operations: live schedule, orders/people admin, overlays, media kit, contact, LGPD; §6: authenticator 2FA, Cronograma, username cooldown by role): `docs/phase-4/README.md`; results: `docs/phase-4/test-report.md`.
 Phase 5 (production: image, compose stack, nginx, deploy, backups): `docs/phase-5/README.md`; deploy: `docs/phase-5/deploy-guide.md`; the security checklist and pentest reports live in the private WSK project (claude.ai), not in this public repo; results: `docs/phase-5/test-report.md`.
-Phase 6 (Links page, home progress block, viewer suggestions, 20 live series — current; §89–92: the panel's three areas): `docs/phase-6/README.md`; results: `docs/phase-6/test-report.md`.
+Phase 6 (Links page, home progress block, viewer suggestions, 20 live series — current; §89–92: the panel's three areas; §94: its light theme): `docs/phase-6/README.md`; results: `docs/phase-6/test-report.md`.
 Design reviews and polish: the design skills (pinned versions), the house rules and the last audit live in the private WSK project (claude.ai), `design-skills/wiski-design-skills.md`. Read it before designing or reviewing a page.
 
 Non-negotiables (enforced by lint/tests — keep them green):
@@ -37,4 +37,5 @@ Non-negotiables (enforced by lint/tests — keep them green):
 - **Production runs only what CI built**: images by digest (`scripts/ops/deploy.sh`), the server's checkout clean at the release commit, configuration under `/etc/wiskiflix` created by `scripts/ops/server-setup.sh`. Keep `docker/compose.prod.yml` hardening (read-only, `cap_drop: ALL`, limits, internal data network) and the nginx template (tested by the browser suite) green: `tests/unit/{compose-prod,nginx-config}.test.ts`.
 - **Personal records are encrypted and only their owner's** (`src/server/personal`): never add an endpoint, a log line or an audit entry that shows them to anyone else, whatever the role.
 - **Every folder under `/api/v1/admin` has a line in `API_ACCESS`** (`src/lib/admin/access.ts`) and every audit action has words in `src/lib/admin/history.ts` (unit tests).
+- **Panel styles name their colours** (`src/styles/panel-theme.css`, the list at the top): a fixed colour is right in only one of the panel's two themes. A preview of the site goes inside `data-tema="escuro"`.
 - **Secrets never in the repo, chat, logs or client bundle** (`npm run check:bundle-secrets`, gitleaks). Code/docs/identifiers in English, UI copy in pt-BR.

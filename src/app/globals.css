@@ -41,6 +41,7 @@
 @import '../styles/inicio.css';
 @import '../styles/programacao.css';
 @import '../styles/premium.css';
+@import '../styles/panel-theme.css';
 
 @theme {
   /* Reset Tailwind's default palette so only approved colours exist */

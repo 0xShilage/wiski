@@ -61,24 +61,24 @@
     margin: 20px 0 10px;
     border: 0;
     border-radius: 999px;
-    background: rgb(79 61 114 / 0.55);
+    background: rgb(var(--plum) / 0.55);
     overflow: hidden;
     color: var(--color-lavender);
   }
   .wf-progress::-webkit-progress-bar {
-    background: rgb(79 61 114 / 0.55);
+    background: rgb(var(--plum) / 0.55);
     border-radius: 999px;
   }
   .wf-progress::-webkit-progress-value {
     border-radius: 999px;
-    background: linear-gradient(90deg, var(--color-violet), var(--color-lavender));
+    background: linear-gradient(90deg, var(--color-violet), var(--fill));
     box-shadow:
-      0 0 10px rgb(169 157 224 / 0.9),
-      0 0 22px rgb(115 107 178 / 0.7);
+      0 0 10px rgb(169 157 224 / calc(0.9 * var(--glow-k))),
+      0 0 22px rgb(115 107 178 / calc(0.7 * var(--glow-k)));
   }
   .wf-progress::-moz-progress-bar {
     border-radius: 999px;
-    background: linear-gradient(90deg, var(--color-violet), var(--color-lavender));
+    background: linear-gradient(90deg, var(--color-violet), var(--fill));
   }
   .wf-progress--sm {
     height: 6px;

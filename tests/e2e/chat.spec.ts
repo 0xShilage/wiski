@@ -122,7 +122,7 @@ test('anúncios automáticos: switch, reword with placeholders, save', async ({ 
         .getByRole('region', { name: 'Anúncios automáticos' })
         .getByRole('textbox', { name: /Quando algo entra na tela/ }),
     ).toHaveValue('🎬 Começando: {titulo} {credito}');
-    await expect(page.getByRole('switch').nth(2)).not.toBeChecked();
+    await expect(panel.getByRole('switch').nth(2)).not.toBeChecked();
   } finally {
     await withDb((c) => c.query(`DELETE FROM "AppSetting" WHERE key = 'chat.announce'`));
     await ctx.close();

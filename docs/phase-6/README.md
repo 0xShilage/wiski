@@ -1329,3 +1329,19 @@ The user asked for a light and dark switch that changes only the panel, saw thre
 - A season that is on for the site doesn't change the light panel.
 
 No migration and no new endpoint.
+
+## 95. The two calendars, tasks in the Agenda, notes (2026-12-30)
+
+Five requests of the user for "Vida pessoal" and "Redes sociais".
+
+- **Agenda › Tarefas:** the same tasks as Rotina's, under "Google Calendário": the closest day first, tick, open, add one for today. The first eight; the rest is in Rotina.
+- **"Todo dia" until a day:** an appointment repeats daily, weekly, monthly or yearly, with an optional last day that counts too. A new appointment in Google Calendário repeats as well: `rrule()` writes the rule, and a month without the 29th, 30th or 31st uses its last day, as in the panel. For a Google event that repeats, a change is for one day; deleting can take every day.
+- **The two calendars:**
+  - The personal Agenda has "Redes sociais" among its calendars. A post opens in its own window there, and "Marcar compromisso" can make one ("Post, em Redes sociais").
+  - The posts' calendar shows the person's own agenda, Google's included, with a line around it. The switch "Mostrar a minha agenda" is the person's. A press opens that day in the Agenda (`?dia=`).
+  - The page asks for `user.id`'s appointments only: nobody else of the team receives them. A moderator who can't open "Redes sociais" doesn't get its posts in Agenda or in Meu dia.
+  - A post copied to Google ("Pôr também no meu Google Calendário") shows once.
+- **Rotina › "Depois"** is split by day, the closest first and "Sem data" last. The other columns follow the calendar too.
+- **Notes** (`note`, a new kind of personal record; `src/components/personal/Notes.tsx`): "Anotações" under the tasks in Rotina, and "Listas e anotações" in Criar, beside the post. They keep themselves a moment after the last key and are encrypted, only their owner's, in the LGPD export like the rest. The ones in Criar are the person's, not the post's: they stay whatever post is open.
+
+No migration and no new endpoint; `POST personal-calendar` takes `repeat` and `until`.

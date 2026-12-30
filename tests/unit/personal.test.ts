@@ -4,6 +4,8 @@ import { itemColor, nextColor, ruleColor, type ColorDimension } from '@/lib/pane
 import { addMonths, dayInMonth, monthGrid, nearDay, today, weekOf } from '@/lib/panel/days';
 import {
   billsOf,
+  byDue,
+  dueDays,
   howLong,
   monthMoney,
   nextDate,
@@ -19,6 +21,7 @@ import {
   type PersonalInput,
   type PersonalKind,
   type PersonalRecordView,
+  type Repeat,
 } from '@/lib/personal/schema';
 
 const NOW = '2026-12-23'; // a Wednesday
@@ -55,7 +58,7 @@ describe('days', () => {
 });
 
 describe('appointments that repeat', () => {
-  const on = (repeat: 'nunca' | 'semana' | 'mes' | 'ano', day: string, until?: string) =>
+  const on = (repeat: Repeat, day: string, until?: string) =>
     occurrences(
       [rec('event', { title: 'x', day, area: 'casa', repeat, until: until ?? null })],
       '2027-01-01',
@@ -67,6 +70,16 @@ describe('appointments that repeat', () => {
       '2027-01-13',
       '2027-01-20',
     ]);
+  });
+  it('every day, from the first (or the page’s) to the last one chosen, both counted', () => {
+    expect(on('dia', '2027-01-04', '2027-01-07')).toEqual([
+      '2027-01-04',
+      '2027-01-05',
+      '2027-01-06',
+      '2027-01-07',
+    ]);
+    expect(on('dia', '2026-12-30', '2027-01-02')).toEqual(['2027-01-01', '2027-01-02']);
+    expect(on('dia', '2026-12-30')).toHaveLength(90);
   });
   it('monthly on the 31st: the last day of a short month, then the 31st again', () => {
     expect(on('mes', '2026-10-31')).toEqual(['2027-01-31', '2027-02-28', '2027-03-31']);
@@ -222,5 +235,36 @@ describe('colors', () => {
     expect(itemColor(dims, { by: 'sumiu' }, { tags })).toBe('azul');
     expect(ruleColor(dims[0]!, 'apagada', {})).toBe('claro');
     expect(nextColor('lima')).toBe('lavanda');
+  });
+});
+
+describe('tasks by the calendar', () => {
+  const list = [
+    rec('task', { title: 'sem data', area: 'casa' }, 'a'),
+    rec('task', { title: 'fevereiro', area: 'casa', due: '2027-02-10' }, 'b'),
+    rec('task', { title: 'janeiro', area: 'casa', due: '2027-01-08' }, 'c'),
+    rec('task', { title: 'janeiro também', area: 'casa', due: '2027-01-08' }, 'd'),
+  ];
+  it('the closest day first, whenever each was written; without a day last', () => {
+    expect(byDue(list).map((t) => t.id)).toEqual(['c', 'd', 'b', 'a']);
+    expect(list[0]!.id).toBe('a');
+  });
+  it('one part for each day', () => {
+    expect(dueDays(list).map((g) => [g.day, g.list.length])).toEqual([
+      ['2027-01-08', 2],
+      ['2027-02-10', 1],
+      [null, 1],
+    ]);
+  });
+});
+
+describe('notes', () => {
+  it('a note is text; a list has items; both may start empty', () => {
+    const ok = (x: object) => PERSONAL_SCHEMAS.note.safeParse({ place: 'posts', ...x }).success;
+    expect(ok({})).toBe(true);
+    expect(ok({ items: [] })).toBe(true);
+    expect(ok({ items: [{ text: '', done: false }] })).toBe(false);
+    expect(ok({ text: 'x'.repeat(4001) })).toBe(false);
+    expect(ok({ place: 'outro' })).toBe(false);
   });
 });

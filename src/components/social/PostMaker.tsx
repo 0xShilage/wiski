@@ -5,6 +5,7 @@ import { IconClose } from '@/components/ui/icons';
 import { Empty, NoticeLine } from '@/components/panel/Colors';
 import { F } from '@/components/panel/EditDialog';
 import { useNotice, useRecords } from '@/components/panel/records';
+import { Notes } from '@/components/personal/Notes';
 import { COLORS } from '@/lib/panel/colors';
 import { nearDay } from '@/lib/panel/days';
 import { fold } from '@/lib/admin/nav';
@@ -16,6 +17,7 @@ import {
   type FormatId,
   type NetworkId,
 } from '@/lib/social/options';
+import type { PersonalRecordView } from '@/lib/personal/schema';
 import type { SocialData, SocialRecord } from '@/lib/social/schema';
 import { drawSlide } from '@/lib/social/slide-image';
 import { TEMPLATES, type Template } from '@/lib/social/templates';
@@ -77,12 +79,15 @@ export function PostMaker({
   cases,
   openId,
   template,
+  notes,
 }: {
   now: string;
   posts: SocialRecord<'post'>[];
   cases: SocialRecord<'case'>[];
   openId: string | null;
   template: string | null;
+  /** the person's own notes and lists */
+  notes: PersonalRecordView<'note'>[];
 }) {
   const { notice, say, fail } = useNotice();
   const posts = useRecords<Post>('social/post', initial, fail);
@@ -198,7 +203,7 @@ export function PostMaker({
   return (
     <>
       <NoticeLine notice={notice} />
-      <div className="wf-split2 wf-split2--left">
+      <div className="wf-split2 wf-split2--left wf-split2--notes">
         <aside className="wf-maker__side">
           <section className="wf-block">
             <div className="wf-block__head">
@@ -474,6 +479,15 @@ export function PostMaker({
             </>
           )}
         </section>
+        <Notes
+          place="posts"
+          title="Listas e anotações"
+          hint="Ficam aqui em qualquer post e salvam sozinhas. Só você vê."
+          empty="Ideias de gancho, lista de gravação, o que não esquecer."
+          lists
+          initial={notes}
+          fail={fail}
+        />
       </div>
     </>
   );

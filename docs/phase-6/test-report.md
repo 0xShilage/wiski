@@ -747,3 +747,10 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 - `tests/unit/panel-theme.test.ts`: the cookie, one selector only for light, and 4.5:1 for every word colour on every surface.
 - `tests/e2e/panel-theme.spec.ts`, desktop and phone: the switch, light from the server after a reload, the site and another person's panel still dark, the previews of the site, and axe's contrast rule on every page of the panel in light.
 - By hand: every page of the panel photographed before and after in the dark theme, at 1440 px. The only differences are times, random test data and the switch itself.
+
+## Addendum — the two calendars, tasks and notes (2026-12-30)
+
+- `tests/unit/personal.test.ts`, `social.test.ts`: the daily repeat and its last day, tasks by day, what a note accepts, the post copied to Google.
+- `tests/integration/personal.test.ts`: the rule sent to Google for each repeat (Google's answers are simulated).
+- `tests/e2e/panel-notes.spec.ts`, desktop and phone: a daily appointment until a day, the tasks in both places, a post made and moved from the personal agenda, the personal agenda between the posts and absent for someone else, "Depois" by day, notes and lists after a reload and unreadable in the database.
+- **Not tested with a real Google account:** repeating events were checked against the calendar's documented format only.

@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   byWeekday,
+  isPostCopy,
   late,
   networkNow,
   nextStage,
@@ -190,5 +191,14 @@ describe('what a record accepts', () => {
     ] as const;
     for (const [kind, data] of bad)
       expect(SOCIAL_SCHEMAS[kind].safeParse(data).success).toBe(false);
+  });
+});
+
+describe('the two calendars', () => {
+  it('a post copied to Google is one thing, not two', () => {
+    const posts = [post({ title: 'Reel', day: NOW })];
+    expect(isPostCopy({ title: 'Post: Reel', day: NOW }, posts)).toBe(true);
+    expect(isPostCopy({ title: 'Post: Reel', day: '2026-12-25' }, posts)).toBe(false);
+    expect(isPostCopy({ title: 'Reel', day: NOW }, posts)).toBe(false);
   });
 });

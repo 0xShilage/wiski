@@ -865,6 +865,16 @@
     font-weight: 400;
     color: var(--fg-78);
   }
+  .wf-tasks__day {
+    display: grid;
+    gap: 7px;
+  }
+  .wf-tasks__day h4 {
+    margin: 4px 3px 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-lilac);
+  }
   .wf-tasks ul {
     display: grid;
     gap: 8px;
@@ -926,6 +936,86 @@
   .wf-tasks__pass .wf-ico {
     width: 17px;
     height: 17px;
+  }
+  /* notes and lists, written in place */
+  .wf-notes__new {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .wf-notes__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 14px;
+    align-items: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .wf-notes__list > li {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px 14px 8px;
+    border-radius: 12px;
+    background: var(--color-surface-2);
+  }
+  :is(.wf-notes__title, .wf-notes__text) {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
+    color: var(--bright);
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .wf-notes__title {
+    min-height: 44px;
+    font-weight: 600;
+  }
+  .wf-notes__text {
+    min-height: 116px;
+    max-height: 420px;
+    field-sizing: content;
+    resize: vertical;
+    background: var(--color-ink);
+  }
+  :is(.wf-notes__title, .wf-notes__text)::placeholder {
+    color: var(--fg-70);
+    opacity: 1;
+  }
+  :is(.wf-notes__title, .wf-notes__text):focus {
+    border-color: rgb(var(--tint) / 0.4);
+  }
+  .wf-notes__x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--fg-70);
+    cursor: pointer;
+  }
+  .wf-notes__x .wf-ico {
+    width: 14px;
+    height: 14px;
+  }
+  .wf-notes__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 13.5px;
+    color: var(--fg-70);
   }
   .wf-htable {
     overflow-x: auto;
@@ -1177,6 +1267,24 @@
   .wf-ev b {
     font-weight: 600;
   }
+  /* the person's own agenda between the posts: a line around it, and its area's colour as a dot */
+  .wf-ev.wf-ev--mine {
+    position: relative;
+    padding: 5px 8px 5px 22px;
+    background: none;
+    box-shadow: inset 0 0 0 1px rgb(var(--tint) / 0.26);
+    color: var(--color-lilac);
+  }
+  .wf-ev--mine::before {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--traco);
+  }
   .wf-week {
     --q: 13px;
     display: grid;
@@ -1358,6 +1466,10 @@
   }
   .wf-split2--left {
     grid-template-columns: 300px minmax(0, 1fr);
+  }
+  /* Criar: the notes beside the post, or under it when there is no room */
+  .wf-split2--notes > .wf-maker__side {
+    grid-row: span 2;
   }
   .wf-stack,
   .wf-maker__side {
@@ -1865,6 +1977,14 @@
     }
   }
 
+  @media (min-width: 1400px) {
+    .wf-split2--notes {
+      grid-template-columns: 280px minmax(0, 1fr) 320px;
+    }
+    .wf-split2--notes > .wf-maker__side {
+      grid-row: auto;
+    }
+  }
   @media (max-width: 1360px) {
     .wf-life {
       grid-template-columns: minmax(0, 1fr);
@@ -1878,6 +1998,9 @@
     .wf-split2,
     .wf-split2--left {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .wf-split2--notes > .wf-maker__side {
+      grid-row: auto;
     }
     .wf-blocks {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1929,6 +2052,7 @@
     .wf-opt button:not(.wf-pick button),
     .wf-icobtn,
     .wf-tasks__pass,
+    .wf-notes__x,
     .wf-checks label,
     button.wf-lines__name,
     .wf-month__open {

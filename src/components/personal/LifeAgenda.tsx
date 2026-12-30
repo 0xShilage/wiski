@@ -24,10 +24,21 @@ import {
   weekOf,
 } from '@/lib/panel/days';
 import { adminFetch } from '@/lib/passkey-client';
-import type { CalendarAnswer, GoogleEventView } from '@/lib/personal/google';
+import type { GoogleEventView } from '@/lib/personal/google';
 import { placeDay, rowOf, timeAt } from '@/lib/personal/grid';
 import { billsOf, occurrences } from '@/lib/personal/logic';
-import type { Area, PersonalData, PersonalPrefs, PersonalRecordView } from '@/lib/personal/schema';
+import type {
+  Area,
+  PersonalData,
+  PersonalPrefs,
+  PersonalRecordView,
+  Repeat,
+} from '@/lib/personal/schema';
+import { isPostCopy } from '@/lib/social/logic';
+import type { SocialData, SocialRecord } from '@/lib/social/schema';
+import { PostDialog, type PostDraft } from '../social/PostDialog';
+import { AgendaTasks } from './AgendaTasks';
+import { useGoogle } from './google-events';
 
 /** Something of the site on the calendar (a live, a post): shown, and changed in its own page. */
 export type SiteEvent = {
@@ -47,7 +58,11 @@ type Item = {
   end: string | null;
   tags: Record<string, string | null>;
   color: ColorId | null;
-  open: { kind: 'own'; id: string } | { kind: 'google'; event: GoogleEventView } | { href: string };
+  open:
+    | { kind: 'own'; id: string }
+    | { kind: 'post'; id: string }
+    | { kind: 'google'; event: GoogleEventView }
+    | { href: string };
 };
 
 type Draft = {
@@ -64,6 +79,8 @@ type Draft = {
   note: string;
   id?: string;
   google?: GoogleEventView;
+  /** deleting a Google event that repeats takes every day of it */
+  every?: boolean;
 };
 
 const newDraft = (day: string, where: string, start = '14:00'): Draft => ({
@@ -86,7 +103,8 @@ const PRIORITY = [
 ] as const;
 const GOOGLE_COLORS: ColorId[] = ['agua', 'lima', 'coral', 'claro', 'azul', 'rosa'];
 const byTime = (a: Item, b: Item) => (a.start ?? '').localeCompare(b.start ?? '');
-const OFF: CalendarAnswer = { connected: false, calendars: [], events: [] };
+/** the posts' line among the calendars; an area's own id never starts with "_" */
+const POSTS = '_posts';
 const GOOGLE_SAYS: Record<string, { ok: boolean; text: string }> = {
   ligado: { ok: true, text: 'Google Calendário ligado.' },
   cancelado: { ok: false, text: 'Você cancelou no Google. Nada foi ligado.' },
@@ -106,9 +124,12 @@ export function LifeAgenda({
   events: initialEvents,
   bills,
   site,
+  tasks: initialTasks,
+  posts: initialPosts,
   google,
   said,
   create,
+  day,
 }: {
   now: string;
   time: string;
@@ -117,15 +138,22 @@ export function LifeAgenda({
   events: PersonalRecordView<'event'>[];
   bills: PersonalRecordView<'bill'>[];
   site: SiteEvent[];
+  tasks: PersonalRecordView<'task'>[];
+  /** the posts of "Redes sociais"; null for who doesn't see that area */
+  posts: SocialRecord<'post'>[] | null;
   google: { configured: boolean; connected: boolean };
   /** what the way back from Google says */
   said: string | null;
   /** "Criar › Compromisso" opens the form */
   create: boolean;
+  /** the day to open on (from another calendar) */
+  day: string | null;
 }) {
   const { prefs, page, setPage, set } = usePrefs(initialPrefs, 'agenda');
   const { notice, say, fail, clear } = useNotice();
   const events = useRecords<PersonalData<'event'>>('personal/event', initialEvents, fail);
+  const tasks = useRecords<PersonalData<'task'>>('personal/task', initialTasks, fail);
+  const posts = useRecords<SocialData<'post'>>('social/post', initialPosts ?? [], fail);
   const cal = prefs.calendar ?? {};
   const view = cal.view ?? 'semana';
   const weekends = cal.weekends ?? true;
@@ -136,12 +164,10 @@ export function LifeAgenda({
   const setCal = (patch: NonNullable<PersonalPrefs['calendar']>) =>
     set({ calendar: { ...cal, ...patch } });
 
-  const [at, setAt] = useState(now);
+  const [at, setAt] = useState(day ?? now);
   const [draft, setDraft] = useState<Draft | null>(create ? newDraft(now, areas[0]!.id) : null);
   const [clockNow, setClock] = useState(time);
-  const [gcal, setGcal] = useState<CalendarAnswer>({ ...OFF, connected: google.connected });
-  const [loading, setLoading] = useState(false);
-  const [tick, setTick] = useState(0);
+  const [post, setPost] = useState<PostDraft | null>(null);
 
   useEffect(() => {
     const t = window.setInterval(() => setClock(timeNow()), 60_000);
@@ -157,29 +183,7 @@ export function LifeAgenda({
   const from = days[0]!;
   const to = days.at(-1)!;
 
-  // Google's events of the days shown, read again when they change
-  const connected = gcal.connected;
-  useEffect(() => {
-    if (!connected) return;
-    let gone = false;
-    const t = window.setTimeout(() => {
-      setLoading(true);
-      void adminFetch<CalendarAnswer>(
-        `/api/v1/admin/personal-calendar?${new URLSearchParams({ from, to })}`,
-      ).then((r) => {
-        if (gone) return;
-        setLoading(false);
-        if (r.ok) return setGcal(r.data);
-        if (r.problem.code === 'CALENDAR_OFF') setGcal(OFF);
-        fail(r.problem.detail);
-      });
-    }, 0);
-    return () => {
-      gone = true;
-      window.clearTimeout(t);
-    };
-  }, [connected, from, to, tick, fail]);
-
+  const gcal = useGoogle({ connected: google.connected, from, to, fail });
   const calendars = gcal.calendars.map((c, i) => ({
     ref: `g${i}`,
     ...c,
@@ -189,7 +193,11 @@ export function LifeAgenda({
     {
       id: 'area',
       label: 'Calendário',
-      values: [...areas, ...calendars.map((c) => ({ id: c.ref, label: c.label, color: c.color }))],
+      values: [
+        ...areas,
+        ...(initialPosts ? [{ id: POSTS, label: 'Redes sociais', color: 'coral' as const }] : []),
+        ...calendars.map((c) => ({ id: c.ref, label: c.label, color: c.color })),
+      ],
     },
     { id: 'prioridade', label: 'Prioridade', values: [...PRIORITY] },
   ];
@@ -228,8 +236,20 @@ export function LifeAgenda({
         tags: { area: 'wiski', prioridade: 'alta' },
         open: { href: s.href },
       }));
+    const social: Item[] = posts.list
+      .filter((p) => p.data.day && p.data.day >= from && p.data.day <= to)
+      .map((p) => ({
+        key: `post:${p.id}`,
+        title: `Post: ${p.data.title}`,
+        day: p.data.day!,
+        start: p.data.time,
+        end: null,
+        color: null,
+        tags: { area: POSTS, prioridade: 'media' },
+        open: { kind: 'post', id: p.id },
+      }));
     const theirs: Item[] = gcal.events
-      .filter((e) => e.day >= from && e.day <= to)
+      .filter((e) => e.day >= from && e.day <= to && !isPostCopy(e, posts.list))
       .map((e) => ({
         key: `g:${e.calendarId}:${e.id}:${e.day}`,
         title: e.title,
@@ -243,7 +263,9 @@ export function LifeAgenda({
         },
         open: { kind: 'google', event: e },
       }));
-    return [...own, ...theirs, ...wiski, ...due].filter((i) => !hidden.includes(i.tags.area!));
+    return [...own, ...theirs, ...social, ...wiski, ...due].filter(
+      (i) => !hidden.includes(i.tags.area!),
+    );
   };
   const items = listItems();
 
@@ -267,6 +289,11 @@ export function LifeAgenda({
 
   function open(i: Item) {
     if ('href' in i.open) return;
+    if (i.open.kind === 'post') {
+      const p = posts.list.find((x) => x.id === (i.open as { id: string }).id);
+      if (p) setPost({ id: p.id, ...p.data });
+      return;
+    }
     if (i.open.kind === 'google') {
       const e = i.open.event;
       setDraft({
@@ -304,6 +331,8 @@ export function LifeAgenda({
     if (start && end && minutesOf(end) <= minutesOf(start)) {
       return 'O fim precisa ser depois do começo.';
     }
+    const until = d.repeat === 'nunca' || !d.until ? null : d.until;
+    if (until && until < d.day) return 'O último dia precisa ser depois do primeiro.';
     const target = calendars.find((c) => c.ref === d.where);
     if (target) {
       const r = await adminFetch('/api/v1/admin/personal-calendar', {
@@ -315,11 +344,11 @@ export function LifeAgenda({
           day: d.day,
           start,
           end,
-          ...(d.google ? {} : { note: d.note }),
+          ...(d.google ? {} : { note: d.note, repeat: d.repeat, until }),
         },
       });
       if (!r.ok) return r.problem.errors?.[0]?.message ?? r.problem.detail;
-      setTick((n) => n + 1);
+      gcal.reload();
       say(d.google ? 'Mudou no Google também.' : 'Marcado no Google Calendário.');
       return true;
     }
@@ -331,7 +360,7 @@ export function LifeAgenda({
       area: d.where,
       priority: d.priority,
       repeat: d.repeat,
-      until: d.repeat === 'nunca' || !d.until ? null : d.until,
+      until,
       note: d.note,
     };
     const ok = d.id ? await events.change(d.id, data) : !!(await events.add(data));
@@ -346,10 +375,13 @@ export function LifeAgenda({
     if (d.google) {
       const r = await adminFetch('/api/v1/admin/personal-calendar', {
         method: 'DELETE',
-        body: { calendarId: d.google.calendarId, eventId: d.google.id },
+        body: {
+          calendarId: d.google.calendarId,
+          eventId: (d.every && d.google.series) || d.google.id,
+        },
       });
       if (!r.ok) return false;
-      setTick((n) => n + 1);
+      gcal.reload();
       return true;
     }
     return d.id ? events.remove(d.id) : false;
@@ -389,6 +421,7 @@ export function LifeAgenda({
   };
 
   const painted = events.list.filter((e) => e.data.color);
+  const inGoogle = !!draft && calendars.some((c) => c.ref === draft.where);
   const hours = Array.from(
     { length: Math.ceil((24 - startHour) / 2) },
     (_, i) => startHour + i * 2,
@@ -589,7 +622,7 @@ export function LifeAgenda({
             {gcal.connected ? (
               <>
                 <p className="wf-muted text-sm" aria-live="polite">
-                  {loading
+                  {gcal.loading
                     ? 'Lendo os seus calendários…'
                     : 'Ligado. O que você marca em um calendário do Google aparece no celular, e o que marca no celular aparece aqui.'}
                 </p>
@@ -601,7 +634,7 @@ export function LifeAgenda({
                       method: 'DELETE',
                     }).then((r) => {
                       if (r.ok) {
-                        setGcal(OFF);
+                        gcal.off();
                         say('Google Calendário desligado. Nada foi apagado do Google.');
                       } else fail(r.problem.detail);
                     })
@@ -629,13 +662,18 @@ export function LifeAgenda({
               </>
             )}
           </section>
+          <AgendaTasks tasks={tasks} areas={areas} colors={colors} now={now} />
           <section className="wf-block">
             <div className="wf-block__head">
               <h2>Personalizar</h2>
             </div>
             <fieldset className="wf-checks">
               <legend>Mostrar</legend>
-              {[...areas.map((a) => ({ ref: a.id, label: a.label })), ...calendars].map((a) => (
+              {[
+                ...areas.map((a) => ({ ref: a.id, label: a.label })),
+                ...(initialPosts ? [{ ref: POSTS, label: 'Redes sociais' }] : []),
+                ...calendars,
+              ].map((a) => (
                 <label key={a.ref}>
                   <input
                     type="checkbox"
@@ -777,7 +815,19 @@ export function LifeAgenda({
               <select
                 className="wf-input"
                 value={draft.where}
-                onChange={(e) => setDraft({ ...draft, where: e.target.value })}
+                onChange={(e) => {
+                  if (e.target.value !== POSTS) {
+                    setDraft({ ...draft, where: e.target.value });
+                    return;
+                  }
+                  // a post has its own window: it opens with what was already filled
+                  setDraft(null);
+                  setPost({
+                    title: draft.title,
+                    day: draft.day,
+                    time: draft.allDay ? null : draft.start,
+                  });
+                }}
               >
                 {calendars.length && !draft.id ? (
                   <optgroup label="No Google">
@@ -795,58 +845,80 @@ export function LifeAgenda({
                     </option>
                   ))}
                 </optgroup>
+                {initialPosts && !draft.id ? (
+                  <optgroup label="Com a equipe">
+                    <option value={POSTS}>Post, em Redes sociais</option>
+                  </optgroup>
+                ) : null}
               </select>
             </F>
           )}
-          {draft.where.startsWith('g') && calendars.some((c) => c.ref === draft.where) ? (
-            draft.google?.repeats ? (
-              <p className="wf-f is-wide wf-muted text-sm">
-                Este compromisso se repete no Google. A mudança vale só para este dia.
-              </p>
-            ) : null
-          ) : (
+          {draft.google ? null : (
             <>
-              <F label="Prioridade">
-                <select
-                  className="wf-input"
-                  value={draft.priority}
-                  onChange={(e) =>
-                    setDraft({ ...draft, priority: e.target.value as Draft['priority'] })
-                  }
-                >
-                  {PRIORITY.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.label}
-                    </option>
-                  ))}
-                </select>
-              </F>
               <F label="Repetir">
                 <select
                   className="wf-input"
                   value={draft.repeat}
-                  onChange={(e) =>
-                    setDraft({ ...draft, repeat: e.target.value as Draft['repeat'] })
-                  }
+                  onChange={(e) => setDraft({ ...draft, repeat: e.target.value as Repeat })}
                 >
                   <option value="nunca">Não repete</option>
+                  <option value="dia">Todo dia</option>
                   <option value="semana">Toda semana</option>
                   <option value="mes">Todo mês</option>
                   <option value="ano">Todo ano</option>
                 </select>
               </F>
               {draft.repeat === 'nunca' ? null : (
-                <F label="Até (opcional)">
+                <F label="Repetir até o dia">
                   <input
                     className="wf-input"
                     type="date"
+                    min={draft.day}
                     value={draft.until}
                     onChange={(e) => setDraft({ ...draft, until: e.target.value })}
                   />
                 </F>
               )}
+              {inGoogle ? null : (
+                <F label="Prioridade">
+                  <select
+                    className="wf-input"
+                    value={draft.priority}
+                    onChange={(e) =>
+                      setDraft({ ...draft, priority: e.target.value as Draft['priority'] })
+                    }
+                  >
+                    {PRIORITY.map((x) => (
+                      <option key={x.id} value={x.id}>
+                        {x.label}
+                      </option>
+                    ))}
+                  </select>
+                </F>
+              )}
+              {draft.repeat === 'nunca' ? null : (
+                <p className="wf-f is-wide wf-muted text-sm">
+                  {draft.until ? 'O último dia também conta.' : 'Sem um último dia, repete sempre.'}
+                  {draft.id ? ' Mudar ou apagar vale para todos os dias.' : ''}
+                </p>
+              )}
             </>
           )}
+          {draft.google?.series ? (
+            <>
+              <p className="wf-f is-wide wf-muted text-sm">
+                Este compromisso se repete no Google. A mudança vale só para este dia.
+              </p>
+              <label className="wf-f--check is-wide">
+                <input
+                  type="checkbox"
+                  checked={!!draft.every}
+                  onChange={(e) => setDraft({ ...draft, every: e.target.checked })}
+                />
+                Ao apagar, tirar todos os dias da repetição
+              </label>
+            </>
+          ) : null}
           {draft.google ? null : (
             <F label="Anotação (opcional)" wide>
               <textarea
@@ -859,6 +931,18 @@ export function LifeAgenda({
             </F>
           )}
         </EditDialog>
+      ) : null}
+      {post ? (
+        <PostDialog
+          draft={post}
+          posts={posts}
+          google={gcal.connected}
+          say={(text) => {
+            say(text);
+            gcal.reload();
+          }}
+          onClose={() => setPost(null)}
+        />
       ) : null}
     </>
   );

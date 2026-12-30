@@ -7,7 +7,8 @@ export type GoogleEventView = {
   day: string;
   start: string | null;
   end: string | null;
-  repeats: boolean;
+  /** the event it is a day of, when it repeats */
+  series: string | null;
 };
 export type CalendarAnswer = {
   connected: boolean;

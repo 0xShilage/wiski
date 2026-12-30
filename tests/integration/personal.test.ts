@@ -13,6 +13,7 @@ import {
   deleteGoogleEvent,
   disconnectCalendar,
   readCalendar,
+  rrule,
 } from '@/server/personal/google-calendar';
 import {
   createPersonal,
@@ -220,6 +221,23 @@ describe('Google Calendário', () => {
     expect(await db().personalRecord.count()).toBe(0);
   });
 
+  it('says each repeat the way the panel counts it', () => {
+    const rule = (
+      repeat: 'nunca' | 'dia' | 'semana' | 'mes' | 'ano',
+      day: string,
+      until?: string,
+    ) => rrule({ day, start: null, repeat, until });
+    expect(rule('nunca', '2026-12-26')).toBeNull();
+    expect(rule('dia', '2026-12-26', '2026-12-31')).toBe('RRULE:FREQ=DAILY;UNTIL=20261231');
+    expect(rule('semana', '2026-12-26')).toBe('RRULE:FREQ=WEEKLY');
+    expect(rule('mes', '2026-12-15')).toBe('RRULE:FREQ=MONTHLY');
+    // a short month uses its last day, as in the panel
+    expect(rule('mes', '2026-12-31')).toBe('RRULE:FREQ=MONTHLY;BYMONTHDAY=28,29,30,31;BYSETPOS=-1');
+    expect(rule('ano', '2028-02-29')).toBe(
+      'RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=28,29;BYSETPOS=-1',
+    );
+  });
+
   it('reads the events by São Paulo day, and writes back', async () => {
     const u = await makeUser({ role: 'STREAMER' });
     const calls = google({
@@ -264,6 +282,19 @@ describe('Google Calendário', () => {
       summary: 'Dentista',
       start: { dateTime: '2026-12-26T14:00:00-03:00', timeZone: 'America/Sao_Paulo' },
       end: { dateTime: '2026-12-26T15:00:00-03:00' },
+    });
+    expect(calls.at(-1)!.body).not.toContain('recurrence');
+    // every day until a day, that day included
+    await createGoogleEvent(u.id, 'eu@x.com', {
+      title: 'Remédio',
+      day: '2026-12-26',
+      start: '08:00',
+      end: null,
+      repeat: 'dia',
+      until: '2027-01-05',
+    });
+    expect(JSON.parse(calls.at(-1)!.body)).toMatchObject({
+      recurrence: ['RRULE:FREQ=DAILY;UNTIL=20270106T025959Z'],
     });
     await deleteGoogleEvent(u.id, 'eu@x.com', 'e1');
     expect(calls.at(-1)!.method).toBe('DELETE');

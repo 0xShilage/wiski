@@ -18,8 +18,9 @@ import {
   weekOf,
   cap,
 } from '@/lib/panel/days';
-import type { PersonalPrefs } from '@/lib/personal/schema';
-import { late, nextStage } from '@/lib/social/logic';
+import { occurrences } from '@/lib/personal/logic';
+import type { Area, PersonalPrefs, PersonalRecordView } from '@/lib/personal/schema';
+import { isPostCopy, late, nextStage } from '@/lib/social/logic';
 import {
   FORMATS,
   formatLabel,
@@ -30,9 +31,12 @@ import {
 } from '@/lib/social/options';
 import type { SocialItemView } from '@/lib/social/numbers';
 import type { SocialData, SocialRecord } from '@/lib/social/schema';
+import { useGoogle } from '../personal/google-events';
 import { PostDialog, type PostDraft } from './PostDialog';
 
 type Post = SocialRecord<'post'>;
+/** kept in this page's settings when the person's own agenda is left out */
+const MINE = 'minha-agenda';
 const VIEWS = [
   ['mes', 'Mês'],
   ['etapas', 'Etapas'],
@@ -44,6 +48,8 @@ export function PostCalendar({
   prefs: initialPrefs,
   posts: initial,
   items,
+  events,
+  areas,
   google,
 }: {
   now: string;
@@ -51,6 +57,9 @@ export function PostCalendar({
   posts: Post[];
   /** what the networks tell of the ones already up */
   items: SocialItemView[];
+  /** the person's own appointments: only they get them */
+  events: PersonalRecordView<'event'>[];
+  areas: Area[];
   google: boolean;
 }) {
   const { page, setPage } = usePrefs(initialPrefs, 'calendario');
@@ -89,6 +98,62 @@ export function PostCalendar({
   const soon = late(posts.list, now);
   const painted = posts.list.filter((p) => p.data.color);
   const days = monthGrid(`${month}-01`);
+
+  // the person's own agenda, between the posts: theirs alone, and changed in "Vida pessoal"
+  const showMine = !(page.hidden ?? []).includes(MINE);
+  const gcal = useGoogle({
+    connected: google,
+    from: days[0]!,
+    to: days.at(-1)!,
+    paused: !showMine || view !== 'mes',
+    fail,
+  });
+  const mine = !showMine
+    ? []
+    : [
+        ...occurrences(events, days[0]!, days.at(-1)!).map((e) => ({
+          key: `${e.id}:${e.on}`,
+          title: e.data.title,
+          day: e.on,
+          time: e.data.start,
+          color: e.data.color ?? areas.find((a) => a.id === e.data.area)?.color ?? 'claro',
+        })),
+        ...gcal.events
+          .filter((e) => !isPostCopy(e, posts.list))
+          .map((e) => ({
+            key: `g:${e.calendarId}:${e.id}:${e.day}`,
+            title: e.title,
+            day: e.day,
+            time: e.start,
+            color: 'claro' as const,
+          })),
+      ];
+  /** a day of the month: the posts and the person's own, by the hour */
+  const dayItems = (d: string) =>
+    [
+      ...sorted
+        .filter((p) => p.data.day === d)
+        .map((p) => ({ key: p.id, time: p.data.time, body: chip(p) })),
+      ...mine
+        .filter((m) => m.day === d)
+        .map((m) => ({
+          key: m.key,
+          time: m.time,
+          body: (
+            <Link
+              href={`/admin/vida-agenda?dia=${m.day}`}
+              prefetch={false}
+              className="wf-ev wf-ev--mine"
+              data-cor={m.color}
+              title={m.title}
+            >
+              {m.time ? <b>{m.time} </b> : null}
+              {m.title}
+              <span className="sr-only">, na sua agenda</span>
+            </Link>
+          ),
+        })),
+    ].sort((a, b) => (a.time ?? '').localeCompare(b.time ?? ''));
   const when = (p: Post) =>
     p.data.day ? `${nearDay(p.data.day, now)}${p.data.time ? `, ${p.data.time}` : ''}` : 'sem data';
   const chip = (p: Post) => (
@@ -191,18 +256,31 @@ export function PostCalendar({
 
         {view === 'mes' ? (
           <>
+            <label className="wf-f--check">
+              <input
+                type="checkbox"
+                checked={showMine}
+                onChange={(e) =>
+                  setPage({
+                    hidden: [
+                      ...(page.hidden ?? []).filter((x) => x !== MINE),
+                      ...(e.target.checked ? [] : [MINE]),
+                    ],
+                  })
+                }
+              />
+              Mostrar a minha agenda (só você vê)
+            </label>
             <ol className="wf-dlist">
               {days
-                .filter((d) => monthKeyOf(d) === month && inMonth.some((p) => p.data.day === d))
+                .filter((d) => monthKeyOf(d) === month && dayItems(d).length)
                 .map((d) => (
                   <li key={d} aria-current={d === now ? 'date' : undefined}>
                     <h3>{cap(longDay(d))}</h3>
                     <ul>
-                      {inMonth
-                        .filter((p) => p.data.day === d)
-                        .map((p) => (
-                          <li key={p.id}>{chip(p)}</li>
-                        ))}
+                      {dayItems(d).map((i) => (
+                        <li key={i.key}>{i.body}</li>
+                      ))}
                     </ul>
                   </li>
                 ))}
@@ -216,7 +294,7 @@ export function PostCalendar({
               </div>
               <ol className="wf-month__grid">
                 {days.map((d) => {
-                  const list = sorted.filter((p) => p.data.day === d);
+                  const list = dayItems(d);
                   return (
                     <li
                       key={d}
@@ -232,8 +310,8 @@ export function PostCalendar({
                         {Number(d.slice(8))}
                       </button>
                       <ul>
-                        {list.map((p) => (
-                          <li key={p.id}>{chip(p)}</li>
+                        {list.map((i) => (
+                          <li key={i.key}>{i.body}</li>
                         ))}
                       </ul>
                     </li>

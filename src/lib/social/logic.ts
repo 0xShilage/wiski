@@ -139,3 +139,7 @@ export function short(n: number): string {
   if (n >= 10_000) return f(n / 1000, 'mil');
   return n.toLocaleString('pt-BR');
 }
+
+/** "Pôr também no meu Google Calendário": the copy isn't shown again beside the post itself. */
+export const isPostCopy = (e: { title: string; day: string }, posts: Post[]) =>
+  posts.some((p) => p.data.day === e.day && e.title === `Post: ${p.data.title}`);

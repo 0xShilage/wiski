@@ -65,7 +65,7 @@ const STATUS_LINE: Record<AdminItem['status'], string> = {
   SPONSORED: 'Patrocinado: na fila da live',
   FUNDED: 'Meta atingida: na fila da live',
   WATCHED: 'Assistido',
-  ARCHIVED: 'Arquivado',
+  ARCHIVED: 'Arquivado: fora do site e da fila',
 };
 /** A time as a datetime-local value in Brasília ("2026-11-16T20:00"). */
 const spLocal = (ms: number) => new Date(ms - 3 * 3_600_000).toISOString().slice(0, 16);
@@ -729,6 +729,32 @@ export function ItemEditor({
               ) : null}
             </div>
           ) : null}
+          {live && paidRoom !== null && !paid ? (
+            <p className="wf-hint m-0">
+              Pago fora do site? “Já pago” registra o valor e, com a meta completa, o título entra
+              na fila.
+            </p>
+          ) : null}
+          {status === 'ARCHIVED' ? (
+            <div className="wf-actions mt-0">
+              <button
+                type="button"
+                className="wf-btn wf-btn--neon wf-btn--sm"
+                disabled={busy}
+                onClick={() =>
+                  void simple(
+                    `/api/v1/admin/catalog/items/${item.id}/restore`,
+                    { expectedVersion: item.version },
+                    'O título voltou.',
+                    `Trazer “${item.fields.title}” de volta? Ele volta para onde estava: ${item.watchedAt ? 'Assistidos' : 'o site, na primeira vaga livre (sem vaga, fica nos rascunhos)'}.`,
+                  )
+                }
+              >
+                Trazer de volta
+              </button>
+              <span className="wf-hint">Para editar, traga o título de volta primeiro.</span>
+            </div>
+          ) : null}
           {live ? paidForm : null}
           <div className="wf-acts__list">
             {isDraft && kind === 'MOVIE' ? (
@@ -865,12 +891,10 @@ export function ItemEditor({
               <details className="wf-act">
                 <summary>
                   <span id="substituir" className="wf-act__title">
-                    {status === 'WATCHED'
-                      ? 'Arquivar e liberar a vaga'
-                      : 'Substituir ou liberar a vaga'}
+                    {status === 'WATCHED' ? 'Arquivar' : 'Tirar do ar ou substituir'}
                   </span>
                   <span className="wf-act__hint">
-                    Arquiva este título; um rascunho pode entrar no lugar
+                    O título sai do site e não entra na fila; um rascunho pode ocupar a vaga
                   </span>
                 </summary>
                 <section aria-labelledby="substituir" className="wf-act__body">
@@ -881,7 +905,9 @@ export function ItemEditor({
                       value={replaceWith}
                       onChange={(e) => setReplaceWith(e.target.value)}
                     >
-                      <option value="">Só liberar a vaga</option>
+                      <option value="">
+                        {status === 'WATCHED' ? 'Só arquivar' : 'Só tirar do ar'}
+                      </option>
                       {drafts.map((d) => (
                         <option key={d.id} value={d.id}>
                           Substituir por: {d.title}
@@ -896,14 +922,20 @@ export function ItemEditor({
                         void simple(
                           `/api/v1/admin/catalog/items/${item.id}/replace`,
                           { replacementId: replaceWith || null },
-                          'Vaga liberada.',
-                          'Arquivar este título e liberar a vaga?',
+                          'Fora do ar: está em Arquivados.',
+                          status === 'WATCHED'
+                            ? `Arquivar “${item.fields.title}”? Ele continua em Assistidos.`
+                            : `Tirar “${item.fields.title}” do ar? Ele sai do site e não entra na fila.${paidRoom === null ? '' : ' Para pôr na fila, cancele e use “Já pago”.'}`,
                         ).then((done) => {
                           if (done) onDeleted();
                         })
                       }
                     >
-                      Substituir
+                      {replaceWith
+                        ? 'Substituir'
+                        : status === 'WATCHED'
+                          ? 'Arquivar'
+                          : 'Tirar do ar'}
                     </button>
                   </div>
                 </section>
@@ -1478,9 +1510,11 @@ export function ItemEditor({
           >
             Ver como visitante
           </button>
-          <button type="submit" className="wf-btn wf-btn--ghost" disabled={busy}>
-            {live ? 'Salvar alterações' : 'Salvar rascunho'}
-          </button>
+          {status === 'ARCHIVED' ? null : (
+            <button type="submit" className="wf-btn wf-btn--ghost" disabled={busy}>
+              {live ? 'Salvar alterações' : 'Salvar rascunho'}
+            </button>
+          )}
           {isDraft && kind === 'MOVIE' ? (
             <button
               type="button"

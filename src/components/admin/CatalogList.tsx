@@ -173,16 +173,21 @@ export function CatalogList({
               disabled={busy}
               onClick={() => {
                 const names = archivable.map((i) => i.title).join(', ');
-                if (!window.confirm(`Arquivar ${n(archivable.length)}? ${names}`)) return;
+                if (
+                  !window.confirm(
+                    `Tirar do ar ${n(archivable.length)}? ${names}. Quem sai do ar não entra na fila.`,
+                  )
+                )
+                  return;
                 void each(
                   archivable,
                   (i) => `/api/v1/admin/catalog/items/${i.id}/replace`,
                   { replacementId: null },
-                  (x) => (x === 1 ? '1 título arquivado.' : `${x} títulos arquivados.`),
+                  (x) => (x === 1 ? '1 título fora do ar.' : `${x} títulos fora do ar.`),
                 );
               }}
             >
-              Arquivar
+              Tirar do ar
             </button>
           ) : null}
           <button type="button" className="wf-linkbtn" onClick={() => setMarked([])}>

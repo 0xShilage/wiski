@@ -544,6 +544,48 @@ export async function replaceItem(
   );
 }
 
+/**
+ * "Trazer de volta" (2026-12-31): undoes "Tirar do ar". A watched title goes back to Assistidos;
+ * any other goes back on air in the first free slot, or, with the board full, to the drafts (a
+ * title whose campaign is already open can't be a draft: it waits for a free slot).
+ */
+export async function restoreItem(ctx: Ctx, id: string, expectedVersion: number) {
+  const item = await db().catalogItem.findUnique({ where: { id }, include: { campaign: true } });
+  if (!item) throw Problems.notFound();
+  if (item.status !== 'ARCHIVED')
+    throw CatalogProblems.invalidState('Este título não está arquivado.');
+  if (item.version !== expectedVersion) throw CatalogProblems.versionConflict(item.version);
+  return refreshTotalAfter(
+    tx(item.kind, async (t) => {
+      const onAir = await t.catalogItem.count({
+        where: { kind: item.kind, status: { in: live } },
+      });
+      const status = item.watchedAt
+        ? ('WATCHED' as const)
+        : onAir < LIVE_LIMIT[item.kind] || item.campaign
+          ? ('ACTIVE' as const)
+          : ('DRAFT' as const);
+      // the slot comes from the database's guard, as when a paid title comes back to the board
+      const res = await t.catalogItem.updateMany({
+        where: { id, status: 'ARCHIVED', version: item.version },
+        data: { status, archivedAt: null },
+      });
+      if (res.count !== 1) throw CatalogProblems.versionConflict(item.version);
+      await audit(
+        {
+          action: 'catalog.restore',
+          actor: ctx.actor,
+          requestId: ctx.requestId,
+          targetType: 'CatalogItem',
+          targetId: id,
+          metadata: { kind: item.kind, status },
+        },
+        t,
+      );
+    }),
+  );
+}
+
 /** Mark as watched on stream → reviews unlock; it moves to Assistidos (no slot since 2026-11-09). */
 export async function markWatched(ctx: Ctx, id: string, now = new Date()) {
   const item = await db().catalogItem.findUnique({ where: { id }, include: { campaign: true } });

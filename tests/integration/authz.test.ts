@@ -119,6 +119,10 @@ export const MATRIX: Row[] = [
     params: { id: NO_ID },
     body: { replacementId: null },
   }),
+  R('/api/v1/admin/catalog/items/[id]/restore', 'POST', 'moderator', {
+    params: { id: NO_ID },
+    body: VERSION0,
+  }),
   R('/api/v1/admin/catalog/items/[id]/revisions', 'GET', 'moderator', { params: { id: NO_ID } }),
   R('/api/v1/admin/catalog/items/[id]/revert', 'POST', 'moderator', {
     params: { id: NO_ID },

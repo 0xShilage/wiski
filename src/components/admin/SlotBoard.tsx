@@ -41,6 +41,7 @@ export function SlotBoard({
   const unplanned = drafts.filter((d) => !d.slot || live.has(d.slot));
   const queued = items.filter((i) => i.status === 'SPONSORED' || i.status === 'FUNDED');
   const watched = items.filter((i) => i.status === 'WATCHED');
+  const archived = items.filter((i) => i.status === 'ARCHIVED');
   const list = (id: string, title: string, rows: AdminListItem[]) =>
     rows.length ? (
       <section className="wf-drafts" aria-labelledby={id}>
@@ -56,6 +57,8 @@ export function SlotBoard({
                 onClick={() => onSelect(d.id)}
               >
                 {d.title}
+                {/* the same film archived twice: the year tells them apart */}
+                {d.status === 'ARCHIVED' && d.year ? ` (${d.year})` : null}
               </button>
             </li>
           ))}
@@ -171,6 +174,7 @@ export function SlotBoard({
         </section>
       ) : null}
       {list('assistidos-painel', 'Assistidos', watched)}
+      {list('arquivados', 'Arquivados — fora do site e da fila', archived)}
     </>
   );
 }

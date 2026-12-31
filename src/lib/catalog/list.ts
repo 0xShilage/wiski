@@ -14,6 +14,7 @@ export const SITUATIONS = [
   { id: 'fila', label: 'Na Fila' },
   { id: 'rascunho', label: 'Rascunhos' },
   { id: 'assistido', label: 'Assistidos' },
+  { id: 'arquivado', label: 'Arquivados' },
   { id: 'falta', label: 'Falta algo' },
 ] as const;
 export type Situation = (typeof SITUATIONS)[number]['id'];
@@ -27,7 +28,9 @@ const plain = (s: string) =>
 export function inSituation(t: ListedTitle, s: Situation): boolean {
   switch (s) {
     case 'todos':
-      return true;
+      return t.status !== 'ARCHIVED';
+    case 'arquivado':
+      return t.status === 'ARCHIVED';
     case 'ar':
       return t.status === 'ACTIVE';
     case 'fila':

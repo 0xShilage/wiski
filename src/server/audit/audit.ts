@@ -162,6 +162,9 @@ export const AUDIT_ACTIONS = {
   'catalog.replace': z
     .object({ kind: itemKind, slot: z.int().nullable(), replacementId: z.uuid().nullable() })
     .strict(),
+  'catalog.restore': z
+    .object({ kind: itemKind, status: z.enum(['ACTIVE', 'WATCHED', 'DRAFT']) })
+    .strict(),
   'catalog.watched': z.object({ kind: itemKind, offStream: z.boolean().optional() }).strict(),
   'catalog.watchedPlace': z.object({ kind: itemKind, offStream: z.boolean() }).strict(),
   // written by #88's manual marathon stepper (removed 2026-11-13); kept so those rows still read

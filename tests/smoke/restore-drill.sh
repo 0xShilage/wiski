@@ -74,7 +74,10 @@ bash "$ROOT/scripts/ops/restore.sh" --drill "$B" "$T/identity.txt"
 
 step "a damaged backup is refused"
 cp -r "$B" "$T/damaged"
-printf 'x' | dd of="$T/damaged/db.dump.age" bs=1 seek=200 conv=notrunc status=none
+# the file is encrypted, so this byte is random: write one that differs from what is there
+was="$(dd if="$T/damaged/db.dump.age" bs=1 skip=200 count=1 status=none | od -An -tx1 | tr -d ' ')"
+if [ "$was" = 78 ]; then now=y; else now=x; fi # 78 = "x"
+printf '%s' "$now" | dd of="$T/damaged/db.dump.age" bs=1 seek=200 conv=notrunc status=none
 if bash "$ROOT/scripts/ops/restore.sh" --drill "$T/damaged" "$T/identity.txt"; then
   echo "damaged backup was accepted"; exit 1
 fi

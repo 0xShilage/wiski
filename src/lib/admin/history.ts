@@ -62,6 +62,7 @@ const PT: Record<string, string> = {
   'catalog.revert': 'voltou um título a uma versão antiga',
   'catalog.slots': 'mudou a ordem dos títulos',
   'catalog.replace': 'tirou um título do ar',
+  'catalog.restore': 'trouxe um título arquivado de volta',
   'catalog.watched': 'marcou um título como assistido',
   'catalog.watchedPlace': 'mudou onde um título foi visto',
   'catalog.progress': 'mudou o andamento de um título',

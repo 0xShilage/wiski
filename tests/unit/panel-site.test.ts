@@ -92,6 +92,7 @@ describe('the catalog as a list', () => {
       campaign: { state: 'PAUSED', goalCents: 100, raisedCents: 5 },
     }),
     t({ title: 'Farol', status: 'SPONSORED' }),
+    t({ title: 'Neblina', status: 'ARCHIVED' }),
   ];
   const names = (f: Partial<Parameters<typeof filterTitles>[1]>) =>
     filterTitles(list, { kind: null, situation: 'todos', find: '', ...f }).map((x) => x.title);
@@ -101,6 +102,8 @@ describe('the catalog as a list', () => {
     expect(names({ kind: 'SERIES' })).toEqual(['Crônicas']);
     expect(names({ situation: 'fila' })).toEqual(['Farol']);
     expect(names({ situation: 'falta' })).toEqual(['Baile']);
+    // out of the site: only when asked for
+    expect(names({ situation: 'arquivado' })).toEqual(['Neblina']);
     expect(names({ find: 'mare' })).toEqual(['Maré Alta']);
   });
 

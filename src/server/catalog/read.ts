@@ -352,17 +352,24 @@ export async function adminCounts() {
 
 export type AdminListItem = Awaited<ReturnType<typeof listAdmin>>[number];
 
-/** Board + drafts for one kind, or every kind for the list (archived items are not listed). */
+/**
+ * Board + drafts for one kind, or every kind for the list. Archived titles come last: they can be
+ * brought back (2026-12-31).
+ */
 export async function listAdmin(kind: ItemKind | null, now = new Date()) {
   const rows = await db().catalogItem.findMany({
-    where: { ...(kind ? { kind } : {}), status: { not: 'ARCHIVED' } },
-    orderBy: [{ slot: 'asc' }, { updatedAt: 'desc' }],
+    where: { ...(kind ? { kind } : {}) },
+    orderBy: [
+      { archivedAt: { sort: 'desc', nulls: 'first' } },
+      { slot: 'asc' },
+      { updatedAt: 'desc' },
+    ],
     include: {
       poster: mediaSelect,
       campaign: true,
       _count: { select: { franchiseEntries: true } },
     },
-    take: kind ? 200 : 500,
+    take: kind ? 400 : 800,
   });
   return rows.map((r) => ({
     id: r.id,
@@ -375,7 +382,10 @@ export async function listAdmin(kind: ItemKind | null, now = new Date()) {
     year: r.year,
     seasonsLabel: r.seasonsLabel,
     /** what it still needs before it can go live */
-    missing: r.status === 'WATCHED' ? [] : missingForPublish(r, r._count.franchiseEntries),
+    missing:
+      r.status === 'WATCHED' || r.status === 'ARCHIVED'
+        ? []
+        : missingForPublish(r, r._count.franchiseEntries),
     updatedAt: r.updatedAt.toISOString(),
     reserved: !!r.reservedUntil && r.reservedUntil > now,
     /** a movie draft scheduled to go live on its own (2026-11-15) */
@@ -429,6 +439,7 @@ export async function getAdmin(id: string, now = new Date()) {
     version: row.version,
     updatedAt: row.updatedAt.toISOString(),
     publishedAt: row.publishedAt?.toISOString() ?? null,
+    watchedAt: row.watchedAt?.toISOString() ?? null,
     reserved: !!row.reservedUntil && row.reservedUntil > now,
     /** "Agendar publicação" (2026-11-15): when it goes live on its own, and why the last try didn't */
     publishAt: row.publishAt?.toISOString() ?? null,

@@ -11,6 +11,7 @@ import * as goalRoute from '@/app/api/v1/admin/campaigns/[id]/goal/route';
 import * as itemRoute from '@/app/api/v1/admin/catalog/items/[id]/route';
 import * as publishRoute from '@/app/api/v1/admin/catalog/items/[id]/publish/route';
 import * as replaceRoute from '@/app/api/v1/admin/catalog/items/[id]/replace/route';
+import * as restoreRoute from '@/app/api/v1/admin/catalog/items/[id]/restore/route';
 import * as revertRoute from '@/app/api/v1/admin/catalog/items/[id]/revert/route';
 import * as revisionsRoute from '@/app/api/v1/admin/catalog/items/[id]/revisions/route';
 import * as watchedRoute from '@/app/api/v1/admin/catalog/items/[id]/watched/route';
@@ -411,6 +412,46 @@ describe('slot board, Substituir, Assistido', () => {
       status: 'ACTIVE',
       slot: 7,
     });
+  });
+
+  it('"Trazer de volta" undoes it: on air, or among the drafts when the board is full', async () => {
+    const film = await completeMovie('Neblina');
+    await db().catalogItem.update({
+      where: { id: film.id },
+      data: { status: 'ACTIVE', slot: 1, publishedAt: new Date() },
+    });
+    const back = (id: string, expectedVersion: number) =>
+      post(restoreRoute.POST, '/x', id, { expectedVersion });
+    expect((await back(film.id, film.version)).status).toBe(409); // it isn't archived
+    const out = () => post(replaceRoute.POST, '/x', film.id, { replacementId: null });
+    expect((await out()).status).toBe(200);
+    expect((await listPublic('MOVIE')).map((i) => i.id)).not.toContain(film.id);
+    expect((await back(film.id, film.version + 1)).status).toBe(409);
+    expect((await back(film.id, film.version)).status).toBe(200);
+    expect(await db().catalogItem.findUniqueOrThrow({ where: { id: film.id } })).toMatchObject({
+      status: 'ACTIVE',
+      slot: 1,
+      archivedAt: null,
+    });
+    expect(
+      await db().auditLog.count({ where: { action: 'catalog.restore', targetId: film.id } }),
+    ).toBe(1);
+
+    expect((await out()).status).toBe(200);
+    for (let slot = 1; slot <= 50; slot++) await makeItem({ status: 'ACTIVE', slot });
+    expect((await back(film.id, film.version)).status).toBe(200);
+    expect(await db().catalogItem.findUniqueOrThrow({ where: { id: film.id } })).toMatchObject({
+      status: 'DRAFT',
+      slot: null,
+    });
+
+    // a watched one goes back to Assistidos
+    const seen = await makeItem({ status: 'WATCHED' });
+    await post(replaceRoute.POST, '/x', seen.id, { replacementId: null });
+    expect((await back(seen.id, seen.version)).status).toBe(200);
+    expect((await db().catalogItem.findUniqueOrThrow({ where: { id: seen.id } })).status).toBe(
+      'WATCHED',
+    );
   });
 
   it('a sponsored movie cannot be replaced; marking watched creates the watch event', async () => {

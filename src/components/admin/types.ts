@@ -169,6 +169,7 @@ export const STATE_LABEL: Record<string, string> = {
   PAUSED: 'Pausada',
   WATCHED: 'Assistido → substituir',
   DRAFT: 'Rascunho',
+  ARCHIVED: 'Arquivado',
   SCHEDULED: 'Agendado',
 };
 

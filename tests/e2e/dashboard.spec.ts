@@ -315,3 +315,57 @@ test('"Já pago" on a draft series: the campaign opens with the goal met; undone
   await card.first().getByRole('button', { name: 'Desfazer registro' }).click();
   await expect(page.getByText('Registro desfeito: feito.')).toBeVisible();
 });
+
+/** 2026-12-31: a movie taken off air vanished from the panel, with no way back and no queue. */
+test('off air says it is not the queue; "Trazer de volta", then "Já pago" puts it there', async ({
+  page,
+  context,
+}, info) => {
+  const m = await moderator(context);
+  const title = `Neblina ${info.project.name} ${Date.now()}`;
+  const slug = `neblina-${info.project.name}-${Date.now()}`;
+  const id = await withDb(async (c) => {
+    const { rows } = await c.query(
+      `INSERT INTO "CatalogItem" (id, kind, slug, status, slot, title, "runtimeMinutes", synopsis, genres, "cast", year, "ageRating", "posterId", "backdropId", "createdById", "publishedAt", "updatedAt")
+       SELECT gen_random_uuid(), 'MOVIE', $1, 'ACTIVE', NULL, $2, 100, 'Um filme de teste.', '{Drama}', '{}', 2020, 'A14', "posterId", "backdropId", $3, now(), now()
+         FROM "CatalogItem" WHERE kind = 'MOVIE' AND "posterId" IS NOT NULL AND "backdropId" IS NOT NULL LIMIT 1
+       RETURNING id`,
+      [slug, title, m.id],
+    );
+    return (rows as { id: string }[])[0]!.id;
+  });
+  const asked: string[] = [];
+  page.on('dialog', (d) => {
+    asked.push(d.message());
+    void d.accept();
+  });
+  await page.goto(`/admin/catalogo?tipo=filmes&item=${id}`);
+  const acts = page.getByRole('region', { name: 'Ações' });
+  await acts.getByText('Tirar do ar ou substituir').click();
+  await acts.getByRole('button', { name: 'Tirar do ar', exact: true }).click();
+  const archived = page.getByRole('region', { name: /^Arquivados/ });
+  await expect(archived.getByRole('button', { name: title })).toBeVisible();
+  expect(asked[0]).toContain('não entra na fila');
+  expect(asked[0]).toContain('Já pago');
+
+  await archived.getByRole('button', { name: title }).click();
+  await expect(page.getByRole('button', { name: /^Salvar/ })).toHaveCount(0);
+  await acts.getByRole('button', { name: 'Trazer de volta' }).click();
+  await expect(acts.getByText(/^No ar · vaga/)).toBeVisible();
+
+  await acts.getByRole('button', { name: 'Já pago' }).click();
+  await acts.getByRole('button', { name: 'Registrar como pago' }).click();
+  await expect(acts.getByText('Patrocinado: na fila da live')).toBeVisible();
+  await page.goto('/programacao');
+  await expect
+    .poll(async () => {
+      await page.reload();
+      return page.locator('.wf-waiting').getByText(title).count();
+    })
+    .toBe(1);
+  await withDb(async (c) => {
+    await c.query(`DELETE FROM "Order" WHERE "itemId" = $1`, [id]);
+    await c.query(`DELETE FROM "Campaign" WHERE "itemId" = $1`, [id]);
+    await c.query(`DELETE FROM "CatalogItem" WHERE id = $1`, [id]);
+  });
+});

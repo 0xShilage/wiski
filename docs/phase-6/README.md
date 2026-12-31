@@ -1345,3 +1345,13 @@ Five requests of the user for "Vida pessoal" and "Redes sociais".
 - **Notes** (`note`, a new kind of personal record; `src/components/personal/Notes.tsx`): "Anotações" under the tasks in Rotina, and "Listas e anotações" in Criar, beside the post. They keep themselves a moment after the last key and are encrypted, only their owner's, in the LGPD export like the rest. The ones in Criar are the person's, not the post's: they stay whatever post is open.
 
 No migration and no new endpoint; `POST personal-calendar` takes `repeat` and `until`.
+
+## 96. Off air is not the queue (2026-12-31)
+
+Two movies "didn't show in the Fila". They had never been paid: seconds after publishing each one, "Substituir ou liberar a vaga" archived it, and an archived title was listed nowhere in the panel and couldn't come back. A paid title does free its slot, so "liberar a vaga" read as "send it to the queue".
+
+- **Words:** the action is "Tirar do ar ou substituir"; its confirmation says the title does not enter the queue and points to "Já pago". The list's "Arquivar" is "Tirar do ar" too.
+- **Archived titles are listed:** under the board ("Arquivados") and in the list's "Arquivados" filter; "Tudo" leaves them out.
+- **"Trazer de volta"** (`POST /api/v1/admin/catalog/items/[id]/restore` `{expectedVersion}`, moderator, audited `catalog.restore`): a watched title goes back to Assistidos, any other on air in the first free slot, or to the drafts when the board is full. A title whose campaign is already open waits for a free slot.
+
+No migration.

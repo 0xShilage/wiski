@@ -754,3 +754,9 @@ Fix (PR "fix-prefetch-burst"): no prefetch on the header tabs, the phone bar, th
 - `tests/integration/personal.test.ts`: the rule sent to Google for each repeat (Google's answers are simulated).
 - `tests/e2e/panel-notes.spec.ts`, desktop and phone: a daily appointment until a day, the tasks in both places, a post made and moved from the personal agenda, the personal agenda between the posts and absent for someone else, "Depois" by day, notes and lists after a reload and unreadable in the database.
 - **Not tested with a real Google account:** repeating events were checked against the calendar's documented format only.
+
+## Addendum — off air is not the queue (2026-12-31)
+
+- `tests/integration/catalog.test.ts`: "Trazer de volta" on air, with the board full, for a watched title, and refused when the title isn't archived or changed meanwhile. `authz.test.ts`: the new endpoint.
+- `tests/unit/panel-site.test.ts`: "Arquivados" only when asked for.
+- `tests/e2e/dashboard.spec.ts`: off air, back, "Já pago", and the movie in the Fila of Programação.

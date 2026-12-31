@@ -2,6 +2,7 @@ import 'server-only';
 import { adminPage } from '@/components/admin/admin-page';
 import type { AdminSection } from '@/lib/admin/nav';
 import { today } from '@/lib/panel/days';
+import type { PersonalPrefs } from '@/lib/personal/schema';
 import type { SocialKind } from '@/lib/social/schema';
 import { personalKeyReady } from '@/server/personal/crypto';
 import { readPrefs } from '@/server/personal/store';
@@ -13,7 +14,7 @@ export async function socialPage<K extends SocialKind>(section: AdminSection, ki
   if ('gate' in p) return p;
   const [records, prefs] = await Promise.all([
     readSocial(kinds),
-    personalKeyReady() ? readPrefs(p.ctx.user.id) : {},
+    personalKeyReady() ? readPrefs(p.ctx.user.id) : ({} as PersonalPrefs),
   ]);
   return { ...p, records, prefs, now: today() };
 }

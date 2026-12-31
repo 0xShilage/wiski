@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { PostMaker } from '@/components/social/PostMaker';
 import { socialPage } from '@/components/social/social-page';
+import { readPersonal } from '@/server/personal/store';
 
 export const metadata: Metadata = { title: 'Criar post' };
 
@@ -12,7 +13,7 @@ const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : n
 export default async function CriarPostPage({ searchParams }: Props) {
   const p = await socialPage('criar-post', ['post', 'case']);
   if ('gate' in p) return p.gate;
-  const q = await searchParams;
+  const [q, { note }] = await Promise.all([searchParams, readPersonal(p.ctx.user.id, ['note'])]);
   const post = one(q.post);
   const template = one(q.modelo);
   return (
@@ -24,6 +25,7 @@ export default async function CriarPostPage({ searchParams }: Props) {
         cases={p.records.case}
         openId={post}
         template={template}
+        notes={note}
       />
     </AdminShell>
   );

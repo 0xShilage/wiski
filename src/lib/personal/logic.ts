@@ -29,6 +29,10 @@ export function occurrences(
       if (day >= from) out.push({ ...e, on: day });
       continue;
     }
+    if (repeat === 'dia') {
+      for (let d = day > from ? day : from; d <= last; d = addDays(d, 1)) out.push({ ...e, on: d });
+      continue;
+    }
     if (repeat === 'semana') {
       const skip = day >= from ? 0 : Math.ceil(diffDays(day, from) / 7);
       for (let d = addDays(day, skip * 7); d <= last; d = addDays(d, 7)) out.push({ ...e, on: d });
@@ -55,6 +59,19 @@ export function taskGroup(t: PersonalData<'task'>, now: string): TaskGroup {
   if (!t.due) return 'depois';
   if (t.due <= now) return 'hoje';
   return t.due <= weekOf(now)[6]! ? 'semana' : 'depois';
+}
+/** By the calendar: the closest day first, the ones without a day last (as created). */
+export const byDue = <T extends { data: { due: string | null } }>(list: T[]): T[] =>
+  [...list].sort((a, b) => (a.data.due ?? '9999').localeCompare(b.data.due ?? '9999'));
+/** The same, one part for each day. */
+export function dueDays<T extends { data: { due: string | null } }>(list: T[]) {
+  const out: { day: string | null; list: T[] }[] = [];
+  for (const t of byDue(list)) {
+    const last = out.at(-1);
+    if (last && last.day === t.data.due) last.list.push(t);
+    else out.push({ day: t.data.due, list: [t] });
+  }
+  return out;
 }
 /** On the lists: open, or ticked off today. */
 export const taskShown = (t: PersonalData<'task'>, now: string) => !t.done || t.done === now;

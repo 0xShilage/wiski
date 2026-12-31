@@ -13,6 +13,7 @@ import { IconCheck, IconClose } from '@/components/ui/icons';
 import { cap, longDay, nearDay } from '@/lib/panel/days';
 import { CITIES } from '@/lib/personal/cities';
 import {
+  byDue,
   habitWeek,
   occurrences,
   readQuick,
@@ -90,7 +91,7 @@ export function LifeDay({
 
   const today = occurrences(events.list, now, now);
   const siteToday = site.filter((s) => s.day === now);
-  const shown = tasks.list
+  const shown = byDue(tasks.list)
     .filter((t) => taskShown(t.data, now) && taskGroup(t.data, now) !== 'depois')
     .slice(0, 8);
   const open = tasks.list.filter((t) => !t.data.done && taskGroup(t.data, now) === 'hoje').length;

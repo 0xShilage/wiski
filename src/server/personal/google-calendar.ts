@@ -4,6 +4,7 @@ import * as oidc from 'openid-client';
 import { z } from 'zod';
 import { addDays, diffDays, monthKeyOf } from '@/lib/panel/days';
 import type { GoogleCalendarView, GoogleEventView } from '@/lib/personal/google';
+import type { Repeat } from '@/lib/personal/schema';
 import { db } from '../db';
 import { getEnv, isGoogleLoginConfigured } from '../env';
 import { HttpError } from '../http/problem';
@@ -296,7 +297,7 @@ export function toViews(raw: unknown, calendarId: string, from: string, to: stri
       id: e.id,
       calendarId,
       title: (e.summary ?? '(sem título)').slice(0, 200),
-      repeats: !!e.recurringEventId,
+      series: e.recurringEventId ?? null,
     };
     if (e.start.date && e.end.date) {
       // whole days; Google's end is the day after the last one
@@ -344,7 +345,30 @@ export type GoogleEventInput = {
   start: string | null;
   end: string | null;
   note?: string | undefined;
+  repeat?: Repeat | undefined;
+  /** the last day it may happen */
+  until?: string | null | undefined;
 };
+
+const FREQ = { dia: 'DAILY', semana: 'WEEKLY', mes: 'MONTHLY', ano: 'YEARLY' } as const;
+/** RFC 5545, with the panel's own rule for the 29th to the 31st: a short month uses its last day. */
+export function rrule(e: Pick<GoogleEventInput, 'day' | 'start' | 'repeat' | 'until'>) {
+  if (!e.repeat || e.repeat === 'nunca') return null;
+  const parts = [`FREQ=${FREQ[e.repeat]}`];
+  const [, month, date] = e.day.split('-').map(Number) as [number, number, number];
+  const leap = e.repeat === 'ano' && month === 2 && date === 29;
+  if (leap) parts.push('BYMONTH=2');
+  if (leap || (e.repeat === 'mes' && date > 28)) {
+    const days = Array.from({ length: date - 27 }, (_, i) => 28 + i);
+    parts.push(`BYMONTHDAY=${days.join(',')}`, 'BYSETPOS=-1');
+  }
+  if (e.until) {
+    // a timed event's limit is in UTC: the end of that day in São Paulo
+    const last = e.start ? `${addDays(e.until, 1)}T025959Z` : e.until;
+    parts.push(`UNTIL=${last.replaceAll('-', '')}`);
+  }
+  return `RRULE:${parts.join(';')}`;
+}
 
 function toGoogle(e: GoogleEventInput) {
   const time = (day: string, hhmm: string) => ({
@@ -355,9 +379,11 @@ function toGoogle(e: GoogleEventInput) {
     const h = Number(e.start!.slice(0, 2)) + 1;
     return h > 23 ? '23:59' : `${String(h).padStart(2, '0')}${e.start!.slice(2)}`;
   };
+  const rule = rrule(e);
   return {
     summary: e.title,
     ...(e.note ? { description: e.note } : {}),
+    ...(rule ? { recurrence: [rule] } : {}),
     ...(e.start
       ? { start: time(e.day, e.start), end: time(e.day, e.end ?? plusHour()) }
       : { start: { date: e.day }, end: { date: addDays(e.day, 1) } }),

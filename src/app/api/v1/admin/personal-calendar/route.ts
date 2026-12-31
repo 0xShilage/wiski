@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { clock, day, line, prose } from '@/lib/panel/fields';
 import type { CalendarAnswer } from '@/lib/personal/google';
+import { REPEATS } from '@/lib/personal/schema';
 import { Problems } from '@/server/http/problem';
 import { route } from '@/server/http/route';
 import {
@@ -25,7 +26,18 @@ const fields = {
 const ordered = (e: { start: string | null; end: string | null }) =>
   !e.end || (!!e.start && e.end > e.start);
 const late = { path: ['end'], error: 'O fim precisa ser depois do começo.' };
-const createBody = z.strictObject({ calendarId, ...fields }).refine(ordered, late);
+const createBody = z
+  .strictObject({
+    calendarId,
+    ...fields,
+    repeat: z.enum(REPEATS).default('nunca'),
+    until: day.nullable().default(null),
+  })
+  .refine(ordered, late)
+  .refine((e) => !e.until || e.until >= e.day, {
+    path: ['until'],
+    error: 'O último dia precisa ser depois do primeiro.',
+  });
 const updateBody = z.strictObject({ calendarId, eventId, ...fields }).refine(ordered, late);
 const deleteBody = z.strictObject({ calendarId, eventId });
 const query = z.strictObject({ from: day, to: day });
@@ -62,7 +74,7 @@ export const PATCH = route<'moderator', typeof updateBody>(
   },
 );
 
-/** DELETE — remove an event (one occurrence, when it repeats). */
+/** DELETE — remove an event (one occurrence when it repeats; all of them with the series' id). */
 export const DELETE = route<'moderator', typeof deleteBody>(
   { methods: ['DELETE'], access: 'moderator', rateLimit: RL.adminWrite, body: deleteBody },
   async ({ user, body }) => {

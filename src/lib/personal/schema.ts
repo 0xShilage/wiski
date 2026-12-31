@@ -51,6 +51,10 @@ export const DEFAULT_AREAS: Area[] = [
 
 const steps = z.array(strict({ text: line(120), done: z.boolean() })).max(60);
 
+/** How an appointment repeats: here and in Google Calendário. */
+export const REPEATS = ['nunca', 'dia', 'semana', 'mes', 'ano'] as const;
+export type Repeat = (typeof REPEATS)[number];
+
 export const PERSONAL_SCHEMAS = {
   prefs: strict({
     areas: z.array(area).min(1).max(12).optional(),
@@ -74,7 +78,7 @@ export const PERSONAL_SCHEMAS = {
     end: clock.nullable().default(null),
     area: ref,
     priority: z.enum(['alta', 'media', 'baixa']).default('media'),
-    repeat: z.enum(['nunca', 'semana', 'mes', 'ano']).default('nunca'),
+    repeat: z.enum(REPEATS).default('nunca'),
     until: day.nullable().default(null),
     note: prose(600).default(''),
     color,
@@ -141,6 +145,13 @@ export const PERSONAL_SCHEMAS = {
     color,
   }),
   document: strict({ title: line(80), expires: day, area: ref, color }),
+  /** a note, or a list when it has items: beside the tasks, or beside the posts being made */
+  note: strict({
+    place: z.enum(['tarefas', 'posts']),
+    title: prose(80).default(''),
+    text: prose(4000).default(''),
+    items: steps.nullable().default(null),
+  }),
   diary: strict({ day, text: prose(4000) }),
   link: strict({ title: line(80), url: httpsUrl, group: z.enum(['ver', 'musica', 'util']) }),
 } as const;

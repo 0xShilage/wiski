@@ -15,7 +15,10 @@ export default async function VidaPage() {
   if ('gate' in p) return p.gate;
   const city = CITIES.find((c) => c.id === p.prefs.city);
   const [site, weather] = await Promise.all([
-    siteEvents(monthKeyOf(p.now)),
+    siteEvents(
+      monthKeyOf(p.now),
+      p.shell.hidden.includes('calendario') ? ['live'] : ['live', 'post'],
+    ),
     city ? weatherFor(city) : null,
   ]);
   return (

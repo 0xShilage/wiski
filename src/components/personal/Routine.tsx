@@ -6,10 +6,20 @@ import { QuickAdd } from '@/components/panel/bits';
 import { ColorBar, Dot, Empty, NoticeLine, useColors } from '@/components/panel/Colors';
 import { EditDialog, F } from '@/components/panel/EditDialog';
 import { useNotice, usePrefs, useRecords } from '@/components/panel/records';
-import { addDays, addMonths, longDay, nearDay, weekday, WEEKDAYS, weekOf } from '@/lib/panel/days';
-import { habitWeek, taskGroup, taskShown, toggleDay, type TaskGroup } from '@/lib/personal/logic';
+import { addDays, cap, fullDay, longDay, weekday, WEEKDAYS, weekOf } from '@/lib/panel/days';
+import {
+  byDue,
+  dueDays,
+  habitWeek,
+  taskGroup,
+  taskShown,
+  toggleDay,
+  type TaskGroup,
+} from '@/lib/personal/logic';
 import type { Area, PersonalData, PersonalPrefs, PersonalRecordView } from '@/lib/personal/schema';
-import { AreaSelect, AreasButton, areaDim, areaLabel } from './areas';
+import { AreaSelect, AreasButton, areaDim } from './areas';
+import { Notes } from './Notes';
+import { TaskDialog, taskNote } from './TaskDialog';
 
 const GROUPS: { id: TaskGroup; label: string }[] = [
   { id: 'hoje', label: 'Hoje' },
@@ -17,7 +27,6 @@ const GROUPS: { id: TaskGroup; label: string }[] = [
   { id: 'depois', label: 'Depois' },
 ];
 
-type TaskEdit = { id: string; title: string; area: string; due: string; energy: boolean };
 type HabitEdit = { id?: string; title: string; area: string; goal: number };
 
 export function Routine({
@@ -26,12 +35,14 @@ export function Routine({
   prefs: initialPrefs,
   tasks: initialTasks,
   habits: initialHabits,
+  notes,
 }: {
   now: string;
   areas: Area[];
   prefs: PersonalPrefs;
   tasks: PersonalRecordView<'task'>[];
   habits: PersonalRecordView<'habit'>[];
+  notes: PersonalRecordView<'note'>[];
 }) {
   const { page, setPage, setNow } = usePrefs(initialPrefs, 'rotina');
   const [areas, setAreas] = useState(initialAreas);
@@ -39,7 +50,7 @@ export function Routine({
   const tasks = useRecords<PersonalData<'task'>>('personal/task', initialTasks, fail);
   const habits = useRecords<PersonalData<'habit'>>('personal/habit', initialHabits, fail);
   const [byArea, setByArea] = useState(false);
-  const [task, setTask] = useState<TaskEdit | null>(null);
+  const [task, setTask] = useState<string | null>(null);
   const [habit, setHabit] = useState<HabitEdit | null>(null);
   const colors = useColors(
     [
@@ -58,7 +69,9 @@ export function Routine({
     setPage,
   );
 
-  const shown = tasks.list.filter((t) => taskShown(t.data, now));
+  const open = tasks.list.find((t) => t.id === task);
+  // always by the calendar, never by when it was written down
+  const shown = byDue(tasks.list.filter((t) => taskShown(t.data, now)));
   const done = shown.filter((t) => t.data.done).length;
   const columns = byArea
     ? [
@@ -96,6 +109,59 @@ export function Routine({
     const next = g === 'hoje' ? (weekday(now) === 0 ? 2 : 1) : g === 'semana' ? 2 : 0;
     return `Passar para ${GROUPS[next]!.label}`;
   };
+
+  const yearAhead = addDays(now, 300);
+  /** "Depois" is split by day: its headings say the date, so the tasks don't */
+  const byDay = (column: string) => !byArea && column === 'depois';
+  const row = (t: PersonalRecordView<'task'>) => (
+    <li
+      key={t.id}
+      className={t.data.done ? 'is-done' : undefined}
+      data-cor={colors.colorOf({
+        color: t.data.color,
+        tags: {
+          area: t.data.area,
+          prazo: taskGroup(t.data, now),
+          energia: t.data.energy ? 'muita' : 'pouca',
+        },
+      })}
+    >
+      <input
+        type="checkbox"
+        className="wf-tick"
+        aria-label={t.data.title}
+        checked={!!t.data.done}
+        onChange={() => void tasks.change(t.id, { done: t.data.done ? null : now })}
+      />
+      <button
+        type="button"
+        className="wf-tasks__name"
+        onClick={() => {
+          if (colors.manual) {
+            void tasks.change(t.id, {
+              color: t.data.color === colors.tint ? null : colors.tint,
+            });
+          } else {
+            setTask(t.id);
+          }
+        }}
+      >
+        {t.data.title}
+        <small>
+          {taskNote(t.data, now, byArea ? null : areas, !byDay(taskGroup(t.data, now)))}
+        </small>
+      </button>
+      <button
+        type="button"
+        className="wf-tasks__pass"
+        aria-label={`${passName(t)}: ${t.data.title}`}
+        title={passName(t)}
+        onClick={() => pass(t)}
+      >
+        <IconChevronRight className="wf-ico" />
+      </button>
+    </li>
+  );
 
   const week = weekOf(now);
   const painted = [
@@ -150,71 +216,20 @@ export function Routine({
                 {c.label} <small>{c.list.length}</small>
               </h3>
               {c.list.length ? (
-                <ul>
-                  {c.list.map((t) => (
-                    <li
-                      key={t.id}
-                      className={t.data.done ? 'is-done' : undefined}
-                      data-cor={colors.colorOf({
-                        color: t.data.color,
-                        tags: {
-                          area: t.data.area,
-                          prazo: taskGroup(t.data, now),
-                          energia: t.data.energy ? 'muita' : 'pouca',
-                        },
-                      })}
-                    >
-                      <input
-                        type="checkbox"
-                        className="wf-tick"
-                        aria-label={t.data.title}
-                        checked={!!t.data.done}
-                        onChange={() => void tasks.change(t.id, { done: t.data.done ? null : now })}
-                      />
-                      <button
-                        type="button"
-                        className="wf-tasks__name"
-                        onClick={() => {
-                          if (colors.manual) {
-                            void tasks.change(t.id, {
-                              color: t.data.color === colors.tint ? null : colors.tint,
-                            });
-                          } else {
-                            setTask({
-                              id: t.id,
-                              title: t.data.title,
-                              area: t.data.area,
-                              due: t.data.due ?? '',
-                              energy: t.data.energy,
-                            });
-                          }
-                        }}
-                      >
-                        {t.data.title}
-                        <small>
-                          {[
-                            byArea ? null : areaLabel(areas, t.data.area),
-                            t.data.due
-                              ? `${t.data.due < now && !t.data.done ? 'atrasada, era ' : ''}${nearDay(t.data.due, now)}`
-                              : 'sem data',
-                            t.data.energy ? 'pede energia' : null,
-                          ]
-                            .filter(Boolean)
-                            .join(', ')}
-                        </small>
-                      </button>
-                      <button
-                        type="button"
-                        className="wf-tasks__pass"
-                        aria-label={`${passName(t)}: ${t.data.title}`}
-                        title={passName(t)}
-                        onClick={() => pass(t)}
-                      >
-                        <IconChevronRight className="wf-ico" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                (byDay(c.id) ? dueDays(c.list) : [{ day: null, list: c.list }]).map((g) => (
+                  <div key={g.day ?? ''} className="wf-tasks__day">
+                    {byDay(c.id) ? (
+                      <h4>
+                        {!g.day
+                          ? 'Sem data'
+                          : g.day > yearAhead
+                            ? cap(fullDay(g.day))
+                            : cap(longDay(g.day))}
+                      </h4>
+                    ) : null}
+                    <ul>{g.list.map(row)}</ul>
+                  </div>
+                ))
               ) : (
                 <Empty>Nada aqui.</Empty>
               )}
@@ -222,6 +237,14 @@ export function Routine({
           ))}
         </div>
       </section>
+      <Notes
+        place="tarefas"
+        title="Anotações"
+        hint="Salvam sozinhas enquanto você escreve. Só você vê."
+        empty="Nenhuma anotação ainda."
+        initial={notes}
+        fail={fail}
+      />
 
       <section className="wf-block" aria-labelledby="ro-habitos">
         <div className="wf-block__head">
@@ -335,73 +358,15 @@ export function Routine({
         )}
       </section>
 
-      {task ? (
-        <EditDialog
-          title="Tarefa"
+      {open ? (
+        <TaskDialog
+          key={open.id}
+          task={open}
+          tasks={tasks}
+          areas={areas}
+          now={now}
           onClose={() => setTask(null)}
-          onDelete={() => tasks.remove(task.id)}
-          onSave={async () => {
-            if (!task.title.trim()) return 'Dê um nome à tarefa.';
-            return tasks.change(task.id, {
-              title: task.title.trim(),
-              area: task.area,
-              due: task.due || null,
-              energy: task.energy,
-            });
-          }}
-        >
-          <F label="Nome" wide>
-            <input
-              className="wf-input"
-              autoFocus
-              maxLength={160}
-              value={task.title}
-              onChange={(e) => setTask({ ...task, title: e.target.value })}
-            />
-          </F>
-          <F label="Área">
-            <AreaSelect
-              areas={areas}
-              value={task.area}
-              onChange={(area) => setTask({ ...task, area })}
-            />
-          </F>
-          <F label="Para quando">
-            <input
-              className="wf-input"
-              type="date"
-              value={task.due}
-              onChange={(e) => setTask({ ...task, due: e.target.value })}
-            />
-          </F>
-          <div className="wf-f is-wide wf-achips" role="group" aria-label="Atalhos de data">
-            {(
-              [
-                ['Hoje', now],
-                ['Amanhã', addDays(now, 1)],
-                ['Daqui a um mês', addMonths(now, 1)],
-                ['Sem data', ''],
-              ] as const
-            ).map(([label, due]) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={task.due === due}
-                onClick={() => setTask({ ...task, due })}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <label className="wf-f--check">
-            <input
-              type="checkbox"
-              checked={task.energy}
-              onChange={(e) => setTask({ ...task, energy: e.target.checked })}
-            />
-            Pede energia
-          </label>
-        </EditDialog>
+        />
       ) : null}
       {habit ? (
         <EditDialog
